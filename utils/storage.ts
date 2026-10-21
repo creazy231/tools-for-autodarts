@@ -289,6 +289,8 @@ export interface IConfig {
     sets?: IWledSet[];
     /** The id of the set in use, whose effects are `effects`. */
     activeSet?: string;
+    /** The user's WLED as typed in *Your WLED*; absent until typed. Effects keep their own addresses. */
+    device?: string;
   };
   gotcha: {
     enabled: boolean;
@@ -489,6 +491,16 @@ export enum WledType {
   API = "API",
 }
 
+export interface IWledLook {
+  fx: number; // the device's effect id for fxName when the look was made
+  fxName: string; // its name in /json/eff: ids move between WLED versions, names don't
+  color: [number, number, number];
+  palette: number;
+  speed: number; // 0–255
+  intensity: number; // 0–255
+  brightness?: number; // 1–255; absent leaves the device's brightness as it is
+}
+
 export interface IWled {
   name: string;
   type: WledType;
@@ -497,6 +509,10 @@ export interface IWled {
   json_api: string;
   enabled: boolean;
   triggers: string|string[];
+  /** Seconds the effect shows before the resting effect comes back; absent or 0 plays until the next effect, as before 3.5. */
+  duration?: number;
+  /** The settings of a *Colour & effect*, so its dialog opens on them again. `json_api` is the state sent, which 3.4.0 sends unchanged. */
+  look?: IWledLook;
 }
 
 /**
@@ -861,35 +877,7 @@ export const defaultConfig: IConfig = {
   wledFx: {
     enabled: false,
     onlyOnce: true,
-    effects: [
-      {
-        name: "gameon",
-        type: WledType.URL,
-        url: "http://wled-device.local/win/PL=10",
-        preset: "",
-        json_api: "",
-        enabled: true,
-        triggers: [ "gameon" ],
-      },
-      {
-        name: "takeout",
-        type: WledType.URL,
-        url: "wled-device.local",
-        preset: "4",
-        json_api: "",
-        enabled: true,
-        triggers: [ "takeout" ],
-      },
-      {
-        name: "gameshot",
-        type: WledType.URL,
-        url: "192.168.0.69",
-        preset: "6",
-        json_api: "",
-        enabled: true,
-        triggers: [ "gameshot" ],
-      }
-    ],
+    effects: [],
   },
   gotcha: {
     enabled: false,
