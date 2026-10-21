@@ -67,6 +67,8 @@ export default {
     /** What a row says under its name. `n` is the preset's number on the device, `url` the address. */
     preset: "Preset {n} · {url}",
     api: "JSON API · {url}",
+    /** At the end of a row's line, after " · ", for an effect with a duration: `n` is its seconds, written as in English (2.5). */
+    duration: "{n} s",
   },
   /** The Add menu and, for the same two labels, the empty list's buttons. */
   add: {
@@ -76,7 +78,7 @@ export default {
     },
     effect: {
       label: "New effect",
-      hint: "A preset, a link or a JSON API call",
+      hint: "Colour & effect, a preset, a link or a JSON API call",
     },
     csv: {
       label: "Import CSV",
@@ -115,16 +117,26 @@ export default {
     test: "Test",
     /** The primary button while adding; Save (common.save) while editing. */
     addButton: "Add effect",
+    /**
+     * The field under the triggers, in seconds. The resting light is the effect on gameon (the trigger as it is typed),
+     * which an effect with a duration goes back to; the warning shows instead of the hint while the set has none.
+     */
+    duration: "Duration",
+    durationHint: "0 plays until the next effect. Otherwise the resting light comes back after it.",
+    durationNoRest: "This set has no resting light (gameon), so there's nothing to come back to.",
   },
-  /** The three kinds of effect: the options of the type picker, and a line under it for the one picked. */
+  /** The four kinds of effect: the options of the type picker, and a line under it for the one picked. */
   type: {
     options: {
+      /** A colour and one of the WLED's own effects, without a preset (the fields under look). */
+      look: "Colour & effect",
       preset: "Preset",
       url: "URL",
       api: "JSON API",
     },
     /** `player` and `player_ascii` are the placeholders as they are typed: params, so no translation can change them. */
     hints: {
+      look: "Lights your WLED in a colour, with any of its own effects. No preset needed.",
       preset: "Plays a preset saved on your WLED device, picked from its own list.",
       url: "Calls a link: a WLED API call such as /win/PL=1, or anything else. <code>{player}</code> in it becomes the name of the player whose turn it is, and <code>{player_ascii}</code> the same name in plain letters.",
       api: "Sends a JSON body to WLED's /json endpoint. <code>{player}</code> in it becomes the name of the player whose turn it is, and <code>{player_ascii}</code> the same name in plain letters, which a matrix's font can draw.",
@@ -137,6 +149,42 @@ export default {
     /** Two example addresses: the same in every language. */
     placeholder: "wled-device.local or 192.168.0.69",
     mixedContent: "A plain http:// address works on your own network, but a browser may block it as mixed content.",
+  },
+  /**
+   * A Colour & effect's fields (components/Settings/Wled/LookFields.vue). The effects and palettes are the WLED's own,
+   * shown by the names it gives them, in English, as in WLED; these are Tools' words around them. The brightnesses
+   * are percents (25%), the same in every language.
+   */
+  look: {
+    effect: "Effect",
+    color: "Colour",
+    /** Beside the swatches: the browser's colour picker, for any other colour. */
+    otherColor: "Other colour",
+    palette: "Palette",
+    /** The palette list's first entry while the WLED's own list couldn't be read. */
+    defaultPalette: "Default",
+    /** A palette the look has that isn't in the list, by its number on the device. */
+    paletteNumber: "Palette {n}",
+    speed: "Speed",
+    intensity: "Intensity",
+    brightness: "Brightness",
+    /** The first brightness: the WLED's own stays as it is. */
+    unchanged: "Unchanged",
+    /** Under the effect list while the WLED can't be read: it then offers Solid, Blink and Breathe. */
+    fallback: "Your WLED couldn't be read, so only its basic effects are offered.",
+    /** The swatches' names, for their tooltips and screen readers. */
+    swatches: {
+      warmWhite: "Warm white",
+      white: "White",
+      red: "Red",
+      orange: "Orange",
+      yellow: "Yellow",
+      green: "Green",
+      cyan: "Cyan",
+      blue: "Blue",
+      purple: "Purple",
+      pink: "Pink",
+    },
   },
   /** The preset picker. Its three notes stand in the place of the device's presets until it has them; a preset of the device is shown by its own name. */
   preset: {
@@ -299,6 +347,8 @@ export default {
     linkScheme: "The link has to start with http:// or https://",
     presetFirst: "Pick a preset first.",
     jsonInvalid: "That isn't valid JSON.",
+    /** A Colour & effect whose address names no device. */
+    address: "Type the WLED address.",
   },
   deleteAll: {
     /** The dialog's heading. The menu item and the confirm button are library.deleteAllMenu and library.deleteAll. */
@@ -315,5 +365,7 @@ export default {
     removed: "Effect removed",
     sorted: "WLED effects have been sorted by their triggers",
     allDeleted: { one: "The {count} WLED effect has been deleted", other: "All {count} WLED effects have been deleted" },
+    /** A row's play button or the dialog's Test sent an effect, and nothing answered. Your WLED is the card's title (device.title). */
+    notSent: "The effect didn't arrive. Check the address in Your WLED, and Chrome's permission for your local network.",
   },
 };

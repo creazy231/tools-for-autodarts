@@ -50,6 +50,8 @@ export default {
     send: "Dit effect verzenden",
     preset: "Preset {n} · {url}",
     api: "JSON-API · {url}",
+    // Numbers and units as in English (§ 7 of the glossary).
+    duration: "{n} s",
   },
   add: {
     packs: {
@@ -58,7 +60,7 @@ export default {
     },
     effect: {
       label: "Nieuw effect",
-      hint: "Een preset, een link of een JSON-API-aanroep",
+      hint: "Kleur & effect, een preset, een link of een JSON-API-aanroep",
     },
     csv: {
       label: "CSV importeren",
@@ -94,14 +96,20 @@ export default {
     test: "Test",
     // Shorter than "Effect toevoegen": the footer holds three buttons, and a phone's row is narrow.
     addButton: "Toevoegen",
+    duration: "Duur",
+    durationHint: "Bij 0 loopt het effect tot het volgende. Anders komt daarna het basislicht terug.",
+    durationNoRest: "Deze effectenset heeft geen basislicht (gameon), dus er komt daarna niets terug.",
   },
   type: {
     options: {
+      look: "Kleur & effect",
       preset: "Preset",
       url: "URL",
       api: "JSON-API",
     },
     hints: {
+      // Not verb-first with "Laat …", which reads as an order (glossary, WLED strips).
+      look: "Geeft je WLED een kleur, met een van zijn eigen effecten. Geen preset nodig.",
       preset: "Speelt een preset af die op je WLED-apparaat is opgeslagen, gekozen uit de lijst van het apparaat zelf.",
       url: "Roept een link aan: een WLED-API-aanroep zoals /win/PL=1, of iets heel anders. <code>{player}</code> daarin wordt de naam van de speler die aan de beurt is, en <code>{player_ascii}</code> dezelfde naam in gewone letters.",
       api: "Stuurt een JSON-body naar het /json-eindpunt van WLED. <code>{player}</code> daarin wordt de naam van de speler die aan de beurt is, en <code>{player_ascii}</code> dezelfde naam in gewone letters, die het lettertype van een matrix kan tekenen.",
@@ -112,6 +120,34 @@ export default {
     label: "WLED-adres",
     placeholder: "wled-device.local of 192.168.0.69",
     mixedContent: "Een adres dat met http:// begint, werkt in je eigen netwerk, maar een browser kan het blokkeren als mixed content.",
+  },
+  look: {
+    // The same word as the English.
+    effect: "Effect",
+    color: "Kleur",
+    otherColor: "Andere kleur",
+    palette: "Palet",
+    // As Colors' Default pair (glossary § 5).
+    defaultPalette: "Standaard",
+    paletteNumber: "Palet {n}",
+    // As the text-to-speech dialog's speed (library.tts.speed).
+    speed: "Snelheid",
+    intensity: "Intensiteit",
+    brightness: "Helderheid",
+    unchanged: "Ongewijzigd",
+    fallback: "Je WLED kon niet worden gelezen, dus alleen de basiseffecten zijn beschikbaar.",
+    swatches: {
+      warmWhite: "Warm wit",
+      white: "Wit",
+      red: "Rood",
+      orange: "Oranje",
+      yellow: "Geel",
+      green: "Groen",
+      cyan: "Cyaan",
+      blue: "Blauw",
+      purple: "Paars",
+      pink: "Roze",
+    },
   },
   preset: {
     label: "Preset",
@@ -234,6 +270,7 @@ export default {
     linkScheme: "De link moet met http:// of https:// beginnen",
     presetFirst: "Selecteer eerst een preset.",
     jsonInvalid: "Dit is geen geldige JSON.",
+    address: "Voer het WLED-adres in.",
   },
   deleteAll: {
     title: { one: "Het effect verwijderen?", other: "Alle {count} effecten verwijderen?" },
@@ -250,5 +287,7 @@ export default {
     removed: "Effect verwijderd",
     sorted: "De WLED-effecten zijn op hun triggers gesorteerd",
     allDeleted: { one: "Het WLED-effect is verwijderd", other: "Alle {count} WLED-effecten zijn verwijderd" },
+    // Je WLED is the card's title (device.title): two words, so unquoted (glossary § 7).
+    notSent: "Het effect is niet aangekomen. Controleer het adres onder Je WLED en de toestemming van Chrome voor je lokale netwerk.",
   },
 } satisfies Translation<typeof en>;

@@ -50,6 +50,8 @@ export default {
     send: "Diesen Effekt senden",
     preset: "Preset {n} · {url}",
     api: "JSON-API · {url}",
+    // Numbers and units as in English (§ 7 of the glossary).
+    duration: "{n} s",
   },
   add: {
     packs: {
@@ -58,7 +60,7 @@ export default {
     },
     effect: {
       label: "Neuer Effekt",
-      hint: "Ein Preset, ein Link oder ein JSON-API-Aufruf",
+      hint: "Farbe & Effekt, ein Preset, ein Link oder ein JSON-API-Aufruf",
     },
     csv: {
       label: "CSV importieren",
@@ -94,14 +96,19 @@ export default {
     test: "Test",
     // Shorter than "Effekt hinzufügen": the footer holds three buttons, and a phone's row is narrow.
     addButton: "Hinzufügen",
+    duration: "Dauer",
+    durationHint: "Bei 0 läuft der Effekt bis zum nächsten. Sonst kommt danach das Grundlicht zurück.",
+    durationNoRest: "Dieses Effekt-Set hat kein Grundlicht (gameon), also kommt danach nichts zurück.",
   },
   type: {
     options: {
+      look: "Farbe & Effekt",
       preset: "Preset",
       url: "URL",
       api: "JSON-API",
     },
     hints: {
+      look: "Lässt dein WLED in einer Farbe leuchten, mit einem seiner eigenen Effekte. Kein Preset nötig.",
       preset: "Spielt ein auf deinem WLED-Gerät gespeichertes Preset ab, ausgewählt aus der Liste des Geräts.",
       url: "Ruft einen Link auf: einen WLED-API-Aufruf wie /win/PL=1 oder etwas ganz anderes. <code>{player}</code> darin wird zum Namen des Spielers, der dran ist, und <code>{player_ascii}</code> zum selben Namen in einfachen Buchstaben.",
       api: "Sendet einen JSON-Body an den /json-Endpunkt von WLED. <code>{player}</code> darin wird zum Namen des Spielers, der dran ist, und <code>{player_ascii}</code> zum selben Namen in einfachen Buchstaben, die die Schrift einer Matrix zeichnen kann.",
@@ -112,6 +119,35 @@ export default {
     label: "WLED-Adresse",
     placeholder: "wled-device.local oder 192.168.0.69",
     mixedContent: "Eine Adresse, die mit http:// beginnt, funktioniert im eigenen Netzwerk, aber ein Browser kann sie als Mixed Content blockieren.",
+  },
+  look: {
+    effect: "Effekt",
+    color: "Farbe",
+    otherColor: "Andere Farbe",
+    // The same word as the English, and WLED's own.
+    palette: "Palette",
+    // As Colors' Default pair (glossary § 5).
+    defaultPalette: "Standard",
+    paletteNumber: "Palette {n}",
+    // The site's own word for a bot's play speed (lobby.addBot.playSpeed).
+    speed: "Geschwindigkeit",
+    intensity: "Intensität",
+    brightness: "Helligkeit",
+    unchanged: "Unverändert",
+    fallback: "Dein WLED konnte nicht gelesen werden, darum stehen nur seine Grundeffekte zur Wahl.",
+    // Orange, Cyan and Pink are German words too.
+    swatches: {
+      warmWhite: "Warmweiß",
+      white: "Weiß",
+      red: "Rot",
+      orange: "Orange",
+      yellow: "Gelb",
+      green: "Grün",
+      cyan: "Cyan",
+      blue: "Blau",
+      purple: "Lila",
+      pink: "Pink",
+    },
   },
   preset: {
     label: "Preset",
@@ -234,6 +270,7 @@ export default {
     linkScheme: "Der Link muss mit http:// oder https:// beginnen",
     presetFirst: "Wähle zuerst ein Preset.",
     jsonInvalid: "Das ist kein gültiges JSON.",
+    address: "Gib die WLED-Adresse ein.",
   },
   deleteAll: {
     title: { one: "Den Effekt löschen?", other: "Alle {count} Effekte löschen?" },
@@ -250,5 +287,7 @@ export default {
     removed: "Effekt entfernt",
     sorted: "Die WLED-Effekte wurden nach ihren Triggern sortiert",
     allDeleted: { one: "Der WLED-Effekt wurde gelöscht", other: "Alle {count} WLED-Effekte wurden gelöscht" },
+    // Dein WLED is the card's title (device.title): two words, so unquoted (glossary § 7).
+    notSent: "Der Effekt ist nicht angekommen. Prüfe die Adresse unter Dein WLED und die Berechtigung von Chrome für dein lokales Netzwerk.",
   },
 } satisfies Translation<typeof en>;
