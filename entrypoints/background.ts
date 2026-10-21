@@ -1,6 +1,7 @@
 import { AutodartsToolsGlobalStatus } from "@/utils/storage";
 import { claimLease, releaseLease } from "@/utils/teams-lease";
 import { undoVisit } from "@/utils/teams-undo";
+import { sendFromBackground } from "@/utils/wled-send";
 import { wledUpload } from "@/utils/wled-upload";
 
 console.log("Background script loading...");
@@ -40,6 +41,9 @@ export default defineBackground({
 
       // WLED animation packs: one file put on the user's WLED (utils/wled-upload.ts).
       if (message.type === "wled:upload") return wledUpload(message);
+
+      // Safari blocks `http://` from the https page, so a WLED effect for it is sent from here, which isn't a page (utils/wled-send.ts).
+      if (message.type === "wled:send") return sendFromBackground(message);
 
       // Handle fetch requests with chunked download support
       if (message.type === "fetch") {

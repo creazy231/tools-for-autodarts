@@ -7,13 +7,14 @@ import { selectedBoard } from "@/utils/lobby-guests";
 import { AutodartsToolsBoardData, type IBoard } from "@/utils/board-data-storage";
 import { isPlayerUpInTheRoom } from "@/utils/own-board";
 import { AutodartsToolsConfig, type IConfig, type IWled } from "@/utils/storage";
-import { getUserIdFromToken, triggerPatterns } from "@/utils/helpers";
+import { getUserIdFromToken, isSafari, triggerPatterns } from "@/utils/helpers";
 import { settleGameData } from "@/utils/settle-game-data";
 import { legWinNames, loadTeamCalls, matchWinNames, turnNames } from "@/utils/team-calls";
 import { isTournamentPage, watchTournamentReady } from "@/utils/tournament-ready";
 import { gameDataProcessor, turnStartEffect } from "@/utils/wled";
 import { durationMs, restTarget } from "@/utils/wled-duration";
 import { type WledRequest, wledRequest } from "@/utils/wled-request";
+import { type SendOutcome, fetchWithin, sendMessageFor, viaBackground } from "@/utils/wled-send";
 import { winId } from "@/utils/win";
 
 let gameDataWatcherUnwatch: any;
@@ -543,50 +544,60 @@ function returnToRest(): void {
 }
 
 /**
- * An effect tried in the settings, with its play button or Test. There is no
- * turn there, so `player` stands in for the placeholders, and it is sent on
- * every press: *Don't restart a running effect* is about the effects a game
- * sets off.
+ * An effect tried in the settings, with its play button or Test: whether it
+ * arrived, so the settings can say when it didn't (an effect with no address
+ * never does). There is no turn there, so `player` stands in for the
+ * placeholders, and it is sent on every press: *Don't restart a running
+ * effect* is about the effects a game sets off. No duration starts from here.
  */
-export async function tryEffect(effect: IWled, player: string): Promise<void> {
-  if (!effect.url) return;
-  await send(wledRequest(effect, player));
+export async function tryEffect(effect: IWled, player: string): Promise<SendOutcome> {
+  if (!effect.url) return { ok: false, error: "network" };
+  return sendWledRequest(wledRequest(effect, player));
 }
 
-async function send(request: WledRequest, wait: boolean = false): Promise<void> {
+/**
+ * `request`, sent, and whether it arrived (see {@link SendOutcome}); it never
+ * rejects. Chrome and Firefox send from this script. Safari blocks an `http://`
+ * request from the https page, so there those go through the background
+ * (utils/wled-send.ts), whose answer is the outcome; an answer that is missing
+ * or isn't one counts as the network.
+ */
+export async function sendWledRequest(request: WledRequest): Promise<SendOutcome> {
   console.info("Autodarts Tools: WLED: fetching", request.url);
+  const outcome = viaBackground(request.url, isSafari())
+    ? await sendViaBackground(request)
+    : await fetchWithin(request.url, request.init);
+  if (!outcome.ok) console.log(`Autodarts Tools: WLED: Request failed (non-critical): ${outcome.error}`, request.url);
+  return outcome;
+}
 
-  const controller = new AbortController();
-  const init: RequestInit = { ...request.init, signal: controller.signal };
-  if (wait) {
-    try {
-      // Use setTimeout to ensure the fetch doesn't block or interfere with page state
-      // This makes it truly fire-and-forget
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
-      await fetch(request.url, init);
-      clearTimeout(timeoutId);
-    } catch (e) {
-      const error = e as Error;
-      if (error.name !== "AbortError") {
-        console.log("Autodarts Tools: WLED: Request failed (non-critical)", error);
-      }
-    }
-  } else {
-    setTimeout(() => {
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
-      fetch(request.url, init)
-        .then(() => {
-          clearTimeout(timeoutId);
-          // Success - no need to do anything with no-cors response
-        })
-        .catch((e) => {
-          const error = e as Error;
-          clearTimeout(timeoutId);
-          // Silently ignore errors to prevent interfering with game state
-          if (error.name !== "AbortError") {
-            console.log("Autodarts Tools: WLED: Request failed (non-critical)", error);
-          }
-        });
-    }, 0);
+/** `request` sent by the background (`wled:send`), and what it answers. */
+async function sendViaBackground(request: WledRequest): Promise<SendOutcome> {
+  try {
+    const answer: unknown = await browser.runtime.sendMessage(sendMessageFor(request));
+    const { ok, error } = ((typeof answer === "object" && answer) || {}) as { ok?: unknown; error?: unknown };
+    if (ok === true) return { ok: true };
+    return { ok: false, error: error === "timeout" ? "timeout" : "network" };
+  } catch {
+    // A background that can't be reached, or an extension updated under this page.
+    return { ok: false, error: "network" };
   }
+}
+
+/**
+ * A game's effect: sent without the game waiting for it, and never failing it,
+ * so the outcome goes unread. Only the settings' play button and Test learn
+ * whether an effect arrived (tryEffect). With `wait`, the send is over when
+ * this resolves.
+ */
+async function send(request: WledRequest, wait: boolean = false): Promise<void> {
+  if (wait) {
+    await sendWledRequest(request);
+    return;
+  }
+  // Use setTimeout to ensure the fetch doesn't block or interfere with page state
+  // This makes it truly fire-and-forget
+  setTimeout(() => {
+    void sendWledRequest(request);
+  }, 0);
 }
