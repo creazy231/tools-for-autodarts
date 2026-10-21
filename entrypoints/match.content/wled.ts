@@ -74,6 +74,15 @@ let lastRequest: string | undefined;
 let turnEffect: { turn: string; effect: string | IWled } | undefined;
 
 /**
+ * Whether WLED is started on this page (wledFx) and not torn down since
+ * (wledFxOnRemove). Only then does a duration start or a return fire: the
+ * lobby's and the match's scripts each bundle a copy of this module, and the
+ * lobby's is torn down as a match opens, not started there, so a return it
+ * left counting would light up in the match.
+ */
+let running = false;
+
+/**
  * The resting effect's return once the effect set last has shown for its
  * duration (returnToRest). Any effect set after it cancels it, and so do
  * leaving the page and WLED starting on one.
@@ -154,8 +163,9 @@ export async function wledFx() {
   console.log("Autodarts Tools: WLED: WLED FX");
 
   try {
-    // Before anything is awaited, so a return set off on the page before
-    // can't land on this one.
+    // Before anything is awaited: WLED runs on this page from here, and a
+    // return set off on the page before can't land on it.
+    running = true;
     cancelReturn();
     restInMatch = false;
     lastMatchWon = false;
@@ -272,9 +282,11 @@ export function wledFxOnRemove() {
 
   // An update still settling would otherwise run after the teardown and set its
   // effect over the idle one below — which is how the lights stayed on the
-  // matchshot once Finish had left the match. The return to the resting effect
-  // is dropped the same way: nothing from the match comes after the idle one.
+  // matchshot once Finish had left the match. A return to the resting effect
+  // is dropped the same way, and none starts from here on, not even for the
+  // idle effect's own duration (see `running`).
   settled.cancel();
+  running = false;
   cancelReturn();
   announcedWin = undefined;
   turnPlayer = "";
@@ -493,11 +505,11 @@ function cancelReturn(): void {
   returnTimer = undefined;
 }
 
-/** The resting effect's return once `effect` has shown for its duration, in place of any before it. */
+/** The resting effect's return once `effect` has shown for its duration, in place of any before it; none once the page is left. */
 function startDuration(effect: IWled): void {
   cancelReturn();
   const ms = durationMs(effect);
-  if (!ms) return;
+  if (!running || !ms) return;
   returnTimer = setTimeout(() => {
     returnTimer = undefined;
     returnToRest();
@@ -508,10 +520,11 @@ function startDuration(effect: IWled): void {
  * Once an effect has shown for its duration: the resting effect
  * (utils/wled-duration.ts `restTarget`), picked as any effect is and set
  * through setEffect, so *Don't restart a running effect* applies and its own
- * duration counts. Nothing when there is none, or the lights show it already.
+ * duration counts. Nothing when there is none, when the lights show it
+ * already, or once the page is left.
  */
 function returnToRest(): void {
-  if (!config?.wledFx?.enabled) return;
+  if (!running || !config?.wledFx?.enabled) return;
 
   const kept = typeof turnEffect?.effect === "string" ? undefined : turnEffect?.effect;
   const target = restTarget({
