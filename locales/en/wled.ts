@@ -72,9 +72,9 @@ export default {
     /** Said under the field. `line` is the line as it was pasted, and the quotes round it are part of the message. */
     errors: {
       fields: "Line \"{line}\" doesn't have name, URL and trigger",
-      type: "Line “{line}”: Invalid type. Use “URL”, “PRESET” or “API”",
+      type: "Line \"{line}\": Invalid type. Use \"URL\", \"PRESET\" or \"API\"",
       url: "Line \"{line}\": URL must start with http:// or https://",
-      duration: "Line “{line}”: a duration is written d: and a number of seconds, such as d:5",
+      duration: "Line \"{line}\": a duration is written d: and a number of seconds, such as d:5",
     },
     imported: { one: "{count} effect imported", other: "{count} effects imported" },
   },
