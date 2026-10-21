@@ -48,6 +48,14 @@
           feature="wledFx"
         />
 
+        <KeyMoments
+          @add="openAddEffectModal"
+          @edit="editEffect"
+          @play="sendEffect(effects[$event])"
+          :effects="effects"
+          :sending="sending"
+        />
+
         <!-- Keyed by the set it shows, so each set opens unsearched. -->
         <LibrarySection
           @reorder="moveEffect"
@@ -358,6 +366,7 @@ import TriggerField from "./Library/TriggerField.vue";
 import { stableKey } from "./Library/stable-key";
 import LibrarySets from "./Library/LibrarySets.vue";
 import DeviceCard from "./Wled/DeviceCard.vue";
+import KeyMoments from "./Wled/KeyMoments.vue";
 import LookFields from "./Wled/LookFields.vue";
 import PresetPreview from "./Wled/PresetPreview.vue";
 import PacksDialog from "./Wled/PacksDialog.vue";
@@ -379,6 +388,7 @@ import { wledDevices } from "@/utils/wled-device";
 import { effectDraftOf, newEffectDraft, rgbToHex, savedEffect, switchedEffectDraft } from "@/utils/wled-dialog";
 import { MAX_DURATION_S, durationMs } from "@/utils/wled-duration";
 import { lookOf } from "@/utils/wled-look";
+import { RESTING_TRIGGER, hasRestingLight, triggerList } from "@/utils/wled-moments";
 import { type PresetRef, deviceOrigin, presetNames, presetRef } from "@/utils/wled-preview";
 
 const emit = defineEmits([ "toggle" ]);
@@ -413,9 +423,6 @@ const TYPE_ICONS: Record<WledType, string> = {
   [WledType.URL]: "icon-[material-symbols--link-rounded]",
   [WledType.API]: "icon-[material-symbols--data-object-rounded]",
 };
-
-/** The resting light's trigger, which an effect with a duration comes back to. */
-const RESTING_TRIGGER = "gameon";
 
 const { config } = useConfig();
 const imageUrl = browser.runtime.getURL("/images/ad_wled_logo.png");
@@ -508,12 +515,13 @@ const canTestDraft = computed(() => {
   return !!draft.url.trim() && (draft.kind !== WledType.PRESET || draft.preset !== "0");
 });
 /**
- * The dialog's duration has nothing to come back to: no effect of the set it goes into has gameon, the one edited
- * counted with the triggers it will be saved with. Said only for a duration, which is what would come back.
+ * The dialog's duration has nothing to come back to: the set it goes into has no resting light (hasRestingLight: a
+ * switched-off one never plays) but for the one edited, which counts with the triggers it will be saved with. Said
+ * only for a duration, which is what would come back.
  */
 const noRestingLight = computed(() => newEffect.value.duration > 0
   && !effectTriggers.value.includes(RESTING_TRIGGER)
-  && !effects.value.some((effect, index) => index !== editingIndex.value && triggerList(effect.triggers).includes(RESTING_TRIGGER)));
+  && !hasRestingLight(effects.value.filter((_, index) => index !== editingIndex.value)));
 
 /** What the picker shows: our notes said in the current language, the device's presets as they are named. */
 const availablePresetsOptions = computed(() => presetChoices.value.map(choice => ({
@@ -553,13 +561,6 @@ watchDebounced(() => [ newEffect.value.url, newEffect.value.kind ], async () => 
 watchDebounced(() => [ newEffect.value.kind, newEffect.value.url, newEffect.value.preset, newEffect.value.json_api ], () => {
   draftTarget.value = draftPreview(newEffect.value);
 }, { debounce: 400 });
-
-/** Stored triggers are an array, or a newline-separated string in configs from before. */
-function triggerList(triggers: string | string[]): string[] {
-  return Array.isArray(triggers)
-    ? triggers
-    : String(triggers || "").split("\n").map(trigger => trigger.trim()).filter(Boolean);
-}
 
 /** A row's line: what the effect plays, then how long for when it has a duration. */
 function describe(effect: IWled, look: IWledLook | undefined): string {
@@ -659,11 +660,11 @@ async function fetchPresets() {
   ];
 }
 
-/** A new effect: a Colour & effect at the user's WLED. */
-function openAddEffectModal() {
+/** A new effect: a Colour & effect at the user's WLED, on a key moment's trigger when it comes from one. Nothing is stored until Save. */
+function openAddEffectModal(trigger?: string) {
   newEffect.value = newEffectDraft(yourWled());
   draftTarget.value = undefined;
-  effectTriggers.value = [];
+  effectTriggers.value = trigger ? [ trigger ] : [];
   isEditMode.value = false;
   editingIndex.value = null;
   urlError.value = "";

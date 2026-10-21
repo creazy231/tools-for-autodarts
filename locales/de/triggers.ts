@@ -53,7 +53,8 @@ export default {
     ambientTournamentReady: "Ein Turnier-Match von dir kann als bereit markiert werden",
   },
   wled: {
-    gameon: "Zu Beginn jedes Zugs und wenn nichts anderes passt",
+    // A turn is the site's Aufnahme, as in wled.keepTurnEffect.
+    gameon: "Das Grundlicht: zu Beginn jeder Aufnahme und immer, wenn nichts anderes passt",
     nextPlayer: "Der nächste Spieler ist dran und hat keinen eigenen Effekt",
     takeout: "Während die Darts abgezogen werden",
     gameshot: "Ein Spieler gewinnt das Leg",

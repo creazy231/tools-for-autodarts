@@ -41,6 +41,42 @@ export default {
     description: "Die Spiele, in denen WLED leuchtet. Lobby- und Turniereffekte werden in jedem Spiel abgespielt.",
     intro: "WLED leuchtet nur in den hier eingeschalteten Spielen.",
   },
+  moments: {
+    title: "Wichtige Momente",
+    intro: "Für diese Momente richten die meisten ihre Lichter ein. Alles andere steht in der Liste darunter.",
+    rest: {
+      title: "Grundlicht",
+      // A turn is the site's Aufnahme, as in keepTurnEffect.
+      description: "Im normalen Spielverlauf: zu Beginn jeder Aufnahme und nach jedem Dart ohne eigenen Effekt. Nach Effekten mit einer Dauer kommt es zurück.",
+    },
+    max: {
+      title: "180",
+    },
+    bust: {
+      // The site's own word (game121.bust).
+      title: "Bust",
+    },
+    leg: {
+      title: "Leg gewonnen",
+    },
+    match: {
+      title: "Match gewonnen",
+    },
+    takeout: {
+      // The board's own word for its status, as the feature names keep it (glossary § 6).
+      title: "Takeout",
+      description: "Während die Darts abgezogen werden. Das beendet den Effekt eines Siegs vorzeitig.",
+    },
+    after: {
+      title: "Nach dem Match",
+      description: "Wenn du das Match verlässt.",
+    },
+    // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: festgelegt).
+    set: "Festlegen",
+    edit: "Bearbeiten",
+    add: "Weiteren hinzufügen",
+    noRest: "Ohne Grundlicht bleibt jeder Effekt an, bis der nächste kommt.",
+  },
   list: {
     title: "Effekte",
     searchPlaceholder: "Effekte nach Name, Trigger oder Adresse suchen",

@@ -55,6 +55,45 @@ export default {
     description: "The games it lights up in. Lobby and tournament effects play in any game.",
     intro: "WLED only lights up in the games switched on here.",
   },
+  /**
+   * *Key moments*, between the effect sets and the list (components/Settings/Wled/KeyMoments.vue): a row for each
+   * moment most lights are set up for, with the effects on its trigger. The resting light is the effect on gameon (the
+   * trigger as it is typed). A row's button says set while the moment has no effect, edit while it has one, and add
+   * while it has more.
+   */
+  moments: {
+    title: "Key moments",
+    intro: "The moments most lights are set up for. Everything else is in the list below.",
+    rest: {
+      title: "Resting light",
+      description: "In normal play: at the start of each turn and after every dart without an effect of its own. Effects with a duration come back to it.",
+    },
+    max: {
+      title: "180",
+    },
+    bust: {
+      title: "Bust",
+    },
+    leg: {
+      title: "Leg won",
+    },
+    match: {
+      title: "Match won",
+    },
+    takeout: {
+      title: "Takeout",
+      description: "While the darts are pulled. It cuts a win's effect short.",
+    },
+    after: {
+      title: "After the match",
+      description: "When you leave the match.",
+    },
+    set: "Set",
+    edit: "Edit",
+    add: "Add another",
+    /** Under the resting light's line while the set has none that is switched on. */
+    noRest: "Without a resting light, every effect stays on until the next one.",
+  },
   list: {
     title: "Effects",
     searchPlaceholder: "Search effects by name, trigger or address",

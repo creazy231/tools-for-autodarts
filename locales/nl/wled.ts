@@ -41,6 +41,41 @@ export default {
     description: "De spellen waarin WLED oplicht. Lobby- en toernooi-effecten worden in elk spel afgespeeld.",
     intro: "WLED licht alleen op in de spellen die hier aan staan.",
   },
+  moments: {
+    title: "Belangrijke momenten",
+    intro: "Voor deze momenten stellen de meeste mensen hun verlichting in. Al het andere staat in de lijst hieronder.",
+    rest: {
+      title: "Basislicht",
+      description: "Tijdens het gewone spel: aan het begin van elke beurt en na elke dart zonder eigen effect. Na effecten met een duur komt het terug.",
+    },
+    max: {
+      title: "180",
+    },
+    bust: {
+      // The site's own word (game121.bust).
+      title: "Bust",
+    },
+    leg: {
+      title: "Leg gewonnen",
+    },
+    match: {
+      title: "Wedstrijd gewonnen",
+    },
+    takeout: {
+      // The board's own word for its status, as the feature names keep it (glossary § 6).
+      title: "Takeout",
+      description: "Terwijl de darts worden verwijderd. Dat breekt het effect van een overwinning af.",
+    },
+    after: {
+      title: "Na de wedstrijd",
+      description: "Wanneer je de wedstrijd verlaat.",
+    },
+    // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: ingesteld).
+    set: "Instellen",
+    edit: "Bewerken",
+    add: "Nog een toevoegen",
+    noRest: "Zonder basislicht blijft elk effect aan tot het volgende.",
+  },
   list: {
     title: "Effecten",
     searchPlaceholder: "Effecten zoeken op naam, trigger of adres",

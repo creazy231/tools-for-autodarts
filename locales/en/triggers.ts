@@ -65,7 +65,8 @@ export default {
     ambientTournamentReady: "A tournament match of yours is ready to mark ready",
   },
   wled: {
-    gameon: "At the start of each turn, and when nothing else matches",
+    /** The resting light is the effect on gameon, which an effect with a duration comes back to (wled.moments.rest). */
+    gameon: "The resting light: at the start of each turn, and whenever nothing else matches",
     nextPlayer: "The next player is up and has no effect of their own",
     takeout: "While takeout is in progress",
     gameshot: "A player wins the leg",
