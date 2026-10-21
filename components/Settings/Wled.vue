@@ -15,6 +15,8 @@
           {{ t("wled.intro") }}
         </p>
 
+        <DeviceCard />
+
         <section class="mb-10">
           <h3 class="adt-section-title">
             {{ t("wled.sections.options") }}
@@ -331,6 +333,7 @@ import PlayButton from "./Library/PlayButton.vue";
 import TriggerField from "./Library/TriggerField.vue";
 import { stableKey } from "./Library/stable-key";
 import LibrarySets from "./Library/LibrarySets.vue";
+import DeviceCard from "./Wled/DeviceCard.vue";
 import PresetPreview from "./Wled/PresetPreview.vue";
 import PacksDialog from "./Wled/PacksDialog.vue";
 import PacksOverview from "./Wled/PacksOverview.vue";

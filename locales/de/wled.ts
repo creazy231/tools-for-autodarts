@@ -6,6 +6,26 @@ export default {
   card: "WLED-Effekte (oder andere Links) bei gameon, takeout und Matchgewinn abspielen.",
   imageAlt: "WLED-Effekte",
   intro: "Lässt bei Spielereignissen deine WLED-Streifen leuchten oder ruft einen beliebigen anderen Link auf. Jeder Effekt wird bei den Triggern abgespielt, die du ihm gibst.",
+  device: {
+    title: "Dein WLED",
+    intro: "Gib seine Adresse einmal ein: Neue Effekte, das Starter-Set und die Animationspakete nutzen sie.",
+    label: "Adresse",
+    // The same word as the English and a word of the language, as the effect dialog's Test.
+    test: "Test",
+    reading: "Dein WLED wird gesucht …",
+    found: "{name} · WLED {version} · {size}",
+    leds: { one: "{count} LED", other: "{count} LEDs" },
+    unreachable: "Unter {address} hat nichts geantwortet. Ist dein WLED eingeschaltet und im selben Netzwerk wie dieses Gerät?",
+    notWled: "{address} hat geantwortet, aber nicht als WLED.",
+    sent: "Gesendet: Deine Lichter sollten kurz aufblinken.",
+    notSent: "Der Test ist nicht angekommen. Prüfe die Adresse und ob dieses Gerät im selben Netzwerk wie dein WLED ist.",
+    // Chrome's German: "Website-Einstellungen", "Lokales Netzwerk", "Zulassen", and its prompt's line.
+    permissionDenied: "Chrome hält diese Seite von den Geräten in deinem lokalen Netzwerk fern. Erlaube es: das Symbol links in der Adressleiste › Website-Einstellungen › Lokales Netzwerk › Zulassen, dann lade die Seite neu.",
+    permissionPrompt: "Chrome fragt dich, ob play.autodarts.com „Zugriff auf andere Geräte in deinem lokalen Netzwerk“ bekommen darf. Erlaube es, sonst bleiben deine Lichter dunkel.",
+    move: { one: "{count} Effekt geht noch an {from}.", other: "{count} Effekte gehen noch an {from}." },
+    moveButton: "Auf {to} umstellen",
+    moved: { one: "{count} Effekt geht jetzt an {to}.", other: "{count} Effekte gehen jetzt an {to}." },
+  },
   sections: {
     options: "Optionen",
   },

@@ -6,6 +6,26 @@ export default {
   card: "WLED-effecten of links afspelen bij gameon, takeout en een gewonnen wedstrijd.",
   imageAlt: "WLED-effecten",
   intro: "Bij gebeurtenissen in het spel lichten je WLED-strips op, of wordt een andere link aangeroepen. Elk effect wordt afgespeeld bij de triggers die je eraan geeft.",
+  device: {
+    title: "Je WLED",
+    intro: "Typ het adres één keer: nieuwe effecten, de starterset en de animatiepakketten gebruiken het.",
+    label: "Adres",
+    // The same word as the English and a word of the language, as the effect dialog's Test.
+    test: "Test",
+    reading: "Je WLED wordt gezocht…",
+    found: "{name} · WLED {version} · {size}",
+    leds: { one: "{count} led", other: "{count} leds" },
+    unreachable: "Er gaf niets antwoord op {address}. Staat je WLED aan en zit het op hetzelfde netwerk als dit apparaat?",
+    notWled: "{address} gaf antwoord, maar niet als WLED.",
+    sent: "Verzonden: je verlichting zou even moeten knipperen.",
+    notSent: "De test is niet aangekomen. Controleer het adres, en of dit apparaat op hetzelfde netwerk zit als je WLED.",
+    // Chrome's Dutch: "Site-instellingen", "Lokaal netwerk", "Toestaan", and its prompt's line.
+    permissionDenied: "Chrome geeft deze pagina geen toegang tot de apparaten in je lokale netwerk. Sta het toe: het pictogram links in de adresbalk › Site-instellingen › Lokaal netwerk › Toestaan, en laad de pagina daarna opnieuw.",
+    permissionPrompt: "Chrome vraagt je of play.autodarts.com 'Toegang tot andere apparaten in je lokale netwerk' mag krijgen. Sta het toe, anders blijft je verlichting donker.",
+    move: { one: "{count} effect gaat nog naar {from}.", other: "{count} effecten gaan nog naar {from}." },
+    moveButton: "Naar {to} verplaatsen",
+    moved: { one: "{count} effect gaat nu naar {to}.", other: "{count} effecten gaan nu naar {to}." },
+  },
   sections: {
     options: "Opties",
   },

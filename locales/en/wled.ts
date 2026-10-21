@@ -11,6 +11,34 @@ export default {
   /** The card picture's alt. It reads "WLED Effects" as it did before the catalogs, which is not the feature's name (features.wled is "WLED"). */
   imageAlt: "WLED Effects",
   intro: "Lights your WLED strips, or calls any other link, on game events. Each effect plays on the triggers you give it.",
+  /**
+   * *Your WLED*, the card under the intro (components/Settings/Wled/DeviceCard.vue): the user's WLED, typed once, what
+   * answers there, a test flash, Chrome's permission for the local network, and moving effects to a new address.
+   * `address`, `from` and `to` are addresses as people type them, such as 192.168.0.69.
+   */
+  device: {
+    title: "Your WLED",
+    intro: "Type its address once: new effects, the starter set and the animation packs use it.",
+    label: "Address",
+    /** The button beside the field: the lights flash for a moment, then show what they showed. */
+    test: "Test",
+    reading: "Looking for your WLED…",
+    /** `name` is the WLED's own name, `version` its WLED version and `size` its LEDs: leds for a strip, "64 × 8" for a matrix. */
+    found: "{name} · WLED {version} · {size}",
+    leds: { one: "{count} LED", other: "{count} LEDs" },
+    unreachable: "Nothing answered at {address}. Is your WLED switched on and on the same network as this device?",
+    notWled: "{address} answered, but not as a WLED.",
+    /** What the last Test did. */
+    sent: "Sent: your lights should flash for a moment.",
+    notSent: "It didn't arrive. Check the address, and that this device is on the same network as your WLED.",
+    /** Chrome's permission for the local network, in Chrome's own words: the way to its setting, and the line its prompt asks. */
+    permissionDenied: "Chrome keeps this page away from devices on your local network. Allow it: the icon left of the address › Site settings › Local network › Allow, then reload the page.",
+    permissionPrompt: "Chrome will ask whether play.autodarts.com may \"Access other devices on your local network\". Allow it, or your lights stay dark.",
+    /** Offered once the address was changed, while effects still go to the one before. */
+    move: { one: "{count} effect still goes to {from}.", other: "{count} effects still go to {from}." },
+    moveButton: "Move them to {to}",
+    moved: { one: "{count} effect now goes to {to}.", other: "{count} effects now go to {to}." },
+  },
   sections: {
     options: "Options",
   },
