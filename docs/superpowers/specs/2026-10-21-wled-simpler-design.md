@@ -63,10 +63,10 @@ A card at the top of the WLED panel, under the intro sentence: the address of th
 
 When the game sets off an effect with a duration (`setEffect` in the match/lobby runtime, never the settings' ▶ and Test), Tools sends the *resting effect* once the duration is over:
 
-1. somebody outside the room is up and an effect is on `other`: `other`;
-2. else, in a match not yet won, with *Keep the player's effect between darts* on, the effect the turn started with when it is a settled effect and not the one ending;
-3. else, in a match not yet won: `gameon`;
-4. else (a lobby, a tournament page, a won match, a page with no match yet): `idle`.
+1. not in a match (a lobby, a tournament page, a page with no match yet), or in a won match: `idle`;
+2. else, somebody outside the room is up and an effect is on `other`: `other`;
+3. else, with *Keep the player's effect between darts* on, the effect the turn started with when it is a settled effect and not the one ending;
+4. else: `gameon`.
 
 - The resting effect is picked as any effect is (`pickEffect`, random among several), and sent through `setEffect`, so *Don't restart a running effect* applies.
 - Nothing is sent when there is no such effect, or when the lights already show it (same request key).
@@ -164,7 +164,7 @@ Made without the user, for review:
 
 1. `gameon` keeps its name as a trigger; only the UI calls it *Resting light*. Renaming the trigger would break every config.
 2. Durations are per effect, with no global default (darts-wled's `-DU`): one number for every effect would cut a match win as short as a bust.
-3. The return after a duration follows what a dart without an effect brings (rules 1–4 above), and a won match rests on `idle`.
+3. The return after a duration follows what a dart without an effect brings (rules 1–4 above). A won match rests on `idle`, even while `other` would apply: the match is over.
 4. *Colour & effect* is stored as a JSON API effect plus `look`, not as a new `WledType`, so 3.4.0 (another device, an export, a rollback) sends it unchanged.
 5. `seg` without `id`: the device's selected segments, as WLED's own UI; not segment 0 alone, not every segment.
 6. Brightness in *Colour & effect* is a choice of five, *unchanged* first, not a slider.
