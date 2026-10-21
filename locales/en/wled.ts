@@ -32,11 +32,11 @@ export default {
     sent: "Sent: your lights should flash for a moment.",
     notSent: "It didn't arrive. Check the address, and that this device is on the same network as your WLED.",
     /** Chrome's permission for the local network, in Chrome's own words: the way to its setting, and the line its prompt asks. */
-    permissionDenied: "Chrome keeps this page away from devices on your local network. Allow it: the icon left of the address › Site settings › Local network › Allow, then reload the page.",
+    permissionDenied: "Chrome keeps this page away from devices on your local network. Allow it: the icon at the left of the address bar › Site settings › Local network › Allow, then reload the page.",
     permissionPrompt: "Chrome will ask whether play.autodarts.com may \"Access other devices on your local network\". Allow it, or your lights stay dark.",
     /** Offered once the address was changed, while effects still go to the one before. */
     move: { one: "{count} effect still goes to {from}.", other: "{count} effects still go to {from}." },
-    moveButton: "Move them to {to}",
+    moveButton: "Move to {to}",
     moved: { one: "{count} effect now goes to {to}.", other: "{count} effects now go to {to}." },
   },
   sections: {
