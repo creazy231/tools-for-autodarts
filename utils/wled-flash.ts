@@ -19,12 +19,13 @@ export const FLASH_MS = 1500;
 
 /**
  * The state the flash sends, as the JSON text an effect holds: the lights on at
- * full brightness, with no crossfade, and Blink (1 in every WLED version) fast,
- * white on black. `seg` is an object without `id`, which WLED applies to the
- * selected segments, as a look's is (utils/wled-look.ts), and `frz: false`
- * thaws a frozen one.
+ * full brightness and Blink (1 in every WLED version) fast, white on black.
+ * `tt` takes the crossfade out of this one change; `transition` would set the
+ * device's own crossfade for good, which a Test must not touch. `seg` is an
+ * object without `id`, which WLED applies to the selected segments, as a look's
+ * is (utils/wled-look.ts), and `frz: false` thaws a frozen one.
  */
-export const FLASH_STATE = JSON.stringify({ on: true, bri: 255, transition: 0, seg: { fx: 1, sx: 200, col: [ [ 255, 255, 255 ], [ 0, 0, 0 ] ], frz: false } });
+export const FLASH_STATE = JSON.stringify({ on: true, bri: 255, tt: 0, seg: { fx: 1, sx: 200, col: [ [ 255, 255, 255 ], [ 0, 0, 0 ] ], frz: false } });
 
 /**
  * How a flash went: sent, and whether what was showing came back (`restored`
@@ -41,15 +42,20 @@ export interface FlashDeps {
 }
 
 /**
- * The JSON that puts back what `before`, a device's `/json/state`, showed: its
- * preset when one was playing (`ps` above 0, as -1 is none), else its `on`,
- * `bri` and `seg`, those it has. `undefined` when it has none of them, so there
- * is nothing to put back. Nothing else of the state goes back: the nightlight,
- * the sync settings and the like aren't the flash's business.
+ * The JSON that puts back what `before`, a device's `/json/state`, showed: the
+ * playlist that was running (`pl` above 0, as -1 is none), else the preset that
+ * was playing (`ps` above 0), else its `on`, `bri` and `seg`, those it has.
+ * `undefined` when it has none of them, so there is nothing to put back. A
+ * playlist comes first because while one runs `ps` is only the entry it is on:
+ * putting that back would freeze a pack's looping animation on one entry, where
+ * the playlist's own preset starts it again. Nothing else of the state goes
+ * back: the nightlight, the sync settings and the like aren't the flash's
+ * business.
  */
 export function restoreState(before: Record<string, unknown>): string | undefined {
-  const { ps, on, bri, seg } = before;
-  if (typeof ps === "number" && Number.isInteger(ps) && ps > 0) return JSON.stringify({ ps });
+  const { pl, ps, on, bri, seg } = before;
+  if (isPresetId(pl)) return JSON.stringify({ ps: pl });
+  if (isPresetId(ps)) return JSON.stringify({ ps });
   const back = {
     ...(typeof on === "boolean" && { on }),
     ...(typeof bri === "number" && { bri }),
@@ -81,4 +87,9 @@ export async function flashDevice(origin: string, deps: FlashDeps): Promise<Flas
 function stateRequest(origin: string, json: string): WledRequest {
   const effect: IWled = { name: "", type: WledType.API, url: `${origin}${STATE_PATH}`, preset: "0", json_api: json, enabled: true, triggers: [] };
   return wledRequest(effect, "");
+}
+
+/** Whether `value` is the number of a preset or a playlist: a whole number above 0, as WLED reports -1 for none. */
+function isPresetId(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
