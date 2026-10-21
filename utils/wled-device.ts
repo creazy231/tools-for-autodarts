@@ -6,8 +6,9 @@ import { type Layout, type PresetRef, type Preview, isDrawable, layoutOf, makePr
 
 /**
  * Reading a WLED for its previews (utils/wled-preview.ts): its layout and a
- * matrix's panels, its presets, its effects' names and the GIFs its presets
- * play.
+ * matrix's panels, its presets, its effects' and palettes' names (the *Colour
+ * & effect* editor offers them) and the GIFs its presets play; and, for the
+ * settings' test flash (utils/wled-flash.ts), what it shows right now.
  *
  * Through the background's fetch relay, in every browser: Firefox lets a
  * content script send to the device but not read what it answers, and the
@@ -27,6 +28,8 @@ export interface WledDevice {
   presets: Record<string, unknown>;
   /** Its effects' names, by id (`/json/eff`). */
   effects: string[];
+  /** Its palettes' names, by id (`/json/pal`): `[]` when the list didn't come. */
+  palettes: string[];
 }
 
 export type DeviceRead = { ok: true; device: WledDevice } | { ok: false; reason: "unreachable" | "not-wled" };
@@ -110,10 +113,11 @@ export function createDeviceReader(read: ReadUrl, now: () => number = Date.now) 
       // A matrix's settings say where its panels sit; read while presets.json,
       // the slow one, takes the other turn. Without them, it's one panel. They
       // are small, as /json/info is: settings that hang hold no preview long.
-      const [ presets, effects, cfg ] = await Promise.all([
+      const [ presets, effects, cfg, palettes ] = await Promise.all([
         readJson(address, "/presets.json", LIST_TIMEOUT_MS),
         readJson(address, "/json/eff", LIST_TIMEOUT_MS),
         layout.height > 1 ? readJson(address, "/json/cfg", INFO_TIMEOUT_MS) : undefined,
+        readJson(address, "/json/pal", LIST_TIMEOUT_MS),
       ]);
       // A presets.json that didn't arrive isn't a device without presets (a
       // 404, `null`): kept as one, every preview would say its preset is gone.
@@ -123,11 +127,22 @@ export function createDeviceReader(read: ReadUrl, now: () => number = Date.now) 
         ok: true,
         device: {
           layout: panels ? { ...layout, panels } : layout,
-          presets: presets && typeof presets === "object" && !Array.isArray(presets) ? presets as Record<string, unknown> : {},
-          effects: Array.isArray(effects) ? effects.map(name => (typeof name === "string" ? name : "")) : [],
+          presets: objectOf(presets) ?? {},
+          effects: namesOf(effects),
+          palettes: namesOf(palettes),
         },
       };
     });
+  }
+
+  /**
+   * What the device shows right now (`/json/state`), or `undefined` when nothing
+   * answered or what came is no state. Never remembered, as the test flash puts
+   * back exactly this; read as quickly as /json/info, so that a device that is
+   * off doesn't hold the test up for a list's long timeout.
+   */
+  async function readState(address: string): Promise<Record<string, unknown> | undefined> {
+    return objectOf(await readJson(address, "/json/state", INFO_TIMEOUT_MS));
   }
 
   function loadGif(address: string, name: string): Promise<Gif | undefined> {
@@ -159,7 +174,17 @@ export function createDeviceReader(read: ReadUrl, now: () => number = Date.now) 
     return { status: "ready", target, name: plan.name, preview: makePreview(plan, layout, found) };
   }
 
-  return { loadDevice, loadGif, loadPreview };
+  return { loadDevice, loadGif, loadPreview, readState };
+}
+
+/** A list of names by id, as `/json/eff` and `/json/pal` answer: `[]` when it isn't one, and a name that isn't text an empty one, so the ids still line up. */
+function namesOf(list: unknown): string[] {
+  return Array.isArray(list) ? list.map(name => (typeof name === "string" ? name : "")) : [];
+}
+
+/** `value` when it is a JSON object, `undefined` for anything else: a list, a number, `null`. */
+function objectOf(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 }
 
 /**
