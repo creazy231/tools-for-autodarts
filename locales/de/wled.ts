@@ -58,9 +58,9 @@ export default {
     button: "Importieren",
     errors: {
       fields: "Zeile „{line}“ braucht Name, URL und Trigger",
-      // Says what the English says: PRESET is not among the types it lists.
-      type: "Zeile „{line}“: Ungültiger Typ. Wähle „URL“ oder „API“",
+      type: "Zeile „{line}“: Ungültiger Typ. Wähle „URL“, „PRESET“ oder „API“",
       url: "Zeile „{line}“: Die URL muss mit http:// oder https:// beginnen",
+      duration: "Zeile „{line}“: Eine Dauer schreibst du als d: gefolgt von den Sekunden, zum Beispiel d:5",
     },
     imported: { one: "{count} Effekt importiert", other: "{count} Effekte importiert" },
   },

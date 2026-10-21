@@ -58,9 +58,9 @@ export default {
     button: "Importeren",
     errors: {
       fields: "Regel '{line}' heeft een naam, URL en trigger nodig",
-      // Says what the English says: PRESET is not among the types it lists.
-      type: "Regel '{line}': ongeldig type. Kies 'URL' of 'API'",
+      type: "Regel '{line}': ongeldig type. Kies 'URL', 'PRESET' of 'API'",
       url: "Regel '{line}': de URL moet met http:// of https:// beginnen",
+      duration: "Regel '{line}': een duur schrijf je als d: gevolgd door het aantal seconden, bijvoorbeeld d:5",
     },
     imported: { one: "{count} effect geïmporteerd", other: "{count} effecten geïmporteerd" },
   },

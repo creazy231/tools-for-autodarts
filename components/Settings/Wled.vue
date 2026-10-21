@@ -343,6 +343,7 @@ import { tryEffect } from "@/entrypoints/match.content/wled";
 import { getAuthToken } from "@/utils/helpers";
 import { type IWled } from "@/utils/storage";
 import { tokenAccount } from "@/utils/team-room";
+import { parseWledCsv } from "@/utils/wled-csv";
 import { wledDevices } from "@/utils/wled-device";
 import { type PresetRef, deviceOrigin, presetNames, presetRef } from "@/utils/wled-preview";
 import { WledType } from "#imports";
@@ -416,9 +417,9 @@ const csvData = ref("");
 const csvError = ref<{ key: MessageKey; params: Params } | null>(null);
 // The form of a line as it is typed: its type names are what a line is read by, so it is the same in every language.
 const csvImportPlaceholder = ref(
-  "[name];URL;[url];[trigger][;[trigger]...]\n"
-  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...]\n"
-  + "[name];API;[api_url];[json];[trigger][;[trigger]...]",
+  "[name];URL;[url];[trigger][;[trigger]...][;d:[seconds]]\n"
+  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...][;d:[seconds]]\n"
+  + "[name];API;[api_url];[json];[trigger][;[trigger]...][;d:[seconds]]",
 );
 
 // Delete all modal
@@ -542,77 +543,23 @@ function closeImportCSVModal() {
   csvError.value = null;
 }
 
-function stringToWledType(value: string): WledType | null {
-  if (Object.values(WledType).includes(value as WledType)) {
-    return value as WledType;
-  }
-  return null;
-}
-
-// Parse CSV content into an array of objects
-function parseCSV(csv: string): IWled[] {
-  // Split the CSV by newlines and filter out empty lines
-  const lines = csv.split(/\r\n|\n|\r/).filter(line => line.trim() !== "");
-
-  if (lines.length === 0) return [];
-
-  // Process each line
-  const results: IWled[] = [];
-
-  for (const line of lines) {
-    // Split by semicolon and remove empty/whitespace-only values
-    const values = line.split(";").map(v => v.trim()).filter(v => v);
-
-    if (values.length < 3) {
-      csvError.value = { key: "wled.csv.errors.fields", params: { line } };
-      return [];
-    }
-
-    const name = values.shift()!;
-    const type: WledType | null = stringToWledType(values.shift()!);
-    const url = values.shift()!;
-    const preset: string = type === WledType.PRESET ? values.shift()! : "0";
-    const json_api = type === WledType.API ? values.shift()! : "";
-    const triggers: string[] = values;
-
-    if (type === null) {
-      csvError.value = { key: "wled.csv.errors.type", params: { line } };
-      return [];
-    }
-
-    if (!url.startsWith("https://") && !url.startsWith("http://")) {
-      csvError.value = { key: "wled.csv.errors.url", params: { line } };
-      return [];
-    }
-
-    results.push({
-      name,
-      type,
-      url,
-      preset,
-      json_api,
-      enabled: true,
-      triggers,
-    });
-  }
-
-  return results;
-}
-
 async function processCSV() {
   if (!config.value || !showImportCSVModal.value) return;
 
   csvError.value = null;
-  const csvEntries = parseCSV(csvData.value);
+  const result = parseWledCsv(csvData.value);
 
-  if (csvError.value) return;
+  if (!result.ok) {
+    csvError.value = { key: result.key, params: { line: result.line } };
+    return;
+  }
 
-  csvEntries.forEach((effect) => {
+  result.effects.forEach((effect) => {
     effects.value.unshift(effect);
   });
 
   closeImportCSVModal();
-  showNotification(t("wled.csv.imported", { count: csvEntries.length }), "success");
+  showNotification(t("wled.csv.imported", { count: result.effects.length }), "success");
 }
 
 /**
