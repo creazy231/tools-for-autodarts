@@ -12,6 +12,7 @@ import { settleGameData } from "@/utils/settle-game-data";
 import { legWinNames, loadTeamCalls, matchWinNames, turnNames } from "@/utils/team-calls";
 import { isTournamentPage, watchTournamentReady } from "@/utils/tournament-ready";
 import { gameDataProcessor, turnStartEffect } from "@/utils/wled";
+import { durationMs, restTarget } from "@/utils/wled-duration";
 import { type WledRequest, wledRequest } from "@/utils/wled-request";
 import { winId } from "@/utils/win";
 
@@ -71,6 +72,22 @@ let lastRequest: string | undefined;
  * Forgotten whenever WLED starts on a page, as the effects may have changed.
  */
 let turnEffect: { turn: string; effect: string | IWled } | undefined;
+
+/**
+ * The resting effect's return once the effect set last has shown for its
+ * duration (returnToRest). Any effect set after it cancels it, and so do
+ * leaving the page and WLED starting on one.
+ */
+let returnTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Whether a match frame was acted on, on this page. Until one is, and on a
+ * lobby or tournament page, the resting effect is `idle`.
+ */
+let restInMatch = false;
+
+/** Whether the last match frame acted on was of a won match, which rests on `idle` too. */
+let lastMatchWon = false;
 
 /** `/lobby/<id>` on the rebuilt site, `/lobbies/<id>` on the old one. */
 function isOnALobbyPage(): boolean {
@@ -137,6 +154,11 @@ export async function wledFx() {
   console.log("Autodarts Tools: WLED: WLED FX");
 
   try {
+    // Before anything is awaited, so a return set off on the page before
+    // can't land on this one.
+    cancelReturn();
+    restInMatch = false;
+    lastMatchWon = false;
     config = await AutodartsToolsConfig.getValue();
     lastRequest = undefined;
     turnEffect = undefined;
@@ -250,12 +272,16 @@ export function wledFxOnRemove() {
 
   // An update still settling would otherwise run after the teardown and set its
   // effect over the idle one below — which is how the lights stayed on the
-  // matchshot once Finish had left the match.
+  // matchshot once Finish had left the match. The return to the resting effect
+  // is dropped the same way: nothing from the match comes after the idle one.
   settled.cancel();
+  cancelReturn();
   announcedWin = undefined;
   turnPlayer = "";
   turnEffect = undefined;
   playerUpHere = true;
+  restInMatch = false;
+  lastMatchWon = false;
 
   setEffectByTrigger("idle");
 }
@@ -285,6 +311,11 @@ async function processGameData(
   fromWebSocket: boolean = false,
 ): Promise<void> {
   if (!gameData.match || !gameData.match.turns?.length) return;
+
+  // What the resting effect goes by: every match frame counts, those that set
+  // no effect too (an edit, a win reported again).
+  restInMatch = true;
+  lastMatchWon = (gameData.match.winner ?? -1) >= 0;
 
   const names = turnNames(gameData.match);
   turnPlayer = names[0] ?? "";
@@ -434,6 +465,8 @@ export async function setEffectByTrigger(trigger: string, wait: boolean = false)
 }
 
 export async function setEffect(effect: IWled, wait: boolean = false) {
+  // Whatever the game sets now takes over from an effect with a duration.
+  cancelReturn();
   if (!config)
     config = await AutodartsToolsConfig.getValue();
 
@@ -444,10 +477,56 @@ export async function setEffect(effect: IWled, wait: boolean = false) {
   const request = wledRequest(effect, turnPlayer);
   if (config.wledFx.onlyOnce && request.key === lastRequest) {
     console.info("Autodarts Tools: WLED: didn't fetch", request.url, "because the effect is already active");
+    // Set off again, it shows for its whole duration again.
+    startDuration(effect);
     return;
   }
   lastRequest = request.key;
+  // Before the send is awaited: with `wait`, an effect set while it is under
+  // way would otherwise have its return replaced by this one's.
+  startDuration(effect);
   await send(request, wait);
+}
+
+function cancelReturn(): void {
+  if (returnTimer) clearTimeout(returnTimer);
+  returnTimer = undefined;
+}
+
+/** The resting effect's return once `effect` has shown for its duration, in place of any before it. */
+function startDuration(effect: IWled): void {
+  cancelReturn();
+  const ms = durationMs(effect);
+  if (!ms) return;
+  returnTimer = setTimeout(() => {
+    returnTimer = undefined;
+    returnToRest();
+  }, ms);
+}
+
+/**
+ * Once an effect has shown for its duration: the resting effect
+ * (utils/wled-duration.ts `restTarget`), picked as any effect is and set
+ * through setEffect, so *Don't restart a running effect* applies and its own
+ * duration counts. Nothing when there is none, or the lights show it already.
+ */
+function returnToRest(): void {
+  if (!config?.wledFx?.enabled) return;
+
+  const kept = typeof turnEffect?.effect === "string" ? undefined : turnEffect?.effect;
+  const target = restTarget({
+    inMatch: restInMatch && !isOnALobbyPage() && !isTournamentPage(),
+    matchWon: lastMatchWon,
+    playerUpHere,
+    otherPresent: isTriggerPresent("other"),
+    keepTurnEffect: Boolean(config.wledFx.keepTurnEffect),
+    turnEffectSettled: !!kept && wledRequest(kept, turnPlayer).key !== lastRequest,
+  });
+  const rest = target === "turn" ? kept : pickEffect(target);
+  if (!rest || wledRequest(rest, turnPlayer).key === lastRequest) return;
+
+  console.log(`Autodarts Tools: WLED: Duration over, back to ${target}`);
+  setEffect(rest);
 }
 
 /**
