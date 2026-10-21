@@ -370,6 +370,7 @@ import type { WledEffectDraft, WledEffectKind } from "@/utils/wled-dialog";
 import { useNotification } from "@/composables/useNotification";
 import { tryEffect } from "@/entrypoints/match.content/wled";
 import { getAuthToken } from "@/utils/helpers";
+import { localNetworkPermission } from "@/utils/local-network";
 import { type IWled, type IWledLook, WledType } from "@/utils/storage";
 import { tokenAccount } from "@/utils/team-room";
 import { usualAddress } from "@/utils/wled-address";
@@ -698,8 +699,9 @@ function editEffect(index: number) {
 }
 
 /**
- * Another type: a Colour & effect switched to JSON API shows what it sends. The preview follows at once, as a Colour &
- * effect has none, and what the fields refused was the other type's.
+ * Another type: a Colour & effect switched to JSON API shows what it sends, and an effect that only passed through it
+ * gets its own endpoint and JSON back (switchedEffectDraft). The preview follows at once, as a Colour & effect has
+ * none, and what the fields refused was the other type's.
  */
 function switchType(kind: WledEffectKind) {
   newEffect.value = switchedEffectDraft(newEffect.value, kind);
@@ -734,11 +736,14 @@ async function testDraft() {
 
 /**
  * Sends an effect from here, with its play button or Test, and says when it didn't arrive; one that did shows on the
- * lights. Its `{player}` is the account signed in, as on their own turn, or "Player" signed out.
+ * lights. Chrome is named only where it denies this page the local network: Firefox and Safari have no such
+ * permission. Its `{player}` is the account signed in, as on their own turn, or "Player" signed out.
  */
 async function tryAndTell(effect: IWled) {
   const outcome = await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"));
-  if (!outcome.ok) showNotification(t("wled.notifications.notSent"), "error");
+  if (outcome.ok) return;
+  if (await localNetworkPermission() === "denied") showNotification(t("wled.notifications.notSentBlocked"), "error");
+  else showNotification(t("wled.notifications.notSent"), "error");
 }
 
 async function saveEffect() {

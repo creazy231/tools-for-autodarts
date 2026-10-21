@@ -287,7 +287,8 @@ export default {
     removed: "Effekt entfernt",
     sorted: "Die WLED-Effekte wurden nach ihren Triggern sortiert",
     allDeleted: { one: "Der WLED-Effekt wurde gelöscht", other: "Alle {count} WLED-Effekte wurden gelöscht" },
-    // Dein WLED is the card's title (device.title): two words, so unquoted (glossary § 7).
-    notSent: "Der Effekt ist nicht angekommen. Prüfe die Adresse unter Dein WLED und die Berechtigung von Chrome für dein lokales Netzwerk.",
+    notSent: "Der Effekt ist nicht angekommen. Prüfe seine Adresse und ob dieses Gerät im selben Netzwerk wie dein WLED ist.",
+    // As the card's device.permissionDenied says it. Dein WLED is the card's title: two words, so unquoted (glossary § 7).
+    notSentBlocked: "Der Effekt ist nicht angekommen: Chrome hält diese Seite von den Geräten in deinem lokalen Netzwerk fern. Wie du es erlaubst, steht oben unter Dein WLED.",
   },
 } satisfies Translation<typeof en>;

@@ -365,7 +365,12 @@ export default {
     removed: "Effect removed",
     sorted: "WLED effects have been sorted by their triggers",
     allDeleted: { one: "The {count} WLED effect has been deleted", other: "All {count} WLED effects have been deleted" },
-    /** A row's play button or the dialog's Test sent an effect, and nothing answered. Your WLED is the card's title (device.title). */
-    notSent: "The effect didn't arrive. Check the address in Your WLED, and Chrome's permission for your local network.",
+    /** A row's play button or the dialog's Test sent an effect, and nothing answered. In every browser. */
+    notSent: "The effect didn't arrive. Check its address, and that this device is on the same network as your WLED.",
+    /**
+     * The same, where Chrome denies this page its Local network permission (Chrome's own name for it). Your WLED is the
+     * card's title (device.title), at the top of the panel, whose line on the permission says how to allow it.
+     */
+    notSentBlocked: "The effect didn't arrive: Chrome keeps this page away from devices on your local network. Your WLED, at the top, says how to allow it.",
   },
 };

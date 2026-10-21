@@ -4,7 +4,7 @@ import type { Rgb } from "@/utils/wled-preview";
 import { WledType } from "@/utils/storage";
 import { hostOf } from "@/utils/wled-address";
 import { durationMs } from "@/utils/wled-duration";
-import { BASIC_EFFECTS, BRIGHTNESS_CHOICES, DEFAULT_LOOK, lookEffect, lookOf } from "@/utils/wled-look";
+import { BASIC_EFFECTS, BRIGHTNESS_CHOICES, DEFAULT_LOOK, lookEffect, lookOf, lookState } from "@/utils/wled-look";
 import { deviceOrigin } from "@/utils/wled-preview";
 
 /**
@@ -41,6 +41,13 @@ export interface WledEffectDraft {
   look: IWledLook;
   /** Seconds; 0 plays until the next effect. */
   duration: number;
+  /** It opened on a Colour & effect, a new effect's or a stored one's, so its JSON is always what its look sends. */
+  openedAsLook: boolean;
+  /**
+   * The endpoint and JSON a draft that opened as another type had when it last went to Colour & effect, and the
+   * state its look sent then (lookState): back on JSON API with that look unchanged, it gets them back.
+   */
+  beforeLook?: { url: string; json_api: string; look: string };
 }
 
 /** A choice of the look's effect: its id on the device and its name there. */
@@ -64,7 +71,7 @@ const UNUSED_EFFECT = "RSVD";
  * effect. The look is a copy, so editing it never edits DEFAULT_LOOK.
  */
 export function newEffectDraft(address: string): WledEffectDraft {
-  return { kind: "look", name: "", url: address, preset: "0", json_api: "", look: freshLook(), duration: 0 };
+  return { kind: "look", name: "", url: address, preset: "0", json_api: "", look: freshLook(), duration: 0, openedAsLook: true };
 }
 
 /**
@@ -77,7 +84,7 @@ export function newEffectDraft(address: string): WledEffectDraft {
 export function effectDraftOf(effect: IWled): WledEffectDraft {
   const look = lookOf(effect);
   const duration = durationMs(effect) > 0 ? effect.duration as number : 0;
-  if (look) return { kind: "look", name: effect.name || "", url: typedAddress(effect.url ?? ""), preset: "0", json_api: effect.json_api || "", look, duration };
+  if (look) return { kind: "look", name: effect.name || "", url: typedAddress(effect.url ?? ""), preset: "0", json_api: effect.json_api || "", look, duration, openedAsLook: true };
   return {
     kind: effect.type,
     name: effect.name || "",
@@ -86,6 +93,7 @@ export function effectDraftOf(effect: IWled): WledEffectDraft {
     json_api: effect.json_api || "",
     look: freshLook(),
     duration,
+    openedAsLook: false,
   };
 }
 
@@ -114,12 +122,26 @@ export function savedEffect(draft: WledEffectDraft, base: { triggers: readonly s
 
 /**
  * `draft` shown as `kind`. A Colour & effect switched to JSON API shows what it
- * sends: its device's /json/state as the endpoint (the address as it was when
- * it names no device) and its look's state as the JSON. Any other switch keeps
- * the fields as they are.
+ * sends, its device's /json/state as the endpoint (the address as it was when
+ * it names no device) and its look's state as the JSON, when it opened as a
+ * Colour & effect or its look was changed in the dialog. A draft of another
+ * type that only passed through, its look still the default one it opened with
+ * and as it was when it got there, gets back the endpoint and JSON it went
+ * there with: a look in passing never rewrites a webhook. Any other switch
+ * keeps the fields as they are.
  */
 export function switchedEffectDraft(draft: WledEffectDraft, kind: WledEffectKind): WledEffectDraft {
+  if (kind === "look" && draft.kind !== "look") {
+    if (draft.openedAsLook) return { ...draft, kind };
+    return { ...draft, kind, beforeLook: { url: draft.url, json_api: draft.json_api, look: lookState(draft.look) } };
+  }
   if (draft.kind !== "look" || kind !== WledType.API) return { ...draft, kind };
+  // Only a draft that opened as another type has a `beforeLook`, taken above.
+  const shown = lookState(draft.look);
+  const before = draft.beforeLook;
+  if (before && shown === before.look && shown === lookState(DEFAULT_LOOK)) {
+    return { ...draft, kind, url: before.url, json_api: before.json_api };
+  }
   const sent = lookEffect(draft.look, draft.url, { name: draft.name, triggers: [] });
   return { ...draft, kind, url: sent.url || draft.url, json_api: sent.json_api };
 }
