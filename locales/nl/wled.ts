@@ -6,6 +6,26 @@ export default {
   card: "WLED-effecten of links afspelen bij gameon, takeout en een gewonnen wedstrijd.",
   imageAlt: "WLED-effecten",
   intro: "Bij gebeurtenissen in het spel lichten je WLED-strips op, of wordt een andere link aangeroepen. Elk effect wordt afgespeeld bij de triggers die je eraan geeft.",
+  device: {
+    title: "Je WLED",
+    intro: "Typ het adres één keer: nieuwe effecten, de starterset en de animatiepakketten gebruiken het.",
+    label: "Adres",
+    // The same word as the English and a word of the language, as the effect dialog's Test.
+    test: "Test",
+    reading: "Je WLED wordt gezocht…",
+    found: "{name} · WLED {version} · {size}",
+    leds: { one: "{count} led", other: "{count} leds" },
+    unreachable: "Er gaf niets antwoord op {address}. Staat je WLED aan en zit het op hetzelfde netwerk als dit apparaat?",
+    notWled: "{address} gaf antwoord, maar niet als WLED.",
+    sent: "Verzonden: je verlichting zou even moeten knipperen.",
+    notSent: "De test is niet aangekomen. Controleer het adres, en of dit apparaat op hetzelfde netwerk zit als je WLED.",
+    // Chrome's Dutch: "Site-instellingen", "Lokaal netwerk", "Toestaan", and its prompt's line.
+    permissionDenied: "Chrome geeft deze pagina geen toegang tot de apparaten in je lokale netwerk. Sta het toe: het pictogram links in de adresbalk › Site-instellingen › Lokaal netwerk › Toestaan, en laad de pagina daarna opnieuw.",
+    permissionPrompt: "Chrome vraagt je of play.autodarts.com 'Toegang tot andere apparaten in je lokale netwerk' mag krijgen. Sta het toe, anders blijft je verlichting donker.",
+    move: { one: "{count} effect gaat nog naar {from}.", other: "{count} effecten gaan nog naar {from}." },
+    moveButton: "Naar {to} verplaatsen",
+    moved: { one: "{count} effect gaat nu naar {to}.", other: "{count} effecten gaan nu naar {to}." },
+  },
   sections: {
     options: "Opties",
   },
@@ -21,6 +41,41 @@ export default {
     description: "De spellen waarin WLED oplicht. Lobby- en toernooi-effecten worden in elk spel afgespeeld.",
     intro: "WLED licht alleen op in de spellen die hier aan staan.",
   },
+  moments: {
+    title: "Belangrijke momenten",
+    intro: "Voor deze momenten stellen de meeste mensen hun verlichting in. Al het andere staat in de lijst hieronder.",
+    rest: {
+      title: "Basislicht",
+      description: "Tijdens het gewone spel: aan het begin van elke beurt en na elke dart zonder eigen effect. Na effecten met een duur komt het terug.",
+    },
+    max: {
+      title: "180",
+    },
+    bust: {
+      // The site's own word (game121.bust).
+      title: "Bust",
+    },
+    leg: {
+      title: "Leg gewonnen",
+    },
+    match: {
+      title: "Wedstrijd gewonnen",
+    },
+    takeout: {
+      // The board's own word for its status, as the feature names keep it (glossary § 6).
+      title: "Takeout",
+      description: "Terwijl de darts worden verwijderd. Dat breekt het effect van een overwinning af.",
+    },
+    after: {
+      title: "Na de wedstrijd",
+      description: "Wanneer je de wedstrijd verlaat.",
+    },
+    // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: ingesteld).
+    set: "Instellen",
+    edit: "Bewerken",
+    add: "Nog een toevoegen",
+    noRest: "Zonder basislicht blijft elk effect aan tot het volgende.",
+  },
   list: {
     title: "Effecten",
     searchPlaceholder: "Effecten zoeken op naam, trigger of adres",
@@ -30,6 +85,8 @@ export default {
     send: "Dit effect verzenden",
     preset: "Preset {n} · {url}",
     api: "JSON-API · {url}",
+    // Numbers and units as in English (§ 7 of the glossary).
+    duration: "{n} s",
   },
   add: {
     packs: {
@@ -38,12 +95,40 @@ export default {
     },
     effect: {
       label: "Nieuw effect",
-      hint: "Een preset, een link of een JSON-API-aanroep",
+      hint: "Kleur & effect, een preset, een link of een JSON-API-aanroep",
     },
     csv: {
       label: "CSV importeren",
       hint: "Meerdere effecten tegelijk, één per regel",
     },
+  },
+  starter: {
+    // One word, as effectenset (glossary, the libraries' sets).
+    label: "Starterset",
+    // An effectenset, the feature's word in front, so it isn't read as a darts set (glossary, the libraries' sets).
+    hint: "Een kant-en-klare effectenset voor ringen en strips: basislicht, 180, bust en overwinningen",
+    setName: "Starterset",
+    // The key moments' names (moments.*.title).
+    names: {
+      rest: "Basislicht",
+      max: "180",
+      // The site's own word (game121.bust).
+      bust: "Bust",
+      leg: "Leg gewonnen",
+      match: "Wedstrijd gewonnen",
+      after: "Na de wedstrijd",
+    },
+    // Je WLED is the card's title: two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
+    needsDevice: "Typ eerst het adres in onder Je WLED.",
+    // To create a set is the site's maken (glossary, the libraries' sets).
+    unreachable: "Er gaf niets antwoord op {address}, dus de starterset kon niet worden gemaakt.",
+    addedPlaying: "De starterset staat klaar en speelt vanaf nu.",
+    // The button's label (library.sets.use) has three words, so it is quoted (glossary § 7); "druk op" as the site's
+    // "druk op OK" (lens.story.chapters.editDart.description).
+    addedWaiting: "De starterset staat klaar. Druk op 'Deze set gebruiken' om hem af te spelen.",
+    // Its card is the WLED card in the settings, with its switch: aanzetten, as gameModes.intro says aan staan.
+    addedOff: "De starterset staat klaar. Zet WLED aan op zijn kaart om hem af te spelen.",
+    addedOffWaiting: "De starterset staat klaar. Druk op 'Deze set gebruiken' en zet WLED aan op zijn kaart om hem af te spelen.",
   },
   menu: {
     sort: {
@@ -58,9 +143,9 @@ export default {
     button: "Importeren",
     errors: {
       fields: "Regel '{line}' heeft een naam, URL en trigger nodig",
-      // Says what the English says: PRESET is not among the types it lists.
-      type: "Regel '{line}': ongeldig type. Kies 'URL' of 'API'",
+      type: "Regel '{line}': ongeldig type. Kies 'URL', 'PRESET' of 'API'",
       url: "Regel '{line}': de URL moet met http:// of https:// beginnen",
+      duration: "Regel '{line}': een duur schrijf je als d: gevolgd door het aantal seconden, bijvoorbeeld d:5",
     },
     imported: { one: "{count} effect geïmporteerd", other: "{count} effecten geïmporteerd" },
   },
@@ -74,14 +159,20 @@ export default {
     test: "Test",
     // Shorter than "Effect toevoegen": the footer holds three buttons, and a phone's row is narrow.
     addButton: "Toevoegen",
+    duration: "Duur",
+    durationHint: "Bij 0 loopt het effect tot het volgende. Anders komt daarna het basislicht terug.",
+    durationNoRest: "Deze effectenset heeft geen basislicht (gameon), dus er komt daarna niets terug.",
   },
   type: {
     options: {
+      look: "Kleur & effect",
       preset: "Preset",
       url: "URL",
       api: "JSON-API",
     },
     hints: {
+      // Not verb-first with "Laat …", which reads as an order (glossary, WLED strips).
+      look: "Geeft je WLED een kleur, met een van zijn eigen effecten. Geen preset nodig.",
       preset: "Speelt een preset af die op je WLED-apparaat is opgeslagen, gekozen uit de lijst van het apparaat zelf.",
       url: "Roept een link aan: een WLED-API-aanroep zoals /win/PL=1, of iets heel anders. <code>{player}</code> daarin wordt de naam van de speler die aan de beurt is, en <code>{player_ascii}</code> dezelfde naam in gewone letters.",
       api: "Stuurt een JSON-body naar het /json-eindpunt van WLED. <code>{player}</code> daarin wordt de naam van de speler die aan de beurt is, en <code>{player_ascii}</code> dezelfde naam in gewone letters, die het lettertype van een matrix kan tekenen.",
@@ -92,6 +183,32 @@ export default {
     label: "WLED-adres",
     placeholder: "wled-device.local of 192.168.0.69",
     mixedContent: "Een adres dat met http:// begint, werkt in je eigen netwerk, maar een browser kan het blokkeren als mixed content.",
+  },
+  look: {
+    // The same word as the English.
+    effect: "Effect",
+    color: "Kleur",
+    otherColor: "Andere kleur",
+    palette: "Palet",
+    // As Colors' Default pair (glossary § 5).
+    defaultPalette: "Standaard",
+    paletteNumber: "Palet {n}",
+    // As the text-to-speech dialog's speed (library.tts.speed).
+    speed: "Snelheid",
+    intensity: "Intensiteit",
+    fallback: "Je WLED kon niet worden gelezen, dus alleen de basiseffecten zijn beschikbaar.",
+    swatches: {
+      warmWhite: "Warm wit",
+      white: "Wit",
+      red: "Rood",
+      orange: "Oranje",
+      yellow: "Geel",
+      green: "Groen",
+      cyan: "Cyaan",
+      blue: "Blauw",
+      purple: "Paars",
+      pink: "Roze",
+    },
   },
   preset: {
     label: "Preset",
@@ -214,6 +331,7 @@ export default {
     linkScheme: "De link moet met http:// of https:// beginnen",
     presetFirst: "Selecteer eerst een preset.",
     jsonInvalid: "Dit is geen geldige JSON.",
+    address: "Voer het WLED-adres in.",
   },
   deleteAll: {
     title: { one: "Het effect verwijderen?", other: "Alle {count} effecten verwijderen?" },
@@ -230,5 +348,8 @@ export default {
     removed: "Effect verwijderd",
     sorted: "De WLED-effecten zijn op hun triggers gesorteerd",
     allDeleted: { one: "Het WLED-effect is verwijderd", other: "Alle {count} WLED-effecten zijn verwijderd" },
+    notSent: "Het effect is niet aangekomen. Controleer het adres ervan, en of dit apparaat op hetzelfde netwerk zit als je WLED.",
+    // As the card's device.permissionDenied says it. Je WLED is the card's title: two words, so unquoted (glossary § 7).
+    notSentBlocked: "Het effect is niet aangekomen: Chrome geeft deze pagina geen toegang tot de apparaten in je lokale netwerk. Hoe je het toestaat, staat bovenaan onder Je WLED.",
   },
 } satisfies Translation<typeof en>;

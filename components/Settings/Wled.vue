@@ -15,6 +15,8 @@
           {{ t("wled.intro") }}
         </p>
 
+        <DeviceCard />
+
         <section class="mb-10">
           <h3 class="adt-section-title">
             {{ t("wled.sections.options") }}
@@ -44,6 +46,16 @@
           v-model="viewedId"
           :sets="sets"
           feature="wledFx"
+        />
+
+        <KeyMoments
+          @add="openAddEffectModal"
+          @edit="editEffect"
+          @play="sendEffect(effects[$event])"
+          @starter="createStarterSet"
+          :effects="effects"
+          :sending="sending"
+          :starting="makingStarter"
         />
 
         <!-- Keyed by the set it shows, so each set opens unsearched. -->
@@ -93,18 +105,25 @@
               :triggers="entry.triggers"
             >
               <template #lead>
-                <PlayButton @click="sendEffect(effects[entry.index])" :label="entry.name" :title="t('wled.list.send')" />
+                <!-- Playing while it is on its way, up to the send's timeout: a second press waits for it. -->
+                <PlayButton @click="sendEffect(effects[entry.index])" :label="entry.name" :playing="sending.includes(stableKey(effects[entry.index]))" :title="t('wled.list.send')" />
               </template>
               <template #meta>
                 <PresetPreview :still="!entry.enabled" :target="previewTargets[entry.index]" variant="row" />
-                <span class="shrink-0 text-sm" :class="[TYPE_ICONS[effects[entry.index].type]]" />
-                <span class="truncate">{{ describe(effects[entry.index]) }}</span>
+                <!-- A Colour & effect has no preview: a dot in its colour, which is what it is, not a state. -->
+                <span v-if="looks[entry.index]" aria-hidden="true" class="size-2.5 shrink-0 rounded-full ring-1 ring-inset ring-white/15" :style="{ backgroundColor: dotColor(looks[entry.index]) }" />
+                <span v-else class="shrink-0 text-sm" :class="[TYPE_ICONS[effects[entry.index].type]]" />
+                <span class="truncate">{{ describe(effects[entry.index], looks[entry.index]) }}</span>
               </template>
             </LibraryItem>
           </template>
 
+          <!-- An empty list's first step, in blue beside the library's Add as before: the starter set, then the other ways to add effects. -->
           <template #empty>
-            <AppButton @click="openAddEffectModal" auto type="primary">
+            <AppButton @click="createStarterSet" :loading="makingStarter" auto type="primary">
+              {{ t("wled.starter.label") }}
+            </AppButton>
+            <AppButton @click="openAddEffectModal" auto>
               {{ t("wled.add.effect.label") }}
             </AppButton>
             <AppButton @click="openImportCSVModal" auto>
@@ -157,13 +176,14 @@
           <p class="adt-field-label">
             {{ t("wled.dialog.typeLabel") }}
           </p>
-          <AppRadioGroup v-model="newEffect.type" :options="EFFECT_TYPES" button-size="sm" />
+          <!-- Two to a row on a phone: four don't fit its width in one. -->
+          <AppRadioGroup @update:model-value="switchType" :model-value="newEffect.kind" :options="EFFECT_TYPES" button-size="sm" class-name="is-grid" />
           <p class="adt-field-hint">
-            <AppTrans :params="PLACEHOLDERS" :path="TYPE_HINTS[newEffect.type]" />
+            <AppTrans :params="PLACEHOLDERS" :path="TYPE_HINTS[newEffect.kind]" />
           </p>
         </div>
 
-        <template v-if="newEffect.type === WledType.PRESET">
+        <template v-if="newEffect.kind === 'look' || newEffect.kind === WledType.PRESET">
           <div>
             <AppInput id="effect-url" v-model="newEffect.url" :label="t('wled.address.label')" :placeholder="t('wled.address.placeholder')">
               <template #icon>
@@ -177,7 +197,8 @@
               {{ t("wled.address.mixedContent") }}
             </p>
           </div>
-          <div>
+          <LookFields v-if="newEffect.kind === 'look'" v-model="newEffect.look" :address="draftOrigin" />
+          <div v-else>
             <AppSelect id="effect-preset" v-model="newEffect.preset" :label="t('wled.preset.label')" :options="availablePresetsOptions" />
             <p v-if="presetError" class="adt-field-hint !text-[var(--ad-rose-500)]">
               {{ t(presetError) }}
@@ -188,7 +209,7 @@
           </div>
         </template>
 
-        <div v-if="newEffect.type === WledType.URL">
+        <div v-if="newEffect.kind === WledType.URL">
           <AppInput id="effect-url" v-model="newEffect.url" :label="t('wled.link.label')" :placeholder="t('wled.link.placeholder')">
             <template #icon>
               <span class="icon-[material-symbols--link-rounded]" />
@@ -202,7 +223,7 @@
           </p>
         </div>
 
-        <template v-if="newEffect.type === WledType.API">
+        <template v-if="newEffect.kind === WledType.API">
           <div>
             <AppInput id="effect-url" v-model="newEffect.url" :label="t('wled.api.endpointLabel')" :placeholder="t('wled.api.endpointPlaceholder')">
               <template #icon>
@@ -232,10 +253,25 @@
         </div>
 
         <TriggerField id="effect-triggers" v-model="effectTriggers" feature="wled" />
+
+        <div>
+          <p class="adt-field-label">
+            {{ t("wled.dialog.duration") }}
+          </p>
+          <!-- A duration stored past the field's limit, as a CSV line can give, stays until the field is edited. -->
+          <AppNumberInput v-model="newEffect.duration" :label="t('wled.dialog.duration')" :max="MAX_DURATION_S" :min="0" :step="1" unit="s" />
+          <p v-if="noRestingLight" class="adt-field-hint !text-[var(--ad-warning)]">
+            {{ t("wled.dialog.durationNoRest") }}
+          </p>
+          <p v-else class="adt-field-hint">
+            {{ t("wled.dialog.durationHint") }}
+          </p>
+        </div>
       </div>
 
       <template #footer>
-        <AppButton @click="testDraft" :disabled="!canTestDraft" auto class="mr-auto">
+        <!-- Busy until it is known whether the effect arrived, up to the send's timeout: a second press would stack. -->
+        <AppButton @click="testDraft" :disabled="!canTestDraft" :loading="testing" auto class="mr-auto">
           <span class="flex items-center gap-1.5">
             <span class="icon-[material-symbols--play-arrow-rounded] text-lg" />
             {{ t("wled.dialog.test") }}
@@ -248,6 +284,9 @@
           {{ isEditMode ? t("common.save") : t("wled.dialog.addButton") }}
         </AppButton>
       </template>
+
+      <!-- The panel's notification sits behind this dialog: what Test or Save say while it is open shows here. -->
+      <AppNotification @close="hideNotification" :message="notification.message" :show="notification.show" :type="notification.type" />
     </AppModal>
 
     <!-- Delete all -->
@@ -317,6 +356,7 @@ import AppInput from "../AppInput.vue";
 import AppMenu from "../AppMenu.vue";
 import AppModal from "../AppModal.vue";
 import AppNotification from "../AppNotification.vue";
+import AppNumberInput from "../AppNumberInput.vue";
 import AppRadioGroup from "../AppRadioGroup.vue";
 import AppSelect from "../AppSelect.vue";
 import AppTextarea from "../AppTextarea.vue";
@@ -331,36 +371,52 @@ import PlayButton from "./Library/PlayButton.vue";
 import TriggerField from "./Library/TriggerField.vue";
 import { stableKey } from "./Library/stable-key";
 import LibrarySets from "./Library/LibrarySets.vue";
+import DeviceCard from "./Wled/DeviceCard.vue";
+import KeyMoments from "./Wled/KeyMoments.vue";
+import LookFields from "./Wled/LookFields.vue";
 import PresetPreview from "./Wled/PresetPreview.vue";
 import PacksDialog from "./Wled/PacksDialog.vue";
 import PacksOverview from "./Wled/PacksOverview.vue";
 
 import type { MessageKey, Params } from "@/utils/i18n";
 import type { LibraryEntry } from "@/utils/library-search";
+import type { WledEffectDraft, WledEffectKind } from "@/utils/wled-dialog";
 
 import { useNotification } from "@/composables/useNotification";
 import { tryEffect } from "@/entrypoints/match.content/wled";
 import { getAuthToken } from "@/utils/helpers";
-import { type IWled } from "@/utils/storage";
+import { localNetworkPermission } from "@/utils/local-network";
+import { type IWled, type IWledLook, WledType } from "@/utils/storage";
 import { tokenAccount } from "@/utils/team-room";
+import { hostOf, usualAddress } from "@/utils/wled-address";
+import { parseWledCsv } from "@/utils/wled-csv";
 import { wledDevices } from "@/utils/wled-device";
+import { effectDraftOf, newEffectDraft, rgbToHex, savedEffect, switchedEffectDraft } from "@/utils/wled-dialog";
+import { MAX_DURATION_S, durationMs } from "@/utils/wled-duration";
+import { lookOf } from "@/utils/wled-look";
+import { RESTING_TRIGGER, hasRestingLight, triggerList } from "@/utils/wled-moments";
 import { type PresetRef, deviceOrigin, presetNames, presetRef } from "@/utils/wled-preview";
-import { WledType } from "#imports";
+import { addStarterSet, starterEffects } from "@/utils/wled-starter";
 
 const emit = defineEmits([ "toggle" ]);
 useStorage("adt:active-settings", "wled-fx");
 
 const { t } = useI18n();
 
-/** `WledType` is what an effect is stored as and what a CSV line names it by: only the labels are said in the language. */
-const EFFECT_TYPES = computed(() => [
+/**
+ * `WledType` is what an effect is stored as and what a CSV line names it by: only the labels are said in the language.
+ * A Colour & effect comes first, the type of a new effect, and is stored as a JSON API effect (utils/wled-dialog.ts).
+ */
+const EFFECT_TYPES = computed<{ label: string; value: WledEffectKind }[]>(() => [
+  { label: t("wled.type.options.look"), value: "look" },
   { label: t("wled.type.options.preset"), value: WledType.PRESET },
   { label: t("wled.type.options.url"), value: WledType.URL },
   { label: t("wled.type.options.api"), value: WledType.API },
 ]);
 
 /** The line under the type picker. The URL and JSON API lines name the placeholders, as they are typed. */
-const TYPE_HINTS: Record<WledType, MessageKey> = {
+const TYPE_HINTS: Record<WledEffectKind, MessageKey> = {
+  look: "wled.type.hints.look",
   [WledType.PRESET]: "wled.type.hints.preset",
   [WledType.URL]: "wled.type.hints.url",
   [WledType.API]: "wled.type.hints.api",
@@ -379,18 +435,15 @@ const { config } = useConfig();
 const imageUrl = browser.runtime.getURL("/images/ad_wled_logo.png");
 const showEffectModal = ref(false);
 const isEditMode = ref(false);
-const newEffect = ref<IWled>({
-  enabled: true,
-  name: "",
-  type: WledType.PRESET,
-  preset: "0",
-  url: "",
-  json_api: "",
-  triggers: "",
-});
-/** The dialog's triggers, as chips; `newEffect.triggers` is left unused while it is open. */
+/** What the effect dialog edits (utils/wled-dialog.ts). Its triggers are `effectTriggers`, and its switch stays the list's. */
+const newEffect = ref<WledEffectDraft>(newEffectDraft(""));
+/** The dialog's triggers, as chips. */
 const effectTriggers = ref<string[]>([]);
 const editingIndex = ref<number | null>(null);
+/** The dialog's Test is on its way, until it is known whether it arrived. */
+const testing = ref(false);
+/** The listed effects on their way from their play buttons, by stableKey. */
+const sending = ref<number[]>([]);
 /** The preset the dialog's effect plays, once the typing has stopped: its preview's. */
 const draftTarget = ref<PresetRef>();
 /**
@@ -416,9 +469,9 @@ const csvData = ref("");
 const csvError = ref<{ key: MessageKey; params: Params } | null>(null);
 // The form of a line as it is typed: its type names are what a line is read by, so it is the same in every language.
 const csvImportPlaceholder = ref(
-  "[name];URL;[url];[trigger][;[trigger]...]\n"
-  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...]\n"
-  + "[name];API;[api_url];[json];[trigger][;[trigger]...]",
+  "[name];URL;[url];[trigger][;[trigger]...][;d:[seconds]]\n"
+  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...][;d:[seconds]]\n"
+  + "[name];API;[api_url];[json];[trigger][;[trigger]...][;d:[seconds]]",
 );
 
 // Delete all modal
@@ -428,6 +481,9 @@ const showDeleteAllModal = ref(false);
 const showPacks = ref(false);
 /** The pack whose page the dialog opens on, by its id: "" is the list of packs. */
 const packStart = ref("");
+
+/** The starter set is being made, until the device has been read: a second press meanwhile makes no second set. */
+const makingStarter = ref(false);
 
 const { notification, showNotification, hideNotification } = useNotification();
 /**
@@ -444,6 +500,8 @@ const libraryTitle = computed(() => (several.value ? t("library.sets.wledFx.list
 
 /** The preset each listed effect plays, for its preview: none for a link to anything but a preset. */
 const previewTargets = computed(() => effects.value.map(effect => presetRef(effect)));
+/** The look of each listed effect that is a Colour & effect, for its line. */
+const looks = computed(() => effects.value.map(effect => lookOf(effect)));
 
 const entries = computed<LibraryEntry[]>(() => effects.value.map((effect, index) => {
   const triggers = triggerList(effect.triggers);
@@ -451,14 +509,29 @@ const entries = computed<LibraryEntry[]>(() => effects.value.map((effect, index)
     index,
     name: effect.name || triggers[0] || t("wled.list.untitled"),
     triggers,
-    // What a search also matches: the type's stored name, the address and "preset <n>". They are tokens, not text, so they are the same in every language.
-    source: `${effect.type} ${effect.url} ${effect.type === WledType.PRESET ? `preset ${effect.preset}` : ""}`,
+    // What a search also matches: the type's stored name, the address, "preset <n>" and a look's effect as the device
+    // names it. They are tokens and names, not text, so they are the same in every language.
+    source: `${effect.type} ${effect.url} ${effect.type === WledType.PRESET ? `preset ${effect.preset}` : ""} ${looks.value[index]?.fxName ?? ""}`,
     enabled: effect.enabled,
   };
 }));
 
-const canTestDraft = computed(() => !!newEffect.value.url.trim()
-  && (newEffect.value.type !== WledType.PRESET || newEffect.value.preset !== "0"));
+/** The origin of the WLED the dialog's address names, or "" while it names none. */
+const draftOrigin = computed(() => deviceOrigin(newEffect.value.url) ?? "");
+/** A Colour & effect is tried once its address names a device, a preset once one is picked, the rest once they have an address. */
+const canTestDraft = computed(() => {
+  const draft = newEffect.value;
+  if (draft.kind === "look") return !!draftOrigin.value;
+  return !!draft.url.trim() && (draft.kind !== WledType.PRESET || draft.preset !== "0");
+});
+/**
+ * The dialog's duration has nothing to come back to: the set it goes into has no resting light (hasRestingLight: a
+ * switched-off one never plays) but for the one edited, which counts with the triggers it will be saved with. Said
+ * only for a duration, which is what would come back.
+ */
+const noRestingLight = computed(() => newEffect.value.duration > 0
+  && !effectTriggers.value.includes(RESTING_TRIGGER)
+  && !hasRestingLight(effects.value.filter((_, index) => index !== editingIndex.value)));
 
 /** What the picker shows: our notes said in the current language, the device's presets as they are named. */
 const availablePresetsOptions = computed(() => presetChoices.value.map(choice => ({
@@ -468,6 +541,7 @@ const availablePresetsOptions = computed(() => presetChoices.value.map(choice =>
 
 const addActions = computed(() => [
   { label: t("wled.add.packs.label"), hint: t("wled.add.packs.hint"), icon: "icon-[material-symbols--library-add-outline-rounded]", action: openPacks },
+  { label: t("wled.starter.label"), hint: t("wled.starter.hint"), icon: "icon-[material-symbols--auto-awesome-outline-rounded]", disabled: makingStarter.value, action: createStarterSet },
   { label: t("wled.add.effect.label"), hint: t("wled.add.effect.hint"), icon: "icon-[material-symbols--add-rounded]", action: openAddEffectModal },
   { label: t("wled.add.csv.label"), hint: t("wled.add.csv.hint"), icon: "icon-[material-symbols--content-paste-rounded]", action: openImportCSVModal },
 ]);
@@ -491,25 +565,42 @@ const moreActions = computed(() => [
 ]);
 
 // Once the typing has stopped, not on every key: each read goes to the device.
-watchDebounced(() => [ newEffect.value.url, newEffect.value.type ], async () => {
-  if (newEffect.value.type === WledType.PRESET && newEffect.value.url) await fetchPresets();
+watchDebounced(() => [ newEffect.value.url, newEffect.value.kind ], async () => {
+  if (newEffect.value.kind === WledType.PRESET && newEffect.value.url) await fetchPresets();
 }, { debounce: 400 });
 
-watchDebounced(() => [ newEffect.value.type, newEffect.value.url, newEffect.value.preset, newEffect.value.json_api ], () => {
-  draftTarget.value = presetRef(newEffect.value);
+watchDebounced(() => [ newEffect.value.kind, newEffect.value.url, newEffect.value.preset, newEffect.value.json_api ], () => {
+  draftTarget.value = draftPreview(newEffect.value);
 }, { debounce: 400 });
 
-/** Stored triggers are an array, or a newline-separated string in configs from before. */
-function triggerList(triggers: string | string[]): string[] {
-  return Array.isArray(triggers)
-    ? triggers
-    : String(triggers || "").split("\n").map(trigger => trigger.trim()).filter(Boolean);
+/** A row's line: what the effect plays, then how long for when it has a duration. */
+function describe(effect: IWled, look: IWledLook | undefined): string {
+  const plays = played(effect, look);
+  return durationMs(effect) > 0 ? `${plays} · ${t("wled.list.duration", { n: effect.duration ?? 0 })}` : plays;
 }
 
-function describe(effect: IWled): string {
+/** What a row's effect plays: a look's effect as the device names it, a preset and its address, or the address. */
+function played(effect: IWled, look: IWledLook | undefined): string {
+  if (look) return look.fxName;
   if (effect.type === WledType.PRESET) return t("wled.list.preset", { n: effect.preset, url: effect.url });
   if (effect.type === WledType.API) return t("wled.list.api", { url: effect.url });
   return effect.url;
+}
+
+/** The colour of a row's dot. */
+function dotColor(look: IWledLook | undefined): string {
+  return look ? rgbToHex(look.color) : "";
+}
+
+/** The preset the dialog's effect plays, for its preview: none for a Colour & effect, which plays no preset. */
+function draftPreview(draft: WledEffectDraft): PresetRef | undefined {
+  return draft.kind === "look" ? undefined : presetRef({ type: draft.kind, url: draft.url, preset: draft.preset, json_api: draft.json_api });
+}
+
+/** The address a new effect starts from: the user's WLED as *Your WLED* shows it, the one typed there or else the one most effects use. */
+function yourWled(): string {
+  const fx = config.value?.wledFx;
+  return fx ? fx.device || usualAddress(fx) : "";
 }
 
 function moveEffect(from: number, to: number) {
@@ -536,83 +627,77 @@ function showAddedSet(id: string) {
   viewedId.value = id;
 }
 
+/**
+ * The starter set (utils/wled-starter.ts), from the Add menu, the empty list or the resting light's row: six Colour &
+ * effect effects for the WLED Your WLED shows, made from the effects it has, as an effect set of their own, which the
+ * list then shows. Nothing is put on the device, and nothing is made without an address or while the device, or its
+ * list of effects, can't be read. It plays at once only when the set in use has no effects, and the notification
+ * says which (starterAdded). WLED's own switch, on its card, is never switched on here.
+ */
+async function createStarterSet() {
+  if (makingStarter.value) return;
+  const origin = deviceOrigin(yourWled());
+  if (!origin) {
+    showNotification(t("wled.starter.needsDevice"), "error");
+    return;
+  }
+  makingStarter.value = true;
+  try {
+    const read = await wledDevices.loadDevice(origin);
+    // A device whose list of effects didn't come counts as one that didn't answer: the set would be six Solid effects.
+    if (!read.ok || !read.device.effects.length) {
+      showNotification(t("wled.starter.unreachable", { address: hostOf(origin) }), "error");
+      return;
+    }
+    // The settings as they are once the device has answered: another tab may have written them meanwhile.
+    if (!config.value) return;
+    const names = {
+      rest: t("wled.starter.names.rest"),
+      max: t("wled.starter.names.max"),
+      bust: t("wled.starter.names.bust"),
+      leg: t("wled.starter.names.leg"),
+      match: t("wled.starter.names.match"),
+      after: t("wled.starter.names.after"),
+    };
+    const effects = starterEffects(origin, read.device.effects, names);
+    const added = addStarterSet(toRaw(config.value.wledFx), t("wled.starter.setName"), effects, t("library.sets.defaultName"));
+    config.value.wledFx = added.section;
+    viewedId.value = added.id;
+    showNotification(t(starterAdded(added.inUse, !!added.section.enabled)), "success");
+  } finally {
+    makingStarter.value = false;
+  }
+}
+
+/** What the starter set says once made: it plays now, or waits for Use this set, and while WLED is switched off, that it plays only once switched on. */
+function starterAdded(inUse: boolean, on: boolean): MessageKey {
+  if (!on) return inUse ? "wled.starter.addedOff" : "wled.starter.addedOffWaiting";
+  return inUse ? "wled.starter.addedPlaying" : "wled.starter.addedWaiting";
+}
+
 function closeImportCSVModal() {
   showImportCSVModal.value = false;
   csvData.value = "";
   csvError.value = null;
 }
 
-function stringToWledType(value: string): WledType | null {
-  if (Object.values(WledType).includes(value as WledType)) {
-    return value as WledType;
-  }
-  return null;
-}
-
-// Parse CSV content into an array of objects
-function parseCSV(csv: string): IWled[] {
-  // Split the CSV by newlines and filter out empty lines
-  const lines = csv.split(/\r\n|\n|\r/).filter(line => line.trim() !== "");
-
-  if (lines.length === 0) return [];
-
-  // Process each line
-  const results: IWled[] = [];
-
-  for (const line of lines) {
-    // Split by semicolon and remove empty/whitespace-only values
-    const values = line.split(";").map(v => v.trim()).filter(v => v);
-
-    if (values.length < 3) {
-      csvError.value = { key: "wled.csv.errors.fields", params: { line } };
-      return [];
-    }
-
-    const name = values.shift()!;
-    const type: WledType | null = stringToWledType(values.shift()!);
-    const url = values.shift()!;
-    const preset: string = type === WledType.PRESET ? values.shift()! : "0";
-    const json_api = type === WledType.API ? values.shift()! : "";
-    const triggers: string[] = values;
-
-    if (type === null) {
-      csvError.value = { key: "wled.csv.errors.type", params: { line } };
-      return [];
-    }
-
-    if (!url.startsWith("https://") && !url.startsWith("http://")) {
-      csvError.value = { key: "wled.csv.errors.url", params: { line } };
-      return [];
-    }
-
-    results.push({
-      name,
-      type,
-      url,
-      preset,
-      json_api,
-      enabled: true,
-      triggers,
-    });
-  }
-
-  return results;
-}
-
 async function processCSV() {
   if (!config.value || !showImportCSVModal.value) return;
 
   csvError.value = null;
-  const csvEntries = parseCSV(csvData.value);
+  const result = parseWledCsv(csvData.value);
 
-  if (csvError.value) return;
+  if (!result.ok) {
+    csvError.value = { key: result.key, params: { line: result.line } };
+    return;
+  }
 
-  csvEntries.forEach((effect) => {
+  result.effects.forEach((effect) => {
     effects.value.unshift(effect);
   });
 
   closeImportCSVModal();
-  showNotification(t("wled.csv.imported", { count: csvEntries.length }), "success");
+  showNotification(t("wled.csv.imported", { count: result.effects.length }), "success");
 }
 
 /**
@@ -634,10 +719,11 @@ async function fetchPresets() {
   ];
 }
 
-function openAddEffectModal() {
-  newEffect.value = { name: "", type: WledType.PRESET, url: "", preset: "0", json_api: "", triggers: "", enabled: true };
+/** A new effect: a Colour & effect at the user's WLED, on a key moment's trigger when it comes from one. Nothing is stored until Save. */
+function openAddEffectModal(trigger?: string) {
+  newEffect.value = newEffectDraft(yourWled());
   draftTarget.value = undefined;
-  effectTriggers.value = [];
+  effectTriggers.value = trigger ? [ trigger ] : [];
   isEditMode.value = false;
   editingIndex.value = null;
   urlError.value = "";
@@ -647,7 +733,7 @@ function openAddEffectModal() {
 }
 
 function closeEffectModal() {
-  newEffect.value = { name: "", type: WledType.PRESET, url: "", preset: "0", json_api: "", triggers: "", enabled: true };
+  newEffect.value = newEffectDraft("");
   effectTriggers.value = [];
   showEffectModal.value = false;
   editingIndex.value = null;
@@ -656,19 +742,12 @@ function closeEffectModal() {
   jsonError.value = "";
 }
 
+/** An effect in the dialog: a Colour & effect as one, with its duration (utils/wled-dialog.ts). */
 function editEffect(index: number) {
   const effect = effects.value[index];
 
-  newEffect.value = {
-    name: effect.name || "",
-    type: effect.type,
-    url: effect.url || "",
-    preset: effect.preset || "0",
-    json_api: effect.json_api || "",
-    triggers: "",
-    enabled: true,
-  };
-  draftTarget.value = presetRef(newEffect.value);
+  newEffect.value = effectDraftOf(effect);
+  draftTarget.value = draftPreview(newEffect.value);
   effectTriggers.value = triggerList(effect.triggers);
 
   isEditMode.value = true;
@@ -680,16 +759,51 @@ function editEffect(index: number) {
 }
 
 /**
- * Sends an effect from here, with its play button or Test. Its `{player}` is
- * the account signed in, as on their own turn, or "Player" signed out.
+ * Another type: a Colour & effect switched to JSON API shows what it sends, and an effect that only passed through it
+ * gets its own endpoint and JSON back (switchedEffectDraft). The preview follows at once, as a Colour & effect has
+ * none, and what the fields refused was the other type's.
  */
-async function sendEffect(effect: IWled) {
-  await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"));
+function switchType(kind: WledEffectKind) {
+  newEffect.value = switchedEffectDraft(newEffect.value, kind);
+  draftTarget.value = draftPreview(newEffect.value);
+  urlError.value = "";
+  presetError.value = "";
+  jsonError.value = "";
 }
 
-/** The effect as the dialog holds it, to try it before it is saved. */
-function testDraft() {
-  sendEffect({ ...newEffect.value, url: newEffect.value.url.trim(), triggers: [ ...effectTriggers.value ] });
+/** A listed effect, from its play button. Pressed again while it is on its way, it waits for that send rather than send again. */
+async function sendEffect(effect: IWled) {
+  const key = stableKey(effect);
+  if (sending.value.includes(key)) return;
+  sending.value = [ ...sending.value, key ];
+  try {
+    await tryAndTell(effect);
+  } finally {
+    sending.value = sending.value.filter(other => other !== key);
+  }
+}
+
+/** The effect as the dialog holds it, to try it before it is saved: what Save would store, sent once. */
+async function testDraft() {
+  if (testing.value || !canTestDraft.value) return;
+  testing.value = true;
+  try {
+    await tryAndTell(savedEffect(newEffect.value, { triggers: effectTriggers.value, enabled: true }));
+  } finally {
+    testing.value = false;
+  }
+}
+
+/**
+ * Sends an effect from here, with its play button or Test, and says when it didn't arrive; one that did shows on the
+ * lights. Chrome is named only where it denies this page the local network: Firefox and Safari have no such
+ * permission. Its `{player}` is the account signed in, as on their own turn, or "Player" signed out.
+ */
+async function tryAndTell(effect: IWled) {
+  const outcome = await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"));
+  if (outcome.ok) return;
+  if (await localNetworkPermission() === "denied") showNotification(t("wled.notifications.notSentBlocked"), "error");
+  else showNotification(t("wled.notifications.notSent"), "error");
 }
 
 async function saveEffect() {
@@ -705,25 +819,26 @@ async function saveEffect() {
     return;
   }
 
-  if (newEffect.value.type === WledType.URL) {
+  const draft = newEffect.value;
+  if (draft.kind === WledType.URL) {
     // Check if URL is valid
-    if (!newEffect.value.url.trim()) {
+    if (!draft.url.trim()) {
       showNotification(t("wled.notifications.needsUrl"), "error");
       return;
     }
-    if (!newEffect.value.url.startsWith("https://") && !newEffect.value.url.startsWith("http://")) {
+    if (!draft.url.startsWith("https://") && !draft.url.startsWith("http://")) {
       urlError.value = "wled.errors.linkScheme";
       return;
     }
-  } else if (newEffect.value.type === WledType.PRESET) {
-    if (newEffect.value.preset === "0") {
+  } else if (draft.kind === WledType.PRESET) {
+    if (draft.preset === "0") {
       presetError.value = "wled.errors.presetFirst";
       return;
     }
-  } else if (newEffect.value.type === WledType.API) {
+  } else if (draft.kind === WledType.API) {
     // Check if json is valid
     try {
-      JSON.parse(newEffect.value.json_api);
+      JSON.parse(draft.json_api);
     } catch (e) {
       showNotification(t("wled.notifications.jsonInvalid"), "error");
       jsonError.value = "wled.errors.jsonInvalid";
@@ -731,30 +846,23 @@ async function saveEffect() {
     }
   }
 
+  // An edited effect keeps its switch; its duration and look are the dialog's fields.
+  const editing = isEditMode.value && editingIndex.value !== null ? effects.value[editingIndex.value] : undefined;
+  const effect = savedEffect(draft, { triggers: effectTriggers.value, enabled: editing?.enabled ?? true });
+
+  // A Colour & effect without a device would be sent to the page itself.
+  if (draft.kind === "look" && !effect.url) {
+    urlError.value = "wled.errors.address";
+    return;
+  }
+
   urlError.value = "";
   presetError.value = "";
   jsonError.value = "";
 
-  const triggers = [ ...effectTriggers.value ];
-
-  // Create effect object
-  const effect: IWled = {
-    name: newEffect.value.name.trim() || "",
-    type: newEffect.value.type,
-    url: newEffect.value.url.trim(),
-    preset: newEffect.value.preset,
-    json_api: newEffect.value.json_api.trim(),
-    enabled: true,
-    triggers,
-  };
-
-  if (isEditMode.value && editingIndex.value !== null) {
-    // Update existing effect
-    const existingEffect = effects.value[editingIndex.value];
-    effect.enabled = existingEffect.enabled;
+  if (editing && editingIndex.value !== null) {
     effects.value[editingIndex.value] = effect;
   } else {
-    // Add new effect
     effects.value.unshift(effect);
   }
 

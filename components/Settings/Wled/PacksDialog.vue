@@ -137,7 +137,7 @@ import type { InstallFailure, InstallState, SingleState } from "@/utils/wled-pac
 import type { DeviceSummary, PackIndex, PackInfo, PackSize, PackVariant } from "@/utils/wled-packs";
 
 import { activateLibrarySet, librarySetLabel, listLibrarySets } from "@/utils/library-sets";
-import { WledType } from "@/utils/storage";
+import { hostOf, usualAddress } from "@/utils/wled-address";
 import { deviceIo, loadPackIndex, loadPackVariant, probeDevice } from "@/utils/wled-pack-catalog";
 import { installPack } from "@/utils/wled-pack-install";
 import { addEffectsToSet, addPackSet, findPackSet, packEffects, packSetName, packSubset, packText, sizeFor, sizeLabel, updatePackSet } from "@/utils/wled-packs";
@@ -261,7 +261,8 @@ useEventListener(window, "beforeunload", (event: BeforeUnloadEvent) => {
 
 /**
  * Opening: back at the packs, or on the page of the pack whose tile was clicked, with nothing of an earlier
- * dialog's (installs, a backup), the address of the user's effects when none is typed, and the catalog, once.
+ * dialog's (installs, a backup), the user's WLED when none is typed (the address they gave, else the one their
+ * effects go to most), and the catalog, once.
  */
 async function openDialog() {
   chosen.value = undefined;
@@ -270,7 +271,8 @@ async function openDialog() {
   singles.value = {};
   backup.value = "";
   const before = address.value;
-  if (!before) address.value = usualAddress();
+  const fx = config.value?.wledFx;
+  if (!before && fx) address.value = fx.device?.trim() || usualAddress(toRaw(fx));
   // A changed address is tried by its watcher.
   if (address.value === before) tryAddress();
   if (!catalog.value || catalog.value === "failed") catalog.value = (await loadPackIndex()) ?? "failed";
@@ -291,21 +293,6 @@ async function tryAddress() {
   const read = await probeDevice(target);
   if (mine !== probing) return;
   probe.value = read.ok ? { state: "found", device: read.device } : { state: "failed", reason: read.reason };
-}
-
-/** The WLED most of the user's preset effects play on, in any set: where a pack most likely goes. */
-function usualAddress(): string {
-  const fx = config.value?.wledFx;
-  if (!fx) return "";
-  const counts = new Map<string, number>();
-  for (const set of listLibrarySets(toRaw(fx), "effects")) {
-    for (const effect of set.items) {
-      const at = effect.type === WledType.PRESET ? deviceOrigin(effect.url) : undefined;
-      if (at) counts.set(at, (counts.get(at) ?? 0) + 1);
-    }
-  }
-  const [ best ] = [ ...counts ].sort((a, b) => b[1] - a[1]);
-  return best ? hostOf(best[0]) : "";
 }
 
 function sizeOf(pack: PackInfo): PackSize {
@@ -474,13 +461,5 @@ function saveBackup() {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-}
-
-function hostOf(at: string): string {
-  try {
-    return new URL(at).host;
-  } catch {
-    return at;
-  }
 }
 </script>

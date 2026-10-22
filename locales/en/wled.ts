@@ -11,6 +11,34 @@ export default {
   /** The card picture's alt. It reads "WLED Effects" as it did before the catalogs, which is not the feature's name (features.wled is "WLED"). */
   imageAlt: "WLED Effects",
   intro: "Lights your WLED strips, or calls any other link, on game events. Each effect plays on the triggers you give it.",
+  /**
+   * *Your WLED*, the card under the intro (components/Settings/Wled/DeviceCard.vue): the user's WLED, typed once, what
+   * answers there, a test flash, Chrome's permission for the local network, and moving effects to a new address.
+   * `address`, `from` and `to` are addresses as people type them, such as 192.168.0.69.
+   */
+  device: {
+    title: "Your WLED",
+    intro: "Type its address once: new effects, the starter set and the animation packs use it.",
+    label: "Address",
+    /** The button beside the field: the lights flash for a moment, then show what they showed. */
+    test: "Test",
+    reading: "Looking for your WLED…",
+    /** `name` is the WLED's own name, `version` its WLED version and `size` its LEDs: leds for a strip, "64 × 8" for a matrix. */
+    found: "{name} · WLED {version} · {size}",
+    leds: { one: "{count} LED", other: "{count} LEDs" },
+    unreachable: "Nothing answered at {address}. Is your WLED switched on and on the same network as this device?",
+    notWled: "{address} answered, but not as a WLED.",
+    /** What the last Test did. */
+    sent: "Sent: your lights should flash for a moment.",
+    notSent: "It didn't arrive. Check the address, and that this device is on the same network as your WLED.",
+    /** Chrome's permission for the local network, in Chrome's own words: the way to its setting, and the line its prompt asks. */
+    permissionDenied: "Chrome keeps this page away from devices on your local network. Allow it: the icon at the left of the address bar › Site settings › Local network › Allow, then reload the page.",
+    permissionPrompt: "Chrome will ask whether play.autodarts.com may \"Access other devices on your local network\". Allow it, or your lights stay dark.",
+    /** Offered once the address was changed, while effects still go to the one before. */
+    move: { one: "{count} effect still goes to {from}.", other: "{count} effects still go to {from}." },
+    moveButton: "Move to {to}",
+    moved: { one: "{count} effect now goes to {to}.", other: "{count} effects now go to {to}." },
+  },
   sections: {
     options: "Options",
   },
@@ -27,6 +55,45 @@ export default {
     description: "The games it lights up in. Lobby and tournament effects play in any game.",
     intro: "WLED only lights up in the games switched on here.",
   },
+  /**
+   * *Key moments*, between the effect sets and the list (components/Settings/Wled/KeyMoments.vue): a row for each
+   * moment most lights are set up for, with the effects on its trigger. The resting light is the effect on gameon (the
+   * trigger as it is typed). A row's button says set while the moment has no effect, edit while it has one, and add
+   * while it has more.
+   */
+  moments: {
+    title: "Key moments",
+    intro: "The moments most lights are set up for. Everything else is in the list below.",
+    rest: {
+      title: "Resting light",
+      description: "In normal play: at the start of each turn and after every dart without an effect of its own. Effects with a duration come back to it.",
+    },
+    max: {
+      title: "180",
+    },
+    bust: {
+      title: "Bust",
+    },
+    leg: {
+      title: "Leg won",
+    },
+    match: {
+      title: "Match won",
+    },
+    takeout: {
+      title: "Takeout",
+      description: "While the darts are pulled. It cuts a win's effect short.",
+    },
+    after: {
+      title: "After the match",
+      description: "When you leave the match.",
+    },
+    set: "Set",
+    edit: "Edit",
+    add: "Add another",
+    /** Under the resting light's line while the set has none that is switched on. */
+    noRest: "Without a resting light, every effect stays on until the next one.",
+  },
   list: {
     title: "Effects",
     searchPlaceholder: "Search effects by name, trigger or address",
@@ -39,6 +106,8 @@ export default {
     /** What a row says under its name. `n` is the preset's number on the device, `url` the address. */
     preset: "Preset {n} · {url}",
     api: "JSON API · {url}",
+    /** At the end of a row's line, after " · ", for an effect with a duration: `n` is its seconds, written as in English (2.5). */
+    duration: "{n} s",
   },
   /** The Add menu and, for the same two labels, the empty list's buttons. */
   add: {
@@ -48,12 +117,46 @@ export default {
     },
     effect: {
       label: "New effect",
-      hint: "A preset, a link or a JSON API call",
+      hint: "Colour & effect, a preset, a link or a JSON API call",
     },
     csv: {
       label: "Import CSV",
       hint: "Several effects at once, one per line",
     },
+  },
+  /**
+   * The starter set (utils/wled-starter.ts): six Colour & effect effects made in one click, from the effects the WLED
+   * has, as an effect set of their own; nothing is put on the WLED. Offered in the Add menu (label and hint), as the
+   * empty list's first button and in the resting light's row while the set has none (label, with the hint as its
+   * tooltip there).
+   */
+  starter: {
+    label: "Starter set",
+    hint: "A ready set for rings and strips: resting light, 180, bust and wins",
+    /** The name of the effect set it makes, numbered while a set has it ("Starter set 2"). */
+    setName: "Starter set",
+    /** The names its six effects are stored under, the key moments' own. They stay as made when the language changes. */
+    names: {
+      rest: "Resting light",
+      max: "180",
+      bust: "Bust",
+      leg: "Leg won",
+      match: "Match won",
+      after: "After the match",
+    },
+    /** Your WLED is the card at the top of the panel (device.title), whose address the set is made for. */
+    needsDevice: "Type your WLED's address under Your WLED first.",
+    /** `address` is the WLED's as people type it, such as 192.168.0.69. Also said when its list of effects didn't come. */
+    unreachable: "Nothing answered at {address}, so the starter set couldn't be made.",
+    addedPlaying: "The starter set is in place and plays now.",
+    /** Use this set is library.sets.use, the button under the set pills while the new set is shown. */
+    addedWaiting: "The starter set is in place. Press Use this set to play it.",
+    /**
+     * The same two while WLED is switched off: its card is the WLED card in the settings, whose switch (off on a new
+     * install) is the user's, and nothing switches it on by itself.
+     */
+    addedOff: "The starter set is in place. Switch WLED on, on its card, for it to play.",
+    addedOffWaiting: "The starter set is in place. Press Use this set, and switch WLED on, on its card, for it to play.",
   },
   /** The list's menu. Its button and its Delete all are library.moreActions, library.more and library.deleteAllMenu. */
   menu: {
@@ -69,14 +172,12 @@ export default {
     /** A sample line: what is typed, so the same in every language. */
     example: "gameon;URL;http://wled-device.local/win/PL=1;gameon",
     button: "Import",
-    /**
-     * Said under the field. `line` is the line as it was pasted, and the quotes round it are part of the message.
-     * The English of `type` leaves PRESET out of the types to choose from. It is kept as it was, and German and Dutch say what the English says.
-     */
+    /** Said under the field. `line` is the line as it was pasted, and the quotes round it are part of the message. */
     errors: {
       fields: "Line \"{line}\" doesn't have name, URL and trigger",
-      type: "Line \"{line}\": Invalid type. Choose from 'URL' or 'API'",
+      type: "Line \"{line}\": Invalid type. Use \"URL\", \"PRESET\" or \"API\"",
       url: "Line \"{line}\": URL must start with http:// or https://",
+      duration: "Line \"{line}\": a duration is written d: and a number of seconds, such as d:5",
     },
     imported: { one: "{count} effect imported", other: "{count} effects imported" },
   },
@@ -89,16 +190,26 @@ export default {
     test: "Test",
     /** The primary button while adding; Save (common.save) while editing. */
     addButton: "Add effect",
+    /**
+     * The field under the triggers, in seconds. The resting light is the effect on gameon (the trigger as it is typed),
+     * which an effect with a duration goes back to; the warning shows instead of the hint while the set has none.
+     */
+    duration: "Duration",
+    durationHint: "0 plays until the next effect. Otherwise the resting light comes back after it.",
+    durationNoRest: "This set has no resting light (gameon), so there's nothing to come back to.",
   },
-  /** The three kinds of effect: the options of the type picker, and a line under it for the one picked. */
+  /** The four kinds of effect: the options of the type picker, and a line under it for the one picked. */
   type: {
     options: {
+      /** A colour and one of the WLED's own effects, without a preset (the fields under look). */
+      look: "Colour & effect",
       preset: "Preset",
       url: "URL",
       api: "JSON API",
     },
     /** `player` and `player_ascii` are the placeholders as they are typed: params, so no translation can change them. */
     hints: {
+      look: "Lights your WLED in a colour, with any of its own effects. No preset needed.",
       preset: "Plays a preset saved on your WLED device, picked from its own list.",
       url: "Calls a link: a WLED API call such as /win/PL=1, or anything else. <code>{player}</code> in it becomes the name of the player whose turn it is, and <code>{player_ascii}</code> the same name in plain letters.",
       api: "Sends a JSON body to WLED's /json endpoint. <code>{player}</code> in it becomes the name of the player whose turn it is, and <code>{player_ascii}</code> the same name in plain letters, which a matrix's font can draw.",
@@ -111,6 +222,39 @@ export default {
     /** Two example addresses: the same in every language. */
     placeholder: "wled-device.local or 192.168.0.69",
     mixedContent: "A plain http:// address works on your own network, but a browser may block it as mixed content.",
+  },
+  /**
+   * A Colour & effect's fields (components/Settings/Wled/LookFields.vue). The effects and palettes are the WLED's own,
+   * shown by the names it gives them, in English, as in WLED; these are Tools' words around them. There is no
+   * brightness: WLED's is one for every effect, so a darker colour dims a look.
+   */
+  look: {
+    effect: "Effect",
+    color: "Colour",
+    /** Beside the swatches: the browser's colour picker, for any other colour. */
+    otherColor: "Other colour",
+    palette: "Palette",
+    /** The palette list's first entry while the WLED's own list couldn't be read. */
+    defaultPalette: "Default",
+    /** A palette the look has that isn't in the list, by its number on the device. */
+    paletteNumber: "Palette {n}",
+    speed: "Speed",
+    intensity: "Intensity",
+    /** Under the effect list while the WLED can't be read: it then offers Solid, Blink and Breathe. */
+    fallback: "Your WLED couldn't be read, so only its basic effects are offered.",
+    /** The swatches' names, for their tooltips and screen readers. */
+    swatches: {
+      warmWhite: "Warm white",
+      white: "White",
+      red: "Red",
+      orange: "Orange",
+      yellow: "Yellow",
+      green: "Green",
+      cyan: "Cyan",
+      blue: "Blue",
+      purple: "Purple",
+      pink: "Pink",
+    },
   },
   /** The preset picker. Its three notes stand in the place of the device's presets until it has them; a preset of the device is shown by its own name. */
   preset: {
@@ -273,6 +417,8 @@ export default {
     linkScheme: "The link has to start with http:// or https://",
     presetFirst: "Pick a preset first.",
     jsonInvalid: "That isn't valid JSON.",
+    /** A Colour & effect whose address names no device. */
+    address: "Type the WLED address.",
   },
   deleteAll: {
     /** The dialog's heading. The menu item and the confirm button are library.deleteAllMenu and library.deleteAll. */
@@ -289,5 +435,12 @@ export default {
     removed: "Effect removed",
     sorted: "WLED effects have been sorted by their triggers",
     allDeleted: { one: "The {count} WLED effect has been deleted", other: "All {count} WLED effects have been deleted" },
+    /** A row's play button or the dialog's Test sent an effect, and nothing answered. In every browser. */
+    notSent: "The effect didn't arrive. Check its address, and that this device is on the same network as your WLED.",
+    /**
+     * The same, where Chrome denies this page its Local network permission (Chrome's own name for it). Your WLED is the
+     * card's title (device.title), at the top of the panel, whose line on the permission says how to allow it.
+     */
+    notSentBlocked: "The effect didn't arrive: Chrome keeps this page away from devices on your local network. Your WLED, at the top, says how to allow it.",
   },
 };
