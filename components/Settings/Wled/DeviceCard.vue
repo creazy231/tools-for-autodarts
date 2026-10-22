@@ -14,7 +14,10 @@
     <label class="adt-field-label" for="wled-device-address">{{ t("wled.device.label") }}</label>
     <div class="flex items-center gap-2">
       <div class="min-w-0 flex-1">
+        <!-- Stored once the typing stops, and at once when the field is left or Enter is pressed: a click elsewhere goes by it. -->
         <AppInput
+          @blur="flush"
+          @keydown.enter="flush"
           @update:model-value="edit"
           id="wled-device-address"
           :model-value="shown"
@@ -94,7 +97,6 @@ const FLASH_DEPS: FlashDeps = {
 const { t } = useI18n();
 const { config } = useConfig();
 const { notification, showNotification, hideNotification } = useNotification();
-const saveSoon = useDebounceFn(() => save(), SAVE_DEBOUNCE_MS);
 
 /**
  * The field's text once the user has typed in it, theirs from then on. Until then the field shows the address
@@ -113,6 +115,8 @@ const permission = ref<LocalNetworkState>("unknown");
 const moveFrom = ref<{ address: string; count: number }>();
 /** Which address read is the latest: an older one's answer is dropped. */
 let probing = 0;
+/** The save the typing waits for, while it waits. */
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
 const shown = computed(() => {
   const fx = config.value?.wledFx;
@@ -168,7 +172,19 @@ watchDebounced(origin, () => tryAddress(), { debounce: PROBE_DEBOUNCE_MS });
 /** The field was typed in: its text is the user's from now on, and stored once the typing stops. */
 function edit(text: string) {
   draft.value = text;
-  saveSoon();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, SAVE_DEBOUNCE_MS);
+}
+
+/**
+ * The field was left, or Enter pressed in it: what it holds is stored now, as save() stores it, before a click
+ * elsewhere (the new effect's, the starter set's) reads the address. The save the typing waited for is dropped, so
+ * it can't store the text again over an address stored since, in another tab.
+ */
+function flush() {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  save();
 }
 
 /**
