@@ -124,7 +124,7 @@ One click puts a working set together: *Starter set*, from the *Add* menu, from 
   | Bust | `busted` | Blink, red, fast | 3 s |
   | Leg won | `gameshot` | Chase, gold | 6 s |
   | Match won | `matchshot` | Fireworks | 10 s |
-  | After the match | `idle` | Solid, warm white, 25 % | — |
+  | After the match | `idle` | Solid, warm white, dimmed (a quarter of the colour; the master brightness is never touched) | — |
 
   Names in the language the user has at the time. No takeout effect: pulling the darts would cut a win's effect short (darts-wled's users asked for exactly that to stop).
 - **A set of its own**, named after it and numbered when taken, added as the packs add theirs (`addLibrarySet`): it plays at once only when the set in use has no effects; otherwise *Use this set* switches to it. The set in use never changes on its own.

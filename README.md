@@ -258,7 +258,7 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
 - **Sound FX**: Ambient sound effects for different game events
 - **Sound Upload**: Add your own custom sounds for personalized feedback
 - **Text-to-Speech (TTS)**: Generate custom caller and sound FX audio directly from text using your device's built-in voices
-- **WLED Integration**: Trigger lighting effects and HTTP requests synchronized with game events, from sets of effects you switch between, such as one for Halloween, and ready-made animation packs for LED matrices that go on your WLED whole or one animation at a time
+- **WLED Integration**: Trigger lighting effects and HTTP requests synchronized with game events. Type your WLED's address and get a starter set of colours and effects in one click, with a resting light that effects come back to after a duration; or build your own, from sets of effects you switch between, such as one for Halloween, and ready-made animation packs for LED matrices that go on your WLED whole or one animation at a time
 - **Quiet Own Darts**: Silences autodarts' own *Dart landed* sound for the darts thrown at your board, which you can already hear
 
 ### 🤫 Quiet Own Darts
@@ -528,11 +528,47 @@ Sound FX's sounds come in sets too, and one set plays at a time: keep more than 
 ### 💡 WLED Integration
 The WLED feature allows you to trigger lighting effects and other HTTP requests based on game events, creating an immersive visual experience synchronized with your darts gameplay.
 
+#### Getting started
+1. Under **Your WLED**, at the top of the WLED settings, type your WLED's address, such as `192.168.0.69`. The line under it says what answered there: its name, its WLED version and how many LEDs it drives
+2. Fill the list: **Add › Starter set** makes a ready set for a ring or strip in one click, with a resting light, a 180, a bust and the wins. Or give each moment its own effect under **Key moments**, with **Set**
+3. Press **Test**, beside the address, to flash your lights, and the play button on an effect to play it. If one doesn't arrive, the settings say so, and [Troubleshooting](#troubleshooting) lists the usual reasons
+
 #### What is WLED?
 WLED is a popular open-source firmware for controlling addressable LED strips (WS2812B, SK6812, etc.) with ESP8266/ESP32 microcontrollers. It provides a web interface and HTTP API for controlling lighting effects, making it perfect for integrating with Tools for Autodarts.
 
 #### Configuration Options
-- **Effect Management**: Add, edit, enable/disable, and reorder lighting effects. **Add** holds a new effect and the CSV import, **⋯** sorting by trigger and deleting every effect, and each effect has a play button to send it, as its editor has **Test**. With more than one set, all of it works on the set you're looking at
+- **Your WLED**: Type your WLED's address once, such as `192.168.0.69`: new effects, the starter set and the animation packs start from it. It is one address for every set, and it is stored only when you type one. Until you do, the field shows the address most of your preset and **Colour & effect** effects go to, and nothing is saved
+  - The line under the field says what answered there: the WLED's name, its WLED version and its LEDs (a matrix as width × height), that nothing answered, or that something did, but not as a WLED
+  - **Test** flashes your lights white for about a second and a half, sent the way effects are, then puts back what was showing: a playlist that was running, else the preset, else the lights as they were (on or off, brightness and segments). It never changes the WLED's own transition time
+  - **Chrome's permission**: For a device on your local network, the card says when Chrome keeps the page away from it, and where to allow that: the icon at the left of the address bar › **Site settings** › **Local network** › **Allow**, then reload the page. While Chrome has yet to ask, the card says that it will, and what its prompt reads: "Access other devices on your local network"
+  - **Move to**: When you change the address and effects still go to the old one, the card offers **Move to** the new address. It changes only the address part of each effect, in every set: a link's path and query stay, and an effect moved to an `https://` address gets `https://`. It is offered, never done on its own
+- **Key moments**: A row each for the moments most lights are set up for, between the effect sets and the list, for the set you're looking at: *Resting light* (`gameon`), *180* (`180`), *Bust* (`busted`), *Leg won* (`gameshot`), *Match won* (`matchshot`), *Takeout* (`takeout`) and *After the match* (`idle`)
+  - A row lists the effects on exactly that trigger, each with its play button and, where it has one, its duration, the switched-off ones dimmed. Its button says **Set** while there is none, **Edit** for one and **Add another** for several
+  - **Set** and **Add another** open a new effect with that trigger already in, **Colour & effect** picked and the address from *Your WLED*. Nothing is saved until **Add**
+  - A set with no switched-on effect on `gameon` has no resting light. Its row says that every effect stays on until the next one, and offers the **Starter set**
+  - Everything else, such as scores, ranges, player names and combinations, stays in the list below
+- **Starter set**: Six effects for a ring or strip, made in one click as a set of their own. It is under **Add › Starter set**, as the empty list's first button, which is where a new install starts, and in the resting light's row while there is none. It reads your WLED's effect names, so *Your WLED* has to answer. It puts nothing on the WLED: any WLED version and any number of LEDs plays it, matrices too. The effects are named in your language:
+  - *Resting light* (`gameon`): solid warm white
+  - *180* (`180`): Rainbow for 6 seconds
+  - *Bust* (`busted`): Blink in red, fast, for 3 seconds
+  - *Leg won* (`gameshot`): Chase in gold for 6 seconds
+  - *Match won* (`matchshot`): Fireworks for 10 seconds
+  - *After the match* (`idle`): solid warm white, dimmed to a quarter of the colour. The master brightness is never touched
+  - An effect your WLED doesn't have, which is found by its name, plays as Solid. There is no takeout effect: pulling the darts would cut a win's effect short
+  - The set is named *Starter set*, numbered when a set has that name already. It plays at once when the set in use has no effects. Otherwise **Use this set** switches to it, and the set in use never changes on its own
+- **Colour & effect**: A kind of effect that needs no preset on your WLED. It is first in the type picker and what a new effect starts as. Pick one of the effects your WLED lists (Solid first), a colour (ten swatches, or any other), a palette, speed and intensity, which Solid doesn't offer, and a brightness: **Unchanged**, 25%, 50%, 75% or 100%. A WLED that can't be read offers Solid, Blink and Breathe
+  - Its row shows a dot in its colour and the effect's name, in place of a preview
+  - It is stored as an ordinary JSON API effect, sent to `<address>/json/state`, so an older version of Tools sends the same request. Switch it to **JSON API** to see the JSON. It applies to the segments your WLED has selected, as WLED's own colour picker does, and it ends a playlist that is running
+  - A brightness other than **Unchanged** sets WLED's master brightness, which stays until something sets it again
+- **Duration**: How long an effect shows, in seconds, set in the field under its triggers in the effect's dialog. Empty or 0 plays until the next effect, as before, and 600 seconds is the most. Afterwards the resting effect comes back:
+  - outside a match, as in a lobby or on a tournament page, and once the match is won: `idle`
+  - otherwise, while somebody outside your room is up and an effect is on `other`: `other`
+  - otherwise, with *Keep the player's effect between darts* on: the effect the turn started with
+  - otherwise: `gameon`, the resting light
+  - Nothing is sent when there is no such effect, or when the lights show it already
+  - A newer effect cancels the return, and so does leaving the page. The same effect set off again shows for its whole duration again, also where *Don't restart a running effect* doesn't send it again
+  - The play button and **Test** in the settings never start a duration. The dialog warns while the set has no resting light, since there is nothing to come back to, and a row in the list ends with its duration, as in `· 5 s`
+- **Effect Management**: Add, edit, enable/disable, and reorder lighting effects. **Add** holds the animation packs, the starter set, a new effect and the CSV import, **⋯** sorting by trigger and deleting every effect, and each effect has a play button to send it, as its editor has **Test**. With more than one set, all of it works on the set you're looking at
 - **Search and Filters**: Find an effect by its name, trigger or address, and narrow the list with the pills to scores, throws, events, board status, player names, or the effects you have switched off
 - **Your board and the others**: WLED tells for itself who throws in your room, with nothing to enter. An effect on `other` plays while anybody else is up, such as an online opponent. See [Your board and the others](#your-board-and-the-others)
 - **Don't restart a running effect**: An effect isn't sent again while the lights show it, so they don't start over. What counts is what is sent: the same effect with another player's name in it is sent again. The play button and **Test** always send
@@ -541,7 +577,7 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
 - **Effect sets**: Keep more than one list of effects, such as one for Halloween or a birthday, and choose which one plays. See [Effect sets](#effect-sets)
 - **Animation packs**: Ready-made animations for LED matrices, put on your WLED as presets: a whole pack as an effect set of its own, or single animations into the set you're editing. They come first in the WLED settings. See [Animation packs](#animation-packs)
 - **Previews**: Each effect that plays a preset shows it the way your lights do, drawn from your own WLED. See [Previews](#previews)
-- **CSV Import**: Bulk import effects using CSV format: `[name];[type];[url];[trigger1];[trigger2]...`, see [CSV Import Format](#csv-import-format)
+- **CSV Import**: Bulk import effects using CSV format: `[name];[type];[url];[trigger1];[trigger2]...`, with `d:[seconds]` among the triggers for a duration, see [CSV Import Format](#csv-import-format)
 - **Drag & Drop**: Reorder effects by dragging them by their handle, while no search or filter narrows the list
 - **URL Validation**: A URL must start with `http://` or `https://`. Plain `http://` is what a WLED device on your own network speaks, and it is accepted — the settings page only warns that a browser may treat it as mixed content
 
@@ -563,7 +599,7 @@ Ready-made animations for LED matrices: Tools puts them on your WLED as presets 
   - *Standard*: 180s, bull, busts, leg and match wins, Shanghai to Nelson, the lobby and your board, many of them in two looks picked at random.
   - *Halloween*: plays the Standard animations for the moments it has none of its own.
   - Each comes for a 32 × 8 matrix (one panel) and a 64 × 8 one (two panels side by side, with animations across both). Sizes are width × height, as WLED's 2D settings put them
-- **Your WLED**: Type its address, such as `192.168.0.69`. The dialog shows what answered: its name, its WLED version, its matrix and its free space. Each card picks your matrix's size and shows a preview. **Show animations** opens the pack's page
+- **Your WLED**: Type its address, such as `192.168.0.69`, or leave the one from *Your WLED* at the top of the panel, which the dialog starts from. The dialog shows what answered: its name, its WLED version, its matrix and its free space. Each card picks your matrix's size and shows a preview. **Show animations** opens the pack's page
 - **A pack's page**: Every animation of the pack in the size picked, with its preview and triggers, searchable by name or trigger.
   - **+** puts just that animation on your WLED: its preset, the presets it plays and ends on (the hold, and the loop or afterglow it returns to) and the GIFs they show. Its effect goes at the top of the effect set the WLED settings show; one of the same name there is brought up to date where it is, keeping its on/off.
   - A row says when the set has the effect already. Its **+** then puts the animation on your WLED again and brings the effect up to date.
@@ -611,7 +647,7 @@ Effects can be triggered by various game events using these triggers:
 - **calibration_finished**: when calibration has finished
 
 ##### Game Events
-- **`gameon`**: At the start of each player's turn when there is neither an effect for the player nor a `next_player` effect, and whenever nothing else matches (the default fallback effect). With *Keep the player's effect between darts* on, a dart that matches nothing brings back the effect the turn started with instead
+- **`gameon`**: The resting light, *Resting light* under **Key moments**: the light in normal play. It plays at the start of each player's turn when there is neither an effect for the player nor a `next_player` effect, and whenever nothing else matches (the default fallback effect). With *Keep the player's effect between darts* on, a dart that matches nothing brings back the effect the turn started with instead. It is also what an effect with a **Duration** comes back to
 - **`next_player`**: At the start of a player's turn, when there is no effect for the player. With `{player}` or `{player_ascii}` in it, it shows whose turn it is: see [The player's name in an effect](#the-players-name-in-an-effect)
 - **`takeout`**: When takeout is in progress
 - **`gameshot`**: When a player wins a game/leg
@@ -621,7 +657,7 @@ Effects can be triggered by various game events using these triggers:
 - **`busted`**: When a player busts (scores more than needed)
 - **`partner_rule`**: When Teams' partner rule takes a checkout back; `busted` plays when there is no effect for it
 - **`bulloff`**: Once when the bull-off begins, not again as the throw passes between players
-- **`idle`**: When leaving the match (cleanup effect)
+- **`idle`**: When leaving the match (cleanup effect), *After the match* under **Key moments**. It is also what an effect with a **Duration** comes back to in a lobby, on a tournament page and once a match is won
 
 ##### Point Totals
 - **`0` to `180`**: Triggered by the total points scored in a turn. Not in Cricket, which counts points only on numbers already closed, so nearly every visit there totals 0 however many marks it took
@@ -670,10 +706,10 @@ Effects can be triggered by various game events using these triggers:
 
 #### Technical Implementation
 - **HTTP Requests**: Effects trigger HTTP GET requests to the specified URLs
-- **JSON API**: Effects trigger HTTP POST requests to the specified URLs with the specified JSON body. Browsers send the body as `text/plain`, which WLED reads as JSON all the same; another server may need to accept that type too
-- **HTTPS Only**: All URLs must use HTTPS protocol for security (HTTP may work in the local network)
+- **JSON API**: Effects trigger HTTP POST requests to the specified URLs with the specified JSON body. Browsers send the body as `text/plain`, which WLED reads as JSON all the same; another server may need to accept that type too. A **Colour & effect** is one of these, sent to `<address>/json/state`
+- **Safari**: A WLED speaks plain `http://`, which Safari blocks from an `https://` page as mixed content. On iPhone, iPad and Mac, Tools sends `http://` effects from the extension's background instead, which that block doesn't hold. An `https://` address is still sent from the page, as is everything on Chrome and Firefox
 - **Debouncing**: Game events are debounced to prevent rapid-fire triggers
-- **Error Handling**: Failed requests are silently ignored to prevent interrupting gameplay
+- **Error Handling**: During a game, failed requests are silently ignored to prevent interrupting gameplay. The play button and **Test** in the settings say when an effect didn't arrive: nothing answered within 5 seconds, or the browser refused the request
 
 #### Example WLED URLs
 ```
@@ -723,6 +759,13 @@ Bust preset;PRESET;http://wled-device.local;7;busted
 Dim when idle;API;http://wled-device.local/json/state;{"on":true,"bri":40};idle
 ```
 
+A field `d:<seconds>` among the triggers sets the effect's **Duration**: `d:5`, or `d:2.5` with a dot, and `d:0` sets none. darts-hub writes the same as `ps|3|5`, preset 3 for 5 seconds, so its effect for a 180 comes over as:
+```csv
+180 for 5 s;PRESET;http://192.168.0.69;3;180;d:5
+```
+
+Triggers are stored in lower case, as the effect dialog stores them, so a line typed with `Gameon` plays. A `PRESET` or `API` line that ends before its preset or JSON, and a duration that isn't a number of seconds, are refused.
+
 #### Your board and the others
 In an online match both screens show every throw, so your lights would celebrate your opponent's 180 as well. Give an effect the trigger `other`, and it plays instead while anybody outside your room is up; your own throws keep their effects. There is nothing to enter: WLED works out who throws in your room the way **Quiet Own Darts** and Sound FX's `opponent_throw` do.
 
@@ -739,14 +782,16 @@ In an online match both screens show every throw, so your lights would celebrate
 
 #### Best Practices
 1. **Test Effects**: Use the play button in settings to test effects before games
-2. **HTTPS URLs**: Always use HTTPS URLs for security compliance
-3. **Descriptive Names**: Use clear names for easy effect management
-4. **Logical Grouping**: Group related effects together using drag & drop
-5. **Backup Settings**: Export your configuration regularly
+2. **Descriptive Names**: Use clear names for easy effect management
+3. **Logical Grouping**: Group related effects together using drag & drop
+4. **Backup Settings**: Export your configuration regularly
 
 #### Troubleshooting
 - **Effect Not Triggering**: Check that the trigger spelling matches exactly
-- **HTTPS Errors**: Ensure your WLED device supports HTTPS
+- **Nothing Arrives in Chrome**: Chrome asks whether play.autodarts.com may "Access other devices on your local network", and until you allow it your lights stay dark. Click the icon at the left of the address bar › **Site settings** › **Local network** › **Allow**, then reload the page. *Your WLED* says so when Chrome keeps the page away, and so does a play button or **Test** whose effect doesn't arrive
+- **A `.local` Address Doesn't Answer**: Android can't resolve `.local` names such as `wled-device.local`, so a tablet or phone can't find your WLED by one. Type its IP address, such as `192.168.0.69`, under *Your WLED* instead. If your router gives the WLED a new address, change it there, and **Move to** takes the effects along
+- **Effects Never End**: An effect plays until the next one is sent, so without a resting light a bust or a 180 stays on. Give the set one, an effect on `gameon`: **Set** in the *Resting light* row of **Key moments**, or the **Starter set**. Then give the effects a **Duration**, after which the resting light comes back
+- **Nothing Arrives on Safari**: Safari blocks `http://` requests from the `https://` page, so on iPhone, iPad and Mac Tools sends them from the extension's background. This hasn't been checked on a device yet. If your effects still don't arrive there, tell us on [Discord](https://discord.gg/autodarts) or [GitHub](https://github.com/creazy231/tools-for-autodarts/issues/new)
 - **No Previews**: The settings read the device from the extension's background. Check that `http://<address>/json/info` opens in the browser, and that the effect's address is the device's
 - **`other` Plays on Your Own Throws**: Check the board autodarts autoscores with in this browser. A board page always counts its own board as yours
 - **URL Format**: Confirm WLED URLs follow the correct API format
