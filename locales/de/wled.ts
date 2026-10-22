@@ -127,6 +127,9 @@ export default {
     // The button's label (library.sets.use) has three words, so it is quoted (glossary § 7); "drücke" as the site's
     // "drücke OK" (lens.story.chapters.editDart.description).
     addedWaiting: "Das Starter-Set steht bereit. Drücke „Dieses Set benutzen“, um es abzuspielen.",
+    // Its card is the WLED card in the settings, with its switch: einschalten, as gameModes.intro says eingeschaltet.
+    addedOff: "Das Starter-Set steht bereit. Schalte WLED auf seiner Karte ein, um es abzuspielen.",
+    addedOffWaiting: "Das Starter-Set steht bereit. Drücke „Dieses Set benutzen“ und schalte WLED auf seiner Karte ein, um es abzuspielen.",
   },
   menu: {
     sort: {

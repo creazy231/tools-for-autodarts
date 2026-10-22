@@ -529,9 +529,10 @@ Sound FX's sounds come in sets too, and one set plays at a time: keep more than 
 The WLED feature allows you to trigger lighting effects and other HTTP requests based on game events, creating an immersive visual experience synchronized with your darts gameplay.
 
 #### Getting started
-1. Under **Your WLED**, at the top of the WLED settings, type your WLED's address, such as `192.168.0.69`. The line under it says what answered there: its name, its WLED version and how many LEDs it drives
-2. Fill the list: **Add › Starter set** makes a ready set for a ring or strip in one click, with a resting light, a 180, a bust and the wins. Or give each moment its own effect under **Key moments**, with **Set**
-3. Press **Test**, beside the address, to flash your lights, and the play button on an effect to play it. If one doesn't arrive, the settings say so, and [Troubleshooting](#troubleshooting) lists the usual reasons
+1. Switch WLED on, on its card in the settings. It is off on a new install, and Tools never switches it on by itself: until it is on, no effect plays in your games
+2. Under **Your WLED**, at the top of the WLED settings, type your WLED's address, such as `192.168.0.69`. The line under it says what answered there: its name, its WLED version and how many LEDs it drives
+3. Fill the list: **Add › Starter set** makes a ready set for a ring or strip in one click, with a resting light, a 180, a bust and the wins. Or give each moment its own effect under **Key moments**, with **Set**
+4. Press **Test**, beside the address, to flash your lights, and the play button on an effect to play it. Both work while WLED is switched off. If one doesn't arrive, the settings say so, and [Troubleshooting](#troubleshooting) lists the usual reasons
 
 #### What is WLED?
 WLED is a popular open-source firmware for controlling addressable LED strips (WS2812B, SK6812, etc.) with ESP8266/ESP32 microcontrollers. It provides a web interface and HTTP API for controlling lighting effects, making it perfect for integrating with Tools for Autodarts.
@@ -547,7 +548,7 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
   - **Set** and **Add another** open a new effect with that trigger already in, **Colour & effect** picked and the address from *Your WLED*. Nothing is saved until **Add**
   - A set with no switched-on effect on `gameon` has no resting light. Its row says that every effect stays on until the next one, and offers the **Starter set**
   - Everything else, such as scores, ranges, player names and combinations, stays in the list below
-- **Starter set**: Six effects for a ring or strip, made in one click as a set of their own. It is under **Add › Starter set**, as the empty list's first button, which is where a new install starts, and in the resting light's row while there is none. It reads your WLED's effect names, so *Your WLED* has to answer. It puts nothing on the WLED: any WLED version and any number of LEDs plays it, matrices too. The effects are named in your language:
+- **Starter set**: Six effects for a ring or strip, made in one click as a set of their own. It is under **Add › Starter set**, as the empty list's first button, which is where a new install starts, and in the resting light's row while there is none. It reads your WLED's effect names, so *Your WLED* has to answer, list of effects and all. It puts nothing on the WLED: any WLED version and any number of LEDs plays it, matrices too. The effects are named in your language:
   - *Resting light* (`gameon`): solid warm white
   - *180* (`180`): Rainbow for 6 seconds
   - *Bust* (`busted`): Blink in red, fast, for 3 seconds
@@ -556,6 +557,7 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
   - *After the match* (`idle`): solid warm white, dimmed to a quarter of the colour. The master brightness is never touched
   - An effect your WLED doesn't have, which is found by its name, plays as Solid. There is no takeout effect: pulling the darts would cut a win's effect short
   - The set is named *Starter set*, numbered when a set has that name already. It plays at once when the set in use has no effects. Otherwise **Use this set** switches to it, and the set in use never changes on its own
+  - While WLED is switched off on its card, as on a new install, the message says to switch it on there for the set to play: the starter set never switches it on
 - **Colour & effect**: A kind of effect that needs no preset on your WLED. It is first in the type picker and what a new effect starts as. Pick one of the effects your WLED lists (Solid first), a colour (ten swatches, or any other), a palette, speed and intensity, which Solid doesn't offer, and a brightness: **Unchanged**, 25%, 50%, 75% or 100%. A WLED that can't be read offers Solid, Blink and Breathe
   - Its row shows a dot in its colour and the effect's name, in place of a preview
   - It is stored as an ordinary JSON API effect, sent to `<address>/json/state`, so an older version of Tools sends the same request. Switch it to **JSON API** to see the JSON. It applies to the segments your WLED has selected, as WLED's own colour picker does, and it ends a playlist that is running

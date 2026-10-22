@@ -50,8 +50,8 @@ const STARTER: readonly { name: keyof StarterNames; trigger: string; fx: string;
 /**
  * The starter set's effects for the device at `address`, typed any way (only its origin counts), under `names`.
  * Each WLED effect's id is the one the device's own list, `deviceEffects` (its `/json/eff`), gives its name, as the
- * ids move between WLED versions; an effect the list lacks, every one when it didn't come, becomes Solid in the same
- * colour, so the set always plays.
+ * ids move between WLED versions; an effect the list lacks becomes Solid in the same colour, so the set always plays.
+ * A list that didn't come would make every one Solid, so the panel makes no set from one.
  */
 export function starterEffects(address: string, deviceEffects: readonly string[], names: StarterNames): IWled[] {
   return STARTER.map((effect) => {

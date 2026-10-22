@@ -630,8 +630,9 @@ function showAddedSet(id: string) {
 /**
  * The starter set (utils/wled-starter.ts), from the Add menu, the empty list or the resting light's row: six Colour &
  * effect effects for the WLED Your WLED shows, made from the effects it has, as an effect set of their own, which the
- * list then shows. Nothing is put on the device, and nothing is made without an address or while the device can't be
- * read. It plays at once only when the set in use has no effects, and the notification says which.
+ * list then shows. Nothing is put on the device, and nothing is made without an address or while the device, or its
+ * list of effects, can't be read. It plays at once only when the set in use has no effects, and the notification
+ * says which (starterAdded). WLED's own switch, on its card, is never switched on here.
  */
 async function createStarterSet() {
   if (makingStarter.value) return;
@@ -643,7 +644,8 @@ async function createStarterSet() {
   makingStarter.value = true;
   try {
     const read = await wledDevices.loadDevice(origin);
-    if (!read.ok) {
+    // A device whose list of effects didn't come counts as one that didn't answer: the set would be six Solid effects.
+    if (!read.ok || !read.device.effects.length) {
       showNotification(t("wled.starter.unreachable", { address: hostOf(origin) }), "error");
       return;
     }
@@ -661,10 +663,16 @@ async function createStarterSet() {
     const added = addStarterSet(toRaw(config.value.wledFx), t("wled.starter.setName"), effects, t("library.sets.defaultName"));
     config.value.wledFx = added.section;
     viewedId.value = added.id;
-    showNotification(t(added.inUse ? "wled.starter.addedPlaying" : "wled.starter.addedWaiting"), "success");
+    showNotification(t(starterAdded(added.inUse, !!added.section.enabled)), "success");
   } finally {
     makingStarter.value = false;
   }
+}
+
+/** What the starter set says once made: it plays now, or waits for Use this set, and while WLED is switched off, that it plays only once switched on. */
+function starterAdded(inUse: boolean, on: boolean): MessageKey {
+  if (!on) return inUse ? "wled.starter.addedOff" : "wled.starter.addedOffWaiting";
+  return inUse ? "wled.starter.addedPlaying" : "wled.starter.addedWaiting";
 }
 
 function closeImportCSVModal() {

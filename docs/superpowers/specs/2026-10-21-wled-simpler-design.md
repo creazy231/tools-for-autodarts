@@ -113,7 +113,7 @@ A section above the effects library, for the set being viewed: *Key moments*. On
 
 One click puts a working set together: *Starter set*, from the *Add* menu, from the empty list, and from the resting light's row while there is none.
 
-- **Needs** *Your WLED* answering; it reads the device's effect names and finds each effect's id by name, as the packs do (`deviceEffects`). A name the device lacks becomes *Solid*.
+- **Needs** *Your WLED* answering; it reads the device's effect names and finds each effect's id by name, as the packs do (`deviceEffects`). A name the device lacks becomes *Solid*. A device whose list of effects didn't come counts as one that didn't answer, and no set is made: it would be six *Solid* effects (final review).
 - **Puts nothing on the device**: every effect is a *Colour & effect*, so any WLED version with any LED count works, matrices included.
 - **The effects:**
 
@@ -127,7 +127,7 @@ One click puts a working set together: *Starter set*, from the *Add* menu, from 
   | After the match | `idle` | Solid, warm white, dimmed (a quarter of the colour; the master brightness is never touched) | — |
 
   Names in the language the user has at the time. No takeout effect: pulling the darts would cut a win's effect short (darts-wled's users asked for exactly that to stop).
-- **A set of its own**, named after it and numbered when taken, added as the packs add theirs (`addLibrarySet`): it plays at once only when the set in use has no effects; otherwise *Use this set* switches to it. The set in use never changes on its own.
+- **A set of its own**, named after it and numbered when taken, added as the packs add theirs (`addLibrarySet`): it plays at once only when the set in use has no effects; otherwise *Use this set* switches to it. The set in use never changes on its own, and neither does WLED's switch: while WLED is switched off on its card, the notification says the set is in place and that WLED has to be switched on there for it to play (final review).
 
 ### 6. Sending: feedback, and Safari
 

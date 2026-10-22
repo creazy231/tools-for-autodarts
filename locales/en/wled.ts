@@ -146,11 +146,17 @@ export default {
     },
     /** Your WLED is the card at the top of the panel (device.title), whose address the set is made for. */
     needsDevice: "Type your WLED's address under Your WLED first.",
-    /** `address` is the WLED's as people type it, such as 192.168.0.69. */
+    /** `address` is the WLED's as people type it, such as 192.168.0.69. Also said when its list of effects didn't come. */
     unreachable: "Nothing answered at {address}, so the starter set couldn't be made.",
     addedPlaying: "The starter set is in place and plays now.",
     /** Use this set is library.sets.use, the button under the set pills while the new set is shown. */
     addedWaiting: "The starter set is in place. Press Use this set to play it.",
+    /**
+     * The same two while WLED is switched off: its card is the WLED card in the settings, whose switch (off on a new
+     * install) is the user's, and nothing switches it on by itself.
+     */
+    addedOff: "The starter set is in place. Switch WLED on, on its card, for it to play.",
+    addedOffWaiting: "The starter set is in place. Press Use this set, and switch WLED on, on its card, for it to play.",
   },
   /** The list's menu. Its button and its Delete all are library.moreActions, library.more and library.deleteAllMenu. */
   menu: {

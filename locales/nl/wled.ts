@@ -126,6 +126,9 @@ export default {
     // The button's label (library.sets.use) has three words, so it is quoted (glossary § 7); "druk op" as the site's
     // "druk op OK" (lens.story.chapters.editDart.description).
     addedWaiting: "De starterset staat klaar. Druk op 'Deze set gebruiken' om hem af te spelen.",
+    // Its card is the WLED card in the settings, with its switch: aanzetten, as gameModes.intro says aan staan.
+    addedOff: "De starterset staat klaar. Zet WLED aan op zijn kaart om hem af te spelen.",
+    addedOffWaiting: "De starterset staat klaar. Druk op 'Deze set gebruiken' en zet WLED aan op zijn kaart om hem af te spelen.",
   },
   menu: {
     sort: {
