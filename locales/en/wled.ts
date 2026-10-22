@@ -225,8 +225,8 @@ export default {
   },
   /**
    * A Colour & effect's fields (components/Settings/Wled/LookFields.vue). The effects and palettes are the WLED's own,
-   * shown by the names it gives them, in English, as in WLED; these are Tools' words around them. The brightnesses
-   * are percents (25%), the same in every language.
+   * shown by the names it gives them, in English, as in WLED; these are Tools' words around them. There is no
+   * brightness: WLED's is one for every effect, so a darker colour dims a look.
    */
   look: {
     effect: "Effect",
@@ -240,9 +240,6 @@ export default {
     paletteNumber: "Palette {n}",
     speed: "Speed",
     intensity: "Intensity",
-    brightness: "Brightness",
-    /** The first brightness: the WLED's own stays as it is. */
-    unchanged: "Unchanged",
     /** Under the effect list while the WLED can't be read: it then offers Solid, Blink and Breathe. */
     fallback: "Your WLED couldn't be read, so only its basic effects are offered.",
     /** The swatches' names, for their tooltips and screen readers. */

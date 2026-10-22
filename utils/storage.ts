@@ -498,7 +498,7 @@ export interface IWledLook {
   palette: number;
   speed: number; // 0–255
   intensity: number; // 0–255
-  brightness?: number; // 1–255; absent leaves the device's brightness as it is
+  brightness?: number; // 1–255; absent leaves the device's brightness as it is. The dialog sets none, and keeps a stored one
 }
 
 export interface IWled {

@@ -1,8 +1,10 @@
 <template>
   <!--
-    A Colour & effect's fields (utils/wled-look.ts): one of the WLED's own effects and its colour, for any effect but
-    Solid its palette, speed and intensity, and the brightness. The lists are the device's, read through the background
-    as its previews are; a device that can't be read offers the effects every WLED has.
+    A Colour & effect's fields (utils/wled-look.ts): one of the WLED's own effects and its colour, and for any effect
+    but Solid its palette, speed and intensity. No brightness: WLED's is one for every effect, so a look's would stay
+    for every effect after it, and a darker colour dims a look instead; one a look was stored with stays as it is. The
+    lists are the device's, read through the background as its previews are; a device that can't be read offers the
+    effects every WLED has.
   -->
   <div class="space-y-5">
     <div>
@@ -89,8 +91,6 @@
         </div>
       </div>
     </template>
-
-    <AppSelect @update:model-value="pickBrightness" id="look-brightness" :label="t('wled.look.brightness')" :model-value="look.brightness === undefined ? '' : String(look.brightness)" :options="brightnessOptions" />
   </div>
 </template>
 
@@ -100,7 +100,7 @@ import AppSlider from "../../AppSlider.vue";
 
 import type { IWledLook } from "@/utils/storage";
 
-import { brightnessPercent, hexToRgb, lookBrightnessChoices, lookEffectChoices, lookPaletteChoices, rgbToHex, sameColor } from "@/utils/wled-dialog";
+import { hexToRgb, lookEffectChoices, lookPaletteChoices, rgbToHex, sameColor } from "@/utils/wled-dialog";
 import { wledDevices } from "@/utils/wled-device";
 import { LOOK_SWATCHES } from "@/utils/wled-look";
 
@@ -133,10 +133,6 @@ const fallback = computed(() => status.value === "failed" || (status.value === "
 const paletteOptions = computed(() => lookPaletteChoices(lists.value.palettes, look.value.palette).map(choice => ({
   value: String(choice.id),
   label: choice.name ?? (choice.id === 0 ? t("wled.look.defaultPalette") : t("wled.look.paletteNumber", { n: choice.id })),
-})));
-const brightnessOptions = computed(() => lookBrightnessChoices(look.value.brightness).map(level => ({
-  value: level === undefined ? "" : String(level),
-  label: level === undefined ? t("wled.look.unchanged") : `${brightnessPercent(level)}%`,
 })));
 /** The look's colour is none of the swatches: the picker's. */
 const custom = computed(() => !LOOK_SWATCHES.some(swatch => sameColor(swatch.rgb, look.value.color)));
@@ -190,13 +186,5 @@ function pickPalette(value: string) {
 
 function setLevel(key: "speed" | "intensity", value: number) {
   look.value = { ...look.value, [key]: value };
-}
-
-/** "" is *unchanged*, which leaves the key out: the look then sends no brightness. */
-function pickBrightness(value: string) {
-  const next = { ...look.value };
-  delete next.brightness;
-  if (value !== "") next.brightness = Number(value);
-  look.value = next;
 }
 </script>

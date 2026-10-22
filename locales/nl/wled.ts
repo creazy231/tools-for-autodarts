@@ -196,8 +196,6 @@ export default {
     // As the text-to-speech dialog's speed (library.tts.speed).
     speed: "Snelheid",
     intensity: "Intensiteit",
-    brightness: "Helderheid",
-    unchanged: "Ongewijzigd",
     fallback: "Je WLED kon niet worden gelezen, dus alleen de basiseffecten zijn beschikbaar.",
     swatches: {
       warmWhite: "Warm wit",

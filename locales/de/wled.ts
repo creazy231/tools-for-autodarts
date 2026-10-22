@@ -196,8 +196,6 @@ export default {
     // The site's own word for a bot's play speed (lobby.addBot.playSpeed).
     speed: "Geschwindigkeit",
     intensity: "Intensität",
-    brightness: "Helligkeit",
-    unchanged: "Unverändert",
     fallback: "Dein WLED konnte nicht gelesen werden, darum stehen nur seine Grundeffekte zur Wahl.",
     // Orange, Cyan and Pink are German words too.
     swatches: {

@@ -83,9 +83,9 @@ When the game sets off an effect with a duration (`setEffect` in the match/lobby
 
 A fourth effect type in the dialog, first and the default for a new effect: *Colour & effect*.
 
-- **Fields:** the WLED address (as the preset type's), the effect (the device's own list, `/json/eff`, *Solid* first), the colour (a row of swatches and a picker for any other), the palette (`/json/pal`, *Default* first), speed and intensity (0–255, 128; shown when the effect isn't *Solid*), and brightness (*unchanged*, 25 %, 50 %, 75 %, 100 %).
+- **Fields:** the WLED address (as the preset type's), the effect (the device's own list, `/json/eff`, *Solid* first), the colour (a row of swatches and a picker for any other), the palette (`/json/pal`, *Default* first), speed and intensity (0–255, 128; shown when the effect isn't *Solid*). No brightness: WLED's is its master brightness, one for every effect, so a look's would stay for every effect after it; a darker colour dims a look (final review).
 - **The device's lists are read through the background** (`wledDevices`, which gains `/json/pal`). A device that can't be read offers *Solid*, *Blink* and *Breathe*, whose ids (0, 1, 2) have never moved.
-- **Stored as a JSON API effect.** `type: API`, `url` the device's `/json/state`, `json_api` the state to send, and `look?: IWledLook` (effect id and name, colour, palette, speed, intensity, brightness) to open it in this editor again. 3.4.0 reads it as the JSON API effect it is and sends the same JSON.
+- **Stored as a JSON API effect.** `type: API`, `url` the device's `/json/state`, `json_api` the state to send, and `look?: IWledLook` (effect id and name, colour, palette, speed, intensity, and a brightness the editor no longer sets but keeps where a look has one) to open it in this editor again. 3.4.0 reads it as the JSON API effect it is and sends the same JSON.
 - **The state sent:** `{"on":true,["bri":B,]"seg":{"fx":F,"col":[[r,g,b]],"pal":P,"sx":S,"ix":I,"frz":false}}`. `seg` as an object without `id` applies to the device's selected segments, as WLED's own colour picker does (`json.cpp` `deserializeState`). Setting `fx` ends a running playlist (`deserializeSegment`), so a pack animation in progress gives way.
 - **Opening one in the dialog:** a JSON API effect with a `look` opens on *Colour & effect*. Switching it to *JSON API* shows the JSON it sends; saving it from there drops the `look`.
 - **In the list** its line shows a dot in its colour and the effect's name.
@@ -167,7 +167,7 @@ Made without the user, for review:
 3. The return after a duration follows what a dart without an effect brings (rules 1–4 above). A won match rests on `idle`, even while `other` would apply: the match is over.
 4. *Colour & effect* is stored as a JSON API effect plus `look`, not as a new `WledType`, so 3.4.0 (another device, an export, a rollback) sends it unchanged.
 5. `seg` without `id`: the device's selected segments, as WLED's own UI; not segment 0 alone, not every segment.
-6. Brightness in *Colour & effect* is a choice of five, *unchanged* first, not a slider.
+6. *Colour & effect* has no brightness (final review; first a choice of five, *unchanged* first): WLED's brightness is global, so a per-effect choice dims everything after it. A look stored with one keeps it.
 7. No animated preview for *Colour & effect*: a dot in its colour and the effect's name.
 8. The starter set: the six effects above, no takeout, made from device effect names with *Solid* as fallback, as a set of its own.
 9. *Your WLED* doesn't save a guessed address; it saves only what the user types.

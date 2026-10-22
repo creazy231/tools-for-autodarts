@@ -558,10 +558,10 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
   - An effect your WLED doesn't have, which is found by its name, plays as Solid. There is no takeout effect: pulling the darts would cut a win's effect short
   - The set is named *Starter set*, numbered when a set has that name already. It plays at once when the set in use has no effects. Otherwise **Use this set** switches to it, and the set in use never changes on its own
   - While WLED is switched off on its card, as on a new install, the message says to switch it on there for the set to play: the starter set never switches it on
-- **Colour & effect**: A kind of effect that needs no preset on your WLED. It is first in the type picker and what a new effect starts as. Pick one of the effects your WLED lists (Solid first), a colour (ten swatches, or any other), a palette, speed and intensity, which Solid doesn't offer, and a brightness: **Unchanged**, 25%, 50%, 75% or 100%. A WLED that can't be read offers Solid, Blink and Breathe
+- **Colour & effect**: A kind of effect that needs no preset on your WLED. It is first in the type picker and what a new effect starts as. Pick one of the effects your WLED lists (Solid first), a colour (ten swatches, or any other), and a palette, speed and intensity, which Solid doesn't offer. A WLED that can't be read offers Solid, Blink and Breathe
   - Its row shows a dot in its colour and the effect's name, in place of a preview
   - It is stored as an ordinary JSON API effect, sent to `<address>/json/state`, so an older version of Tools sends the same request. Switch it to **JSON API** to see the JSON. It applies to the segments your WLED has selected, as WLED's own colour picker does, and it ends a playlist that is running
-  - A brightness other than **Unchanged** sets WLED's master brightness, which stays until something sets it again
+  - It leaves WLED's brightness as it is. That brightness is one for every effect, so one effect's would stay for all that come after it: a darker colour dims an effect instead, as the starter set dims *After the match*
 - **Duration**: How long an effect shows, in seconds, set in the field under its triggers in the effect's dialog. Empty or 0 plays until the next effect, as before, and 600 seconds is the most. Afterwards the resting effect comes back:
   - outside a match, as in a lobby or on a tournament page, and once the match is won: `idle`
   - otherwise, while somebody outside your room is up and an effect is on `other`: `other`

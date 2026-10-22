@@ -4,7 +4,7 @@ import type { Rgb } from "@/utils/wled-preview";
 import { WledType } from "@/utils/storage";
 import { hostOf } from "@/utils/wled-address";
 import { durationMs } from "@/utils/wled-duration";
-import { BASIC_EFFECTS, BRIGHTNESS_CHOICES, DEFAULT_LOOK, lookEffect, lookOf, lookState } from "@/utils/wled-look";
+import { BASIC_EFFECTS, DEFAULT_LOOK, lookEffect, lookOf, lookState } from "@/utils/wled-look";
 import { deviceOrigin } from "@/utils/wled-preview";
 
 /**
@@ -171,22 +171,6 @@ export function lookPaletteChoices(names: readonly string[], palette: number): L
   const offered = listed.length ? listed : [ { id: 0 } ];
   if (!offered.some(choice => choice.id === palette)) offered.push({ id: palette });
   return firstThenByName(offered);
-}
-
-/**
- * The brightnesses the look's list offers: BRIGHTNESS_CHOICES, *unchanged*
- * (`undefined`) first, and the look's own where it is another, such as one an
- * import brought, in its place by value.
- */
-export function lookBrightnessChoices(brightness: number | undefined): (number | undefined)[] {
-  if (BRIGHTNESS_CHOICES.includes(brightness)) return [ ...BRIGHTNESS_CHOICES ];
-  const levels = [ ...BRIGHTNESS_CHOICES, brightness ].filter((level): level is number => level !== undefined).sort((a, b) => a - b);
-  return [ undefined, ...levels ];
-}
-
-/** A brightness of WLED's 1–255 as the percent the list says it as: 64 is 25, 255 is 100. */
-export function brightnessPercent(brightness: number): number {
-  return Math.round(brightness / 255 * 100);
 }
 
 /** A colour as a colour input and CSS take it: `#rrggbb`. */

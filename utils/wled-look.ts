@@ -48,15 +48,14 @@ export const BASIC_EFFECTS: readonly { id: number; name: string }[] = [
   { id: 2, name: "Breathe" },
 ];
 
-/** A look's brightness choices, in the dialog's order: `undefined` leaves the device's own, then 25, 50, 75 and 100 %. */
-export const BRIGHTNESS_CHOICES: readonly (number | undefined)[] = [ undefined, 64, 128, 191, 255 ];
-
 /** What a new look starts as: the resting light, Solid in warm white. */
 export const DEFAULT_LOOK: IWledLook = { fx: 0, fxName: "Solid", color: WARM_WHITE, palette: 0, speed: 128, intensity: 128 };
 
 /**
  * The JSON a look sends to `/json/state`: the lights on, the brightness when
- * the look has one, and the effect with its colour, palette, speed and
+ * the look has one (the dialog gives none, as it is WLED's master brightness,
+ * which would stay for every effect after it; one a look was stored with is
+ * still sent), and the effect with its colour, palette, speed and
  * intensity. `seg` is an object without `id`, which WLED applies to the
  * selected segments, as its own colour picker does (`deserializeState` in
  * json.cpp): not segment 0 alone, not every segment. Setting `fx` ends a
