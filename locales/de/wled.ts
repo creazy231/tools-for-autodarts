@@ -74,7 +74,8 @@ export default {
     // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: festgelegt).
     set: "Festlegen",
     edit: "Bearbeiten",
-    add: "Weiteren hinzufügen",
+    // One more effect for a moment that has some, as the Dutch "Nog een toevoegen".
+    add: "Noch einen hinzufügen",
     noRest: "Ohne Grundlicht bleibt jeder Effekt an, bis der nächste kommt.",
   },
   list: {

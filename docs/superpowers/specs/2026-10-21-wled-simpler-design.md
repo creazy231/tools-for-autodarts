@@ -73,7 +73,7 @@ When the game sets off an effect with a duration (`setEffect` in the match/lobby
 - Any effect sent meanwhile cancels the return. An effect that would be sent again but isn't (*Don't restart a running effect*) starts its duration again.
 - Leaving the page cancels it (before `idle` is sent, as today), and so does WLED starting on a page.
 
-**In the dialog** the duration is a number field in seconds (`AppNumberInput`), empty meaning "until the next effect". When the set has no resting light, the field warns that nothing can be gone back to.
+**In the dialog** the duration is a number field in seconds (`AppNumberInput`), 0 meaning "until the next effect" (an emptied field goes back to its number when it is left, so 0 is how it is said). When the set has no resting light, the field warns that nothing can be gone back to.
 
 **In the list** an effect's line says its duration (`· 5 s`).
 

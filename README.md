@@ -545,7 +545,7 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
   - **Move to**: When you change the address and effects still go to the old one, the card offers **Move to** the new address. It changes only the address part of each effect, in every set: a link's path and query stay, and an effect moved to an `https://` address gets `https://`. It is offered, never done on its own
 - **Key moments**: A row each for the moments most lights are set up for, between the effect sets and the list, for the set you're looking at: *Resting light* (`gameon`), *180* (`180`), *Bust* (`busted`), *Leg won* (`gameshot`), *Match won* (`matchshot`), *Takeout* (`takeout`) and *After the match* (`idle`)
   - A row lists the effects on exactly that trigger, each with its play button and, where it has one, its duration, the switched-off ones dimmed. Its button says **Set** while there is none, **Edit** for one and **Add another** for several
-  - **Set** and **Add another** open a new effect with that trigger already in, **Colour & effect** picked and the address from *Your WLED*. Nothing is saved until **Add**
+  - **Set** and **Add another** open a new effect with that trigger already in, **Colour & effect** picked and the address from *Your WLED*. Nothing is saved until **Add effect**
   - A set with no switched-on effect on `gameon` has no resting light. Its row says that every effect stays on until the next one, and offers the **Starter set**
   - Everything else, such as scores, ranges, player names and combinations, stays in the list below
 - **Starter set**: Six effects for a ring or strip, made in one click as a set of their own. It is under **Add › Starter set**, as the empty list's first button, which is where a new install starts, and in the resting light's row while there is none. It reads your WLED's effect names, so *Your WLED* has to answer, list of effects and all. It puts nothing on the WLED: any WLED version and any number of LEDs plays it, matrices too. The effects are named in your language:
@@ -562,7 +562,7 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
   - Its row shows a dot in its colour and the effect's name, in place of a preview
   - It is stored as an ordinary JSON API effect, sent to `<address>/json/state`, so an older version of Tools sends the same request. Switch it to **JSON API** to see the JSON. It applies to the segments your WLED has selected, as WLED's own colour picker does, and it ends a playlist that is running
   - It leaves WLED's brightness as it is. That brightness is one for every effect, so one effect's would stay for all that come after it: a darker colour dims an effect instead, as the starter set dims *After the match*
-- **Duration**: How long an effect shows, in seconds, set in the field under its triggers in the effect's dialog. Empty or 0 plays until the next effect, as before, and 600 seconds is the most. Afterwards the resting effect comes back:
+- **Duration**: How long an effect shows, in seconds, set in the field under its triggers in the effect's dialog. 0 plays until the next effect, as before, and 600 seconds is the most. Afterwards the resting effect comes back:
   - outside a match, as in a lobby or on a tournament page, and once the match is won: `idle`
   - otherwise, while somebody outside your room is up and an effect is on `other`: `other`
   - otherwise, with *Keep the player's effect between darts* on: the effect the turn started with
@@ -709,7 +709,7 @@ Effects can be triggered by various game events using these triggers:
 #### Technical Implementation
 - **HTTP Requests**: Effects trigger HTTP GET requests to the specified URLs
 - **JSON API**: Effects trigger HTTP POST requests to the specified URLs with the specified JSON body. Browsers send the body as `text/plain`, which WLED reads as JSON all the same; another server may need to accept that type too. A **Colour & effect** is one of these, sent to `<address>/json/state`
-- **Safari**: A WLED speaks plain `http://`, which Safari blocks from an `https://` page as mixed content. On iPhone, iPad and Mac, Tools sends `http://` effects from the extension's background instead, which that block doesn't hold. An `https://` address is still sent from the page, as is everything on Chrome and Firefox
+- **Safari**: A WLED speaks plain `http://`, which Safari blocks from an `https://` page as mixed content. On iPhone, iPad and Mac, Tools sends `http://` effects from the extension's background instead, which that block shouldn't hold. This hasn't been checked on a device yet: see [Troubleshooting](#troubleshooting). An `https://` address is still sent from the page, as is everything on Chrome and Firefox
 - **Debouncing**: Game events are debounced to prevent rapid-fire triggers
 - **Error Handling**: During a game, failed requests are silently ignored to prevent interrupting gameplay. The play button and **Test** in the settings say when an effect didn't arrive: nothing answered within 5 seconds, or the browser refused the request
 
