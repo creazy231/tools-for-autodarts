@@ -102,6 +102,31 @@ export default {
       hint: "Meerdere effecten tegelijk, één per regel",
     },
   },
+  starter: {
+    // One word, as effectenset (glossary, the libraries' sets).
+    label: "Starterset",
+    // An effectenset, the feature's word in front, so it isn't read as a darts set (glossary, the libraries' sets).
+    hint: "Een kant-en-klare effectenset voor ringen en strips: basislicht, 180, bust en overwinningen",
+    setName: "Starterset",
+    // The key moments' names (moments.*.title).
+    names: {
+      rest: "Basislicht",
+      max: "180",
+      // The site's own word (game121.bust).
+      bust: "Bust",
+      leg: "Leg gewonnen",
+      match: "Wedstrijd gewonnen",
+      after: "Na de wedstrijd",
+    },
+    // Je WLED is the card's title: two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
+    needsDevice: "Typ eerst het adres in onder Je WLED.",
+    // To create a set is the site's maken (glossary, the libraries' sets).
+    unreachable: "Er gaf niets antwoord op {address}, dus de starterset kon niet worden gemaakt.",
+    addedPlaying: "De starterset staat klaar en speelt vanaf nu.",
+    // The button's label (library.sets.use) has three words, so it is quoted (glossary § 7); "druk op" as the site's
+    // "druk op OK" (lens.story.chapters.editDart.description).
+    addedWaiting: "De starterset staat klaar. Druk op 'Deze set gebruiken' om hem af te spelen.",
+  },
   menu: {
     sort: {
       label: "Sorteren op trigger",

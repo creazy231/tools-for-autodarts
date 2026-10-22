@@ -52,8 +52,10 @@
           @add="openAddEffectModal"
           @edit="editEffect"
           @play="sendEffect(effects[$event])"
+          @starter="createStarterSet"
           :effects="effects"
           :sending="sending"
+          :starting="makingStarter"
         />
 
         <!-- Keyed by the set it shows, so each set opens unsearched. -->
@@ -116,8 +118,12 @@
             </LibraryItem>
           </template>
 
+          <!-- An empty list's first step, in blue beside the library's Add as before: the starter set, then the other ways to add effects. -->
           <template #empty>
-            <AppButton @click="openAddEffectModal" auto type="primary">
+            <AppButton @click="createStarterSet" :loading="makingStarter" auto type="primary">
+              {{ t("wled.starter.label") }}
+            </AppButton>
+            <AppButton @click="openAddEffectModal" auto>
               {{ t("wled.add.effect.label") }}
             </AppButton>
             <AppButton @click="openImportCSVModal" auto>
@@ -382,7 +388,7 @@ import { getAuthToken } from "@/utils/helpers";
 import { localNetworkPermission } from "@/utils/local-network";
 import { type IWled, type IWledLook, WledType } from "@/utils/storage";
 import { tokenAccount } from "@/utils/team-room";
-import { usualAddress } from "@/utils/wled-address";
+import { hostOf, usualAddress } from "@/utils/wled-address";
 import { parseWledCsv } from "@/utils/wled-csv";
 import { wledDevices } from "@/utils/wled-device";
 import { effectDraftOf, newEffectDraft, rgbToHex, savedEffect, switchedEffectDraft } from "@/utils/wled-dialog";
@@ -390,6 +396,7 @@ import { MAX_DURATION_S, durationMs } from "@/utils/wled-duration";
 import { lookOf } from "@/utils/wled-look";
 import { RESTING_TRIGGER, hasRestingLight, triggerList } from "@/utils/wled-moments";
 import { type PresetRef, deviceOrigin, presetNames, presetRef } from "@/utils/wled-preview";
+import { addStarterSet, starterEffects } from "@/utils/wled-starter";
 
 const emit = defineEmits([ "toggle" ]);
 useStorage("adt:active-settings", "wled-fx");
@@ -475,6 +482,9 @@ const showPacks = ref(false);
 /** The pack whose page the dialog opens on, by its id: "" is the list of packs. */
 const packStart = ref("");
 
+/** The starter set is being made, until the device has been read: a second press meanwhile makes no second set. */
+const makingStarter = ref(false);
+
 const { notification, showNotification, hideNotification } = useNotification();
 /**
  * The effect sets (composables/useLibrarySets.ts). `effects` is the list the
@@ -531,6 +541,7 @@ const availablePresetsOptions = computed(() => presetChoices.value.map(choice =>
 
 const addActions = computed(() => [
   { label: t("wled.add.packs.label"), hint: t("wled.add.packs.hint"), icon: "icon-[material-symbols--library-add-outline-rounded]", action: openPacks },
+  { label: t("wled.starter.label"), hint: t("wled.starter.hint"), icon: "icon-[material-symbols--auto-awesome-outline-rounded]", disabled: makingStarter.value, action: createStarterSet },
   { label: t("wled.add.effect.label"), hint: t("wled.add.effect.hint"), icon: "icon-[material-symbols--add-rounded]", action: openAddEffectModal },
   { label: t("wled.add.csv.label"), hint: t("wled.add.csv.hint"), icon: "icon-[material-symbols--content-paste-rounded]", action: openImportCSVModal },
 ]);
@@ -614,6 +625,46 @@ function openPacks(pack?: unknown) {
 /** A pack's set was added or brought up to date: the list shows it. */
 function showAddedSet(id: string) {
   viewedId.value = id;
+}
+
+/**
+ * The starter set (utils/wled-starter.ts), from the Add menu, the empty list or the resting light's row: six Colour &
+ * effect effects for the WLED Your WLED shows, made from the effects it has, as an effect set of their own, which the
+ * list then shows. Nothing is put on the device, and nothing is made without an address or while the device can't be
+ * read. It plays at once only when the set in use has no effects, and the notification says which.
+ */
+async function createStarterSet() {
+  if (makingStarter.value) return;
+  const origin = deviceOrigin(yourWled());
+  if (!origin) {
+    showNotification(t("wled.starter.needsDevice"), "error");
+    return;
+  }
+  makingStarter.value = true;
+  try {
+    const read = await wledDevices.loadDevice(origin);
+    if (!read.ok) {
+      showNotification(t("wled.starter.unreachable", { address: hostOf(origin) }), "error");
+      return;
+    }
+    // The settings as they are once the device has answered: another tab may have written them meanwhile.
+    if (!config.value) return;
+    const names = {
+      rest: t("wled.starter.names.rest"),
+      max: t("wled.starter.names.max"),
+      bust: t("wled.starter.names.bust"),
+      leg: t("wled.starter.names.leg"),
+      match: t("wled.starter.names.match"),
+      after: t("wled.starter.names.after"),
+    };
+    const effects = starterEffects(origin, read.device.effects, names);
+    const added = addStarterSet(toRaw(config.value.wledFx), t("wled.starter.setName"), effects, t("library.sets.defaultName"));
+    config.value.wledFx = added.section;
+    viewedId.value = added.id;
+    showNotification(t(added.inUse ? "wled.starter.addedPlaying" : "wled.starter.addedWaiting"), "success");
+  } finally {
+    makingStarter.value = false;
+  }
 }
 
 function closeImportCSVModal() {

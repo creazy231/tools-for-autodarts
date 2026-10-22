@@ -2,7 +2,8 @@
   <!--
     Key moments, between the effect sets and the list: a row for each moment most lights are set up for
     (utils/wled-moments.ts), with the effects of the set being viewed that are on its trigger, and one quiet button to
-    set one up. The panel's one blue button stays the list's Add.
+    set one up; the resting light's row also offers the starter set while the set has none. The panel's one blue
+    button stays the list's Add.
   -->
   <section class="mb-10">
     <h3 class="adt-section-title">
@@ -42,6 +43,10 @@
           <span class="truncate text-sm font-bold text-[var(--ad-text-primary)]" :title="nameOf(effects[index])">{{ nameOf(effects[index]) }}</span>
           <span v-if="durationMs(effects[index]) > 0" class="shrink-0 text-xs text-[var(--ad-text-muted)]">{{ t("wled.list.duration", { n: effects[index].duration ?? 0 }) }}</span>
         </span>
+        <!-- Without a resting light, the starter set, which brings one, before the row's own button. -->
+        <AppButton @click="emit('starter')" v-if="row.id === 'rest' && !restingLight" :loading="starting" auto size="sm" :title="t('wled.starter.hint')">
+          {{ t("wled.starter.label") }}
+        </AppButton>
         <AppButton @click="press(row)" auto size="sm">
           {{ t(row.buttonKey) }}
         </AppButton>
@@ -68,8 +73,11 @@ const props = withDefaults(defineProps<{
   effects: IWled[];
   /** The effects on their way from a play button, by stableKey: the panel's, so a row here and the list's agree. */
   sending?: readonly number[];
+  /** The starter set is being made, from here or elsewhere in the panel: its button waits until it is. */
+  starting?: boolean;
 }>(), {
   sending: () => [],
+  starting: false,
 });
 
 const emit = defineEmits<{
@@ -79,6 +87,8 @@ const emit = defineEmits<{
   edit: [ index: number ];
   /** An effect sent from its play button. */
   play: [ index: number ];
+  /** The starter set, from the resting light's row while the set has none. */
+  starter: [];
 }>();
 
 /** Each moment's name, and the line under it where the name doesn't say it all. */

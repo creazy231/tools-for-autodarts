@@ -124,6 +124,34 @@ export default {
       hint: "Several effects at once, one per line",
     },
   },
+  /**
+   * The starter set (utils/wled-starter.ts): six Colour & effect effects made in one click, from the effects the WLED
+   * has, as an effect set of their own; nothing is put on the WLED. Offered in the Add menu (label and hint), as the
+   * empty list's first button and in the resting light's row while the set has none (label, with the hint as its
+   * tooltip there).
+   */
+  starter: {
+    label: "Starter set",
+    hint: "A ready set for rings and strips: resting light, 180, bust and wins",
+    /** The name of the effect set it makes, numbered while a set has it ("Starter set 2"). */
+    setName: "Starter set",
+    /** The names its six effects are stored under, the key moments' own. They stay as made when the language changes. */
+    names: {
+      rest: "Resting light",
+      max: "180",
+      bust: "Bust",
+      leg: "Leg won",
+      match: "Match won",
+      after: "After the match",
+    },
+    /** Your WLED is the card at the top of the panel (device.title), whose address the set is made for. */
+    needsDevice: "Type your WLED's address under Your WLED first.",
+    /** `address` is the WLED's as people type it, such as 192.168.0.69. */
+    unreachable: "Nothing answered at {address}, so the starter set couldn't be made.",
+    addedPlaying: "The starter set is in place and plays now.",
+    /** Use this set is library.sets.use, the button under the set pills while the new set is shown. */
+    addedWaiting: "The starter set is in place. Press Use this set to play it.",
+  },
   /** The list's menu. Its button and its Delete all are library.moreActions, library.more and library.deleteAllMenu. */
   menu: {
     sort: {

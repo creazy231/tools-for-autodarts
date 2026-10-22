@@ -103,6 +103,31 @@ export default {
       hint: "Mehrere Effekte auf einmal, einer pro Zeile",
     },
   },
+  starter: {
+    // Hyphenated, as Effekt-Set (glossary, the libraries' sets).
+    label: "Starter-Set",
+    // An Effekt-Set, the feature's word in front, so it isn't read as a darts set (glossary, the libraries' sets).
+    hint: "Ein fertiges Effekt-Set für Ringe und Streifen: Grundlicht, 180, Bust und Siege",
+    setName: "Starter-Set",
+    // The key moments' names (moments.*.title).
+    names: {
+      rest: "Grundlicht",
+      max: "180",
+      // The site's own word (game121.bust).
+      bust: "Bust",
+      leg: "Leg gewonnen",
+      match: "Match gewonnen",
+      after: "Nach dem Match",
+    },
+    // Dein WLED is the card's title: two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
+    needsDevice: "Gib zuerst unter Dein WLED seine Adresse ein.",
+    // To create a set is the site's erstellen (glossary, the libraries' sets).
+    unreachable: "Unter {address} hat nichts geantwortet, darum konnte das Starter-Set nicht erstellt werden.",
+    addedPlaying: "Das Starter-Set steht bereit und spielt ab jetzt.",
+    // The button's label (library.sets.use) has three words, so it is quoted (glossary § 7); "drücke" as the site's
+    // "drücke OK" (lens.story.chapters.editDart.description).
+    addedWaiting: "Das Starter-Set steht bereit. Drücke „Dieses Set benutzen“, um es abzuspielen.",
+  },
   menu: {
     sort: {
       label: "Nach Trigger sortieren",
