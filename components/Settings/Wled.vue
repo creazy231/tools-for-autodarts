@@ -38,16 +38,6 @@
           </OptionRow>
         </section>
 
-        <LibrarySets
-          @create="createSet"
-          @delete="deleteSet"
-          @rename="renameSet"
-          @use="useSet"
-          v-model="viewedId"
-          :sets="sets"
-          feature="wledFx"
-        />
-
         <KeyMoments
           @add="openAddEffectModal"
           @edit="editEffect"
@@ -56,6 +46,17 @@
           :effects="effects"
           :sending="sending"
           :starting="makingStarter"
+        />
+
+        <!-- Right above the list it switches, so the pills read as the list's own. -->
+        <LibrarySets
+          @create="createSet"
+          @delete="deleteSet"
+          @rename="renameSet"
+          @use="useSet"
+          v-model="viewedId"
+          :sets="sets"
+          feature="wledFx"
         />
 
         <!-- Keyed by the set it shows, so each set opens unsearched. -->

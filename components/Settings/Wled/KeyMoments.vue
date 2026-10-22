@@ -1,6 +1,6 @@
 <template>
   <!--
-    Key moments, between the effect sets and the list: a row for each moment most lights are set up for
+    Key moments, above the effect sets and the list: a row for each moment most lights are set up for
     (utils/wled-moments.ts), with the effects of the set being viewed that are on its trigger, and one quiet button to
     set one up; the resting light's row also offers the starter set while the set has none. The panel's one blue
     button stays the list's Add.
