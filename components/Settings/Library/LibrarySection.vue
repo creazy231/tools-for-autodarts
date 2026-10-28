@@ -15,9 +15,10 @@
           One run of text: a title too long for its line, a set's name in it on a
           phone, wraps with the count after its last word, not beside the lines.
           It may break inside a word, so a long one ("Weihnachtsbeleuchtung")
-          can't push the actions out of the row.
+          can't push the actions out of the row. Focusable by script only
+          (focusHeading), and without an outline: it is not a control.
         -->
-        <h3 class="adt-section-title min-w-0 [overflow-wrap:anywhere]">
+        <h3 ref="heading" class="adt-section-title min-w-0 outline-none [overflow-wrap:anywhere]" tabindex="-1">
           <span>{{ title }}<span v-if="entries.length" class="adt-section-count whitespace-nowrap">&nbsp;·&nbsp;{{ entries.length }}</span></span>
         </h3>
         <div class="flex items-center gap-2">
@@ -84,10 +85,12 @@ import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, filterCounts, keptFilter, matchesF
 /**
  * A feature's list of items: the heading with its count and actions, the
  * search, the trigger filters, and the list itself, which the parent renders
- * through the default slot from the entries this hands it. A panel can set two
- * things from outside: the search text, by binding v-model:query, and
- * --adt-sticky-top, the height of a sticky bar above the list for the heading
- * to stick under.
+ * through the default slot from the entries this hands it. A panel can set
+ * three things from outside: the search text and the picked pill, by binding
+ * v-model:query and v-model:filter, and --adt-sticky-top, the height of a
+ * sticky bar above the list for the heading to stick under. It can also ask
+ * for the focus on the heading (focusHeading), once it has scrolled the list
+ * into view.
  *
  * Order is the user's own arrangement, since the engines pick at random among
  * matching items. So the list is filtered, never regrouped, and it can be
@@ -124,8 +127,10 @@ const { t } = useI18n();
 
 /** The search text: this section's own, unless a panel binds it. */
 const query = defineModel<string>("query", { default: "" });
-const filter = ref<LibraryFilter>("all");
+/** The picked pill, the same way: a panel that binds it can put it back on All. */
+const filter = defineModel<LibraryFilter>("filter", { default: "all" });
 const list = ref<HTMLElement>();
+const heading = ref<HTMLElement>();
 let sorter: Sortable | undefined;
 
 const matching = computed(() => searchLibrary(props.entries, query.value));
@@ -190,4 +195,15 @@ function reset() {
   query.value = "";
   filter.value = "all";
 }
+
+/**
+ * The focus to the heading, for a panel that has just scrolled the list into view from somewhere else: left where it
+ * was, it would stay on what was pressed, off screen, and a screen reader would say nothing of where the person is
+ * now. The scroll is the panel's own, so this never scrolls.
+ */
+function focusHeading() {
+  heading.value?.focus({ preventScroll: true });
+}
+
+defineExpose({ focusHeading });
 </script>

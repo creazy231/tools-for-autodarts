@@ -1091,6 +1091,14 @@ body {
   border-radius: var(--ad-radius-xl);
 }
 
+/* The xs button's size, for a tile that has room for little else (WLED's key moments). */
+.adt-play.is-sm {
+  width: 24px;
+  height: 24px;
+  font-size: 18px;
+  border-radius: var(--ad-radius-sm);
+}
+
 .adt-play:hover:enabled,
 .adt-play.is-playing {
   background: var(--ad-action-primary);

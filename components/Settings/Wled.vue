@@ -82,11 +82,12 @@
             feature="wledFx"
           />
 
-          <!-- Keyed by the set it shows, so each set opens with its filters on All. The search is the panel's (listQuery), and empties with the set. -->
+          <!-- Keyed by the set it shows, so each set opens with its filters on All. The search and the pill are the panel's (listQuery, listFilter), and empty with the set. -->
           <LibrarySection
             @reorder="moveEffect"
             ref="listSection"
             :key="viewed?.id"
+            v-model:filter="listFilter"
             v-model:query="listQuery"
             class="scroll-mt-[var(--adt-sticky-top,0px)]"
             :empty-text="t('wled.list.emptyText')"
@@ -434,7 +435,7 @@ import PacksDialog from "./Wled/PacksDialog.vue";
 import PacksOverview from "./Wled/PacksOverview.vue";
 
 import type { MessageKey, Params } from "@/utils/i18n";
-import type { LibraryEntry } from "@/utils/library-search";
+import type { LibraryEntry, LibraryFilter } from "@/utils/library-search";
 import type { WledEffectDraft, WledEffectKind } from "@/utils/wled-dialog";
 import type { DeviceDot, WledTab } from "@/utils/wled-panel";
 
@@ -562,6 +563,8 @@ const deviceStatus = ref<DeviceDot>("none");
 const packCount = ref(0);
 /** The list's search. The panel holds it, not the list, so that what lies outside the list can fill it, and showing another set can empty it. */
 const listQuery = ref("");
+/** The list's picked pill, held for the same reason: a key moment shown in the list puts it back on All, or the list could hide the moment's effects. */
+const listFilter = ref<LibraryFilter>("all");
 const panel = ref<HTMLElement>();
 const tabBar = ref<HTMLElement>();
 const listSection = ref<InstanceType<typeof LibrarySection>>();
@@ -699,9 +702,10 @@ onUpdated(() => {
   restoreFor = undefined;
 });
 
-// The list is keyed by the set it shows, which would reset a search of its own but not the one the panel holds.
+// The list is keyed by the set it shows, which would reset a search and a pill of its own but not the ones the panel holds.
 watch(() => viewed.value?.id, () => {
   listQuery.value = "";
+  listFilter.value = "all";
 });
 
 // Once the typing has stopped, not on every key: each read goes to the device.
@@ -788,17 +792,22 @@ function showPacks() {
 }
 
 /**
- * A key moment's several effects, shown in the list: its search is set to the moment's trigger, and once the list has
+ * A key moment's several effects, shown in the list: its pill goes back to All and its search is set to the moment's
+ * trigger (a pill left on Off or on another kind of trigger would hide some or all of them), and once the list has
  * narrowed to it, the list scrolls to just under the tab bar (the section's scroll margin). Smoothly, unless the person
- * has asked for less motion. No tab changes, so the scroll the panel restores on a change of tab does not apply.
+ * has asked for less motion. The focus follows to the list's heading: left on the tile that was pressed, it would be
+ * off screen, and a screen reader would say nothing. No tab changes, so the scroll the panel restores on a change of
+ * tab does not apply.
  */
 async function showMoment(trigger: string) {
+  listFilter.value = "all";
   listQuery.value = trigger;
   await nextTick();
   listSection.value?.$el.scrollIntoView({
     block: "start",
     behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
   });
+  listSection.value?.focusHeading();
 }
 
 /** The packs dialog: on a pack's page when its tile was clicked, else on the list of packs. Menus call it with nothing of theirs. */

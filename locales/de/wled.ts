@@ -83,7 +83,7 @@ export default {
     tile: {
       set: "{moment}: Effekt festlegen",
       edit: "{moment}: {name} bearbeiten",
-      show: { one: "{moment}: {count} Effekt in der Liste zeigen", other: "{moment}: {count} Effekte in der Liste zeigen" },
+      show: { one: "{moment}: {count} Effekt in der Liste anzeigen", other: "{moment}: {count} Effekte in der Liste anzeigen" },
     },
     noRest: "Ohne Grundlicht bleibt jeder Effekt an, bis der nächste kommt.",
   },

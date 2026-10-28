@@ -9,7 +9,11 @@
     The tile is one button: the stretched button's ::after covers it, and the play button, a button of its own, sits
     above it (z-10), so nothing interactive is nested. The ::after has the tile's corners itself (`inherit` would take
     the button's, which has none) and draws the focus ring itself: Tailwind's shadow utility given a var() only sets
-    the colour of a shadow, and no ring comes of it.
+    the colour of a shadow, and no ring comes of it. The button's title is the tooltip of the whole tile, so it says
+    the effect's full name (a tile cuts it short) and, for the moments that have one, what the moment is.
+
+    A tile of switched-off effects dims its content, one element at a time, and not itself: its border, which turns
+    amber for a missing resting light, and the ring in the button's ::after keep their strength.
   -->
   <section class="mb-10">
     <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -21,44 +25,48 @@
       </p>
     </div>
 
-    <div class="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-7">
+    <div class="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7">
       <!-- A group named for its moment, so a screen reader says whose Set, Edit or Show a button is. -->
       <div
         v-for="tile in tiles"
         :key="tile.id"
         :aria-label="t(tile.titleKey)"
         :class="tileClass(tile)"
-        :title="tile.descriptionKey ? t(tile.descriptionKey) : undefined"
         class="relative min-w-0 rounded-[var(--ad-radius-md)] border p-2.5 transition-colors"
         role="group"
       >
-        <p class="truncate text-[10px] font-extrabold uppercase tracking-wider" :class="tile.warn ? 'text-[var(--ad-warning)]' : 'text-[var(--ad-text-muted)]'">
+        <p class="truncate text-[10px] font-extrabold uppercase tracking-wider" :class="[tile.warn ? 'text-[var(--ad-warning)]' : 'text-[var(--ad-text-muted)]', dim(tile)]">
           {{ t(tile.titleKey) }}
         </p>
-        <span v-if="tile.descriptionKey" :id="descriptionId(tile)" class="sr-only">{{ t(tile.descriptionKey) }}</span>
+        <!-- Hidden, which a button that names it in aria-describedby still reads from, and a screen reader's browse mode doesn't read twice. -->
+        <span v-if="tile.descriptionKey" :id="descriptionId(tile)" hidden>{{ t(tile.descriptionKey) }}</span>
 
         <div class="mt-2 flex min-w-0 items-center gap-2">
           <template v-if="tile.effect">
-            <!-- The design system's small size (as its xs button), over the list's: a tile is 125 to 150 px wide at lg, and the name needs the room. -->
+            <!-- Small, the design system's xs size: a tile is 149 px wide at its narrowest with seven in a row, and the name needs the room. -->
             <PlayButton
               @click="play(tile)"
+              :class="dim(tile)"
               :label="nameOf(tile.effect)"
               :playing="sending.includes(stableKey(tile.effect))"
               :title="t('wled.list.send')"
-              class="relative z-10 !size-6 !rounded-[var(--ad-radius-sm)] !text-[18px]"
+              class="relative z-10"
+              small
             />
             <button
               @click="press(tile)"
               :aria-describedby="tile.descriptionKey ? descriptionId(tile) : undefined"
               :aria-label="pressLabel(tile)"
               :class="PRESS_CLASS"
-              class="min-w-0 flex-1 truncate text-left text-sm font-bold text-[var(--ad-text-primary)]"
+              class="flex min-w-0 flex-1 text-left text-sm font-bold text-[var(--ad-text-primary)]"
+              :title="pressTitle(tile)"
               type="button"
             >
-              {{ nameOf(tile.effect) }}
+              <span class="min-w-0 truncate" :class="dim(tile)">{{ nameOf(tile.effect) }}</span>
             </button>
-            <span v-if="durationMs(tile.effect) > 0" class="shrink-0 text-xs text-[var(--ad-text-muted)]">{{ t("wled.list.duration", { n: tile.effect.duration ?? 0 }) }}</span>
-            <span v-if="tile.indexes.length > 1" class="shrink-0 rounded-[5px] bg-white/10 px-[5px] py-px text-[10.5px] font-extrabold text-[var(--ad-text-secondary)]">{{ t("wled.moments.more", { count: tile.indexes.length - 1 }) }}</span>
+            <!-- With +N the tile has no room for the duration of the one it names: the list shows it. -->
+            <span v-if="tile.indexes.length === 1 && durationMs(tile.effect) > 0" class="shrink-0 text-xs text-[var(--ad-text-muted)]" :class="dim(tile)">{{ t("wled.list.duration", { n: tile.effect.duration ?? 0 }) }}</span>
+            <span v-if="tile.indexes.length > 1" class="shrink-0 rounded-[5px] bg-white/10 px-[5px] py-px text-[10.5px] font-extrabold text-[var(--ad-text-secondary)]" :class="dim(tile)">{{ t("wled.moments.more", { count: tile.indexes.length - 1 }) }}</span>
           </template>
           <button
             @click="press(tile)"
@@ -67,6 +75,7 @@
             :aria-label="pressLabel(tile)"
             :class="PRESS_CLASS"
             class="flex min-h-6 min-w-0 flex-1 items-center gap-1.5 text-left text-sm font-bold text-[var(--ad-text-secondary)]"
+            :title="pressTitle(tile)"
             type="button"
           >
             <span class="icon-[material-symbols--add-rounded] shrink-0 text-base" aria-hidden="true" />
@@ -76,7 +85,7 @@
       </div>
     </div>
 
-    <!-- The resting light's tile is amber for the same reason; the starter set brings one. -->
+    <!-- The set has effects, but none on gameon that is switched on: the resting light's tile is amber for it, and the starter set brings one. -->
     <AppAlert v-if="restMissing" class="mt-3" compact variant="warning">
       {{ t("wled.moments.noRest") }}
       <template #action>
@@ -177,15 +186,26 @@ function nameOf(effect: IWled): string {
   return effect.name || triggerList(effect.triggers)[0] || t("wled.list.untitled");
 }
 
-/** A tile's fill and border: a card with effects, an outline without, a dashed amber one for the resting light that is missing, and dimmed while every effect is off. */
+/**
+ * A tile's fill and border: a card with effects, an outline without, a dashed amber one for the resting light that is
+ * missing. Hover and the keyboard's focus (on either button) lighten the fill alike.
+ */
 function tileClass(tile: Tile): string[] {
   const hasEffects = tile.indexes.length > 0;
-  const classes = [ hasEffects ? "bg-[var(--ad-surface-card)] hover:bg-[var(--ad-surface-card-hover)]" : "hover:bg-white/5" ];
+  const classes = [
+    hasEffects
+      ? "bg-[var(--ad-surface-card)] hover:bg-[var(--ad-surface-card-hover)] has-[:focus-visible]:bg-[var(--ad-surface-card-hover)]"
+      : "hover:bg-white/5 has-[:focus-visible]:bg-white/5",
+  ];
   // 60 % of the warning colour: an opacity modifier makes no CSS for a var(), a colour-mix() does.
   if (tile.warn) classes.push("border-dashed border-[color-mix(in_srgb,var(--ad-warning)_60%,transparent)]");
   else classes.push(hasEffects ? "border-[var(--ad-border-subtle)]" : "border-dashed border-white/20");
-  if (tile.off) classes.push("opacity-45");
   return classes;
+}
+
+/** What a tile whose effects are all switched off puts on each element of its content (see the comment at the top). */
+function dim(tile: Tile): string {
+  return tile.off ? "opacity-45" : "";
 }
 
 /** The id of the line a tile's button is described by, for the moments that have one. */
@@ -199,6 +219,14 @@ function pressLabel(tile: Tile): string {
   if (!tile.effect) return t("wled.moments.tile.set", { moment });
   if (tile.indexes.length === 1) return t("wled.moments.tile.edit", { moment, name: nameOf(tile.effect) });
   return t("wled.moments.tile.show", { moment, count: tile.indexes.length });
+}
+
+/** The tooltip of the whole tile, which its button covers: the effect's full name, a tile cuts it short, and for the moments that have one what the moment is, on a line of its own. */
+function pressTitle(tile: Tile): string | undefined {
+  const lines: string[] = [];
+  if (tile.effect) lines.push(nameOf(tile.effect));
+  if (tile.descriptionKey) lines.push(t(tile.descriptionKey));
+  return lines.length ? lines.join("\n") : undefined;
 }
 
 /** A tile's play button sends the effect the tile names. */

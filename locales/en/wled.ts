@@ -104,9 +104,9 @@ export default {
     /** What a tile with no effect says, beside a plus. */
     set: "Set",
     /**
-     * What a screen reader calls a tile's one button, whose visible text is only an effect's name, or Set: `moment` is
-     * the moment's name, `name` the effect the tile names. `show` is said of a tile with several effects, so its "one"
-     * is only the form every plural needs.
+     * What a screen reader calls a tile's stretched button, whose visible text is only an effect's name, or Set:
+     * `moment` is the moment's name, `name` the effect the tile names. `show` is said of a tile with several effects,
+     * so its "one" is only the form every plural needs.
      */
     tile: {
       set: "{moment}: set an effect",
