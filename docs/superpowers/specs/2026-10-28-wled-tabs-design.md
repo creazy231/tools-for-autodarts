@@ -103,12 +103,13 @@ Top to bottom: the set-up banner (only on a first run), Key moments, Effect sets
 - **The device line** takes the place of the always-shown address field:
   - Where the packs go: the dialog's address logic as it was. It starts from *Your WLED* (or the usual address) and follows it while the user hasn't typed an address of their own here; it is never stored.
   - What answered there, with the existing texts: a spinner while reading; a green dot for a matrix, now led by the address ("192.168.0.227 · {name} · WLED 16.0.1 · 64 × 8 · {free} kB free"); amber for a strip, nothing, or not a WLED.
-  - **Change** opens the address field in place (`PackAddress`, as in the dialog), for a WLED other than *Your WLED*, such as a matrix beside the strip the effects go to.
-  - With no address at all: an amber line "Type your WLED's address under {Your WLED} first.", the name a link-styled button to the Your WLED tab.
-  - The pack page shows the same line in `PackPage`'s slot.
+  - **Change** opens the address field in place (`PackAddress`, as in the dialog), for a WLED other than *Your WLED*, such as a matrix beside the strip the effects go to. Once open, the field stays open while the panel is.
+  - With no address at all (nothing stored, no usual address, which `usualAddress()` finds only among preset and *Colour & effect* effects, so a list of URL effects has none): the field is open from the start, empty, with its hint "Type your WLED's address to add animations.", as the 3.4.0 dialog opened. Nothing sends the user to *Your WLED*: an address typed here is the packs' own, as before.
+  - The pack page shows the same line (or the open field) in `PackPage`'s slot.
 - **Add all / Update** opens an `AppModal` (title `wled.packs.dialog.title`) with `PackInstall` and the footer the dialog had per phase: confirm (Cancel, *Put it on my WLED*), running (no close, backdrop off), done (*Use this set* when it doesn't play, **Done**), failed (back, *Try again*), and *Save your old presets* where it was. **Done** closes it and shows the Effects tab on the new set.
-- **One install at a time** and the same locks as the dialog: while busy, **Change**, the sizes, **All packs**, **Add all** and **+** are disabled.
-- **Leaving the page while an install runs asks first.** The guard is a small module, `utils/unload-guard.ts` (`holdUnload()` returns a release; one `beforeunload` listener stays while any hold is open), so it holds even when the settings dialog is closed mid-install: single animations run in the tab now, and the dialog's × is in reach. The install itself goes on when the panel unmounts (config writes are module-scoped in `useConfig`).
+- **A single animation (+ on a pack's page) is put on the WLED behind a blocking progress dialog**: a small `AppModal` with the animation's name, a spinner and "Putting it on your WLED…" (`wled.packs.page.adding`) and "Keep this tab open until it's done." (`wled.packs.install.keepOpen`), no close button and no backdrop close (the dialogs have no Escape handling), which closes by itself when the install ends. The row then says what happened, as before (*Added to …*, *Already in …*, or the failure). In 3.4.0 the whole packs dialog stayed open and covered the panel while anything installed; in the tab, without this, the settings could be closed or reopened mid-install (a second install starting while the first still writes `presets.json`, the old presets' copy lost unseen), or an effect edited while the install's new effect shifts the list under the open effect dialog.
+- **One install at a time** and the same locks as the dialog: while busy, **Change**, the sizes, **All packs**, **Add all** and **+** are disabled. Since every install runs behind a dialog that can't be closed, nothing can unmount the panel while one runs.
+- **Leaving the page while an install runs asks first**, with the `beforeunload` listener the dialog had, now in `PacksTab`.
 - **The old presets.** While a copy is held (an install that couldn't put them back), the tab shows it at the top as an error `AppAlert` with `wled.packs.errors.notRestored` and **Save your old presets**, and the install modal's footer offers it as before. It stays on offer until the WLED settings close.
 - **Removed:** `PacksOverview.vue`, `PackTile.vue`, the `start` prop (a tile opened a pack's page), and `PackPreview`'s `"tile"` size with `TILE_BOX` if nothing else uses them.
 
@@ -139,7 +140,7 @@ Added (German *du*, Dutch *je*; the existing translations of the same words reus
 - `wled.setup.title`, `wled.setup.body`, `wled.setup.button` (the banner).
 - `wled.device.next` with `{effects}` (the next-step hint).
 - `wled.moments.titleIn` "Key moments in {set}", `wled.moments.count` "{set} of {total} set", `wled.moments.more` "+{count}" (the same in all three, listed in `locales/same-as-english.json`), `wled.moments.tile.set|edit|show` (accessible names; `show` with plural forms).
-- `wled.packs.intro` (moved from `packs.section.intro`), `wled.packs.device.change` "Change", `wled.packs.device.none` with `{device}`.
+- `wled.packs.intro` (moved from `packs.section.intro`), `wled.packs.device.change` "Change".
 
 Changed: `wled.packs.device.found` and `foundNoRoom` lead with `{address} · `; `wled.notifications.notSentBlocked` and the comments that say *Your WLED* is "at the top" now name the Your WLED tab ("The Your WLED tab says how to allow it.").
 
@@ -147,7 +148,7 @@ Removed with what used them: `wled.intro`, `wled.sections`, `wled.device.title`,
 
 ### 8. Docs
 
-- `README.md`, WLED: Getting started and *Configuration Options* describe the tabs (where *Your WLED*, the options, the key moments as tiles, the starter set's places, *Game modes* "on the Options tab"); *Animation packs* describes the tab, the device line with **Change**, the install dialog, and the old presets on offer until the WLED settings close; nothing says "at the top of the WLED settings" or "the packs come first" any more.
+- `README.md`, WLED: Getting started and *Configuration Options* describe the tabs (where *Your WLED*, the options, the key moments as tiles, the starter set's places, *Game modes* "on the Options tab"); *Animation packs* describes the tab, the device line with **Change** (and the field open when there is no address), the install dialog, single animations behind a short progress dialog, and the old presets on offer until the WLED settings close; nothing says "at the top of the WLED settings" or "the packs come first" any more.
 - `CHANGELOG.md`: the `[Unreleased]` WLED entry is rewritten where it describes the layout (*Your WLED* "a card at the top", key moments as rows, the starter set "in the resting light's row", "*Your WLED*, at the top, tells how"), since no release ever had that layout; and a **Changed** entry against 3.4.0: the WLED settings are four tabs, the packs moved from the top of the panel (tiles, *Browse packs*) into their own tab, the packs dialog's browsing into the tab.
 
 ## Compatibility
@@ -165,7 +166,7 @@ Removed with what used them: `wled.intro`, `wled.sections`, `wled.device.title`,
 
 ## Testing
 
-- **Pure helpers, headless** (node:test under tsx, in the session scratchpad as before; the repo has no test framework): `momentTile()` (shown effect, count, off), `restingLightMissing()`, `firstTab()`, `deviceDot()`, `holdUnload()`.
+- **Pure helpers, headless** (node:test under tsx, in the session scratchpad as before; the repo has no test framework): `momentTile()` (shown effect, count, off), `restingLightMissing()`, `firstTab()`, `deviceDot()`.
 - `yarn compile` (12 errors at the base, none of them in files this touches), `yarn lint --base main` (no new problems), `yarn i18n:check`, `yarn build` and `yarn build:firefox` (tree-shaking).
 - **In the dev Chrome**, after landing on main, from a tab of my own: each tab at 1440 and 440 px; a several-tile filtering the list; set pills; the packs' **Change**; opening and cancelling the install dialog; the settings page's tabs and the Caller, Sound FX and Animations panels unchanged. Nothing is sent to a real WLED (no **Test**, play button or install) and no setting is written.
 
@@ -178,14 +179,14 @@ Calls made without the user, each on the recommendation shown in the companion u
 3. Effects opens first; Your WLED only on a first run (no address and no effects anywhere). *New:* the prototype said "while no address is stored"; that would open the user's own panel, 13 URL effects and no stored address, on Your WLED every time.
 4. The set-up banner only while there is no address *and* the set viewed is empty (*new*, same reason).
 5. The packs keep a gradient star in their tab. Browsing moved into the tab; only a whole pack's install stays a dialog.
-6. *Changed from the prototype:* the packs tab has **Change** instead of "Change in Your WLED". The user's own setup sends effects to three addresses and the matrix isn't the strip; sending people to change *Your WLED* to install a pack would move where all new effects go. **Change** opens the dialog's old field in place, so another WLED for the packs stays possible, as in 3.4.0.
+6. *Changed from the prototype:* the packs tab has **Change** instead of "Change in Your WLED", and with no address at all it shows the field open rather than "Type your WLED's address under Your WLED first". The user's own setup sends effects to three addresses and the matrix isn't the strip, and a list of URL effects has no usual address; sending people to change *Your WLED* to install a pack would move where all new effects go. The dialog's old field, in place, keeps another WLED for the packs possible, as in 3.4.0. (Raised by the builder check.)
 7. Status dot: green answers, amber not answering or Chrome blocking, none without an address or while reading.
 8. Less text: the feature's intro sentence, the key moments' intro and the sets' intro (with several sets) go; moment descriptions become tooltips.
 9. Tiles: click opens the effect (none: adds one on the trigger; several: filters the list to the trigger), ▶ plays. Two columns on a phone, four from `md`, seven from `lg`.
 10. *Changed from the prototype:* the "no resting light" warning with **Starter set** sits under the tile grid, not inside the tile: at seven columns a tile is ~110 px wide and can't hold both.
 11. *New:* each tab keeps its scroll position while the dialog is open.
 12. *New:* after a whole pack is put on the WLED, **Done** shows the Effects tab with the new set.
-13. *New:* the `beforeunload` guard moves to a module, so closing the settings mid-install still guards the page.
+13. *New, raised by the builder check:* a single animation installs behind a short blocking progress dialog that closes itself, so, as in 3.4.0, nothing can close the settings, start a second install or edit an effect while one runs. The alternatives were to block `SettingsModal`'s close through `PageConfig` (which also leaves tab switching and the effect dialog open mid-install) or to keep the install state at module level for a reopened panel (more state, more ways to go wrong); the dialog is the smallest change that keeps every guarantee.
 14. Only WLED gets the compact sets row (`compact`); the other three panels are unchanged.
 
 ## Left to the builder
