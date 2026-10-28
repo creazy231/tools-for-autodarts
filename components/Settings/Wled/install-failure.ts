@@ -3,8 +3,8 @@ import type { InstallFailure } from "@/utils/wled-pack-install";
 import { t } from "@/utils/i18n";
 
 /**
- * What the packs dialog says of an install that failed (utils/wled-pack-install.ts):
- * the install view of a whole pack, and a single animation's row. Called in a
+ * What the Animation packs tab says of an install that failed (utils/wled-pack-install.ts):
+ * a whole pack's install dialog, and a single animation's row. Called in a
  * template or `computed`, it follows the language. `address` is the WLED's
  * origin, such as http://192.168.0.227.
  */

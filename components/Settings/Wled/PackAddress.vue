@@ -28,7 +28,7 @@ defineProps<{
 /** An example address: the same in every language. */
 const ADDRESS_EXAMPLE = "192.168.0.69";
 
-/** The WLED's address as typed, which the packs dialog reads and tries. */
+/** The WLED's address as typed, which the Animation packs tab reads and tries. */
 const address = defineModel<string>({ required: true });
 
 const { t } = useI18n();

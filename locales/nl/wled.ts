@@ -241,27 +241,23 @@ export default {
     empty: "Preset {preset} verandert niets wat te laten zien is.",
   },
   packs: {
-    section: {
-      title: "Animatiepakketten",
-      intro: "Kant-en-klare animaties voor LED-matrixen, direct op je WLED-apparaat: een heel pakket als eigen effectenset, of losse in je sets.",
-      browse: "Pakketten bekijken",
-    },
+    intro: "Kant-en-klare animaties voor LED-matrixen, direct op je WLED-apparaat: een heel pakket als eigen effectenset, of losse in je sets.",
     dialog: {
       title: "Animatiepakketten",
-      intro: "Kies een pakket en de grootte van je matrix. Tools zet de animaties als presets op je WLED-apparaat en voegt de effecten toe aan Tools: een heel pakket als eigen effectenset, of losse animaties in de effectenset die je nu bewerkt.",
     },
     device: {
       label: "Je WLED-apparaat",
       hint: "Typ het adres van je WLED-apparaat om animaties toe te voegen.",
       reading: "Je WLED-apparaat wordt gezocht…",
-      found: "{name} · WLED {version} · {size} · {free} kB vrij",
-      foundNoRoom: "{name} · WLED {version} · {size}",
+      found: "{address} · {name} · WLED {version} · {size} · {free} kB vrij",
+      foundNoRoom: "{address} · {name} · WLED {version} · {size}",
       unreachable: "Er gaf niets antwoord op {address}. Staat je WLED-apparaat aan en zit het op dit netwerk?",
       notWled: "{address} gaf antwoord, maar niet als WLED.",
       strip: {
         one: "Dit WLED-apparaat stuurt een strip met {count} led aan. De pakketten zijn voor LED-matrixen.",
         other: "Dit WLED-apparaat stuurt een strip met {count} leds aan. De pakketten zijn voor LED-matrixen.",
       },
+      change: "Wijzigen",
     },
     card: {
       count: { one: "{count} animatie", other: "{count} animaties" },

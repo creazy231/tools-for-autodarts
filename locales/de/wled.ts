@@ -242,27 +242,23 @@ export default {
     empty: "Preset {preset} ändert nichts, was sich zeigen ließe.",
   },
   packs: {
-    section: {
-      title: "Animationspakete",
-      intro: "Fertige Animationen für LED-Matrizen, direkt auf dein WLED-Gerät: ein ganzes Paket als eigenes Effekt-Set oder einzelne in deine Sets.",
-      browse: "Pakete ansehen",
-    },
+    intro: "Fertige Animationen für LED-Matrizen, direkt auf dein WLED-Gerät: ein ganzes Paket als eigenes Effekt-Set oder einzelne in deine Sets.",
     dialog: {
       title: "Animationspakete",
-      intro: "Wähle ein Paket und die Größe deiner Matrix. Tools überträgt die Animationen als Presets auf dein WLED-Gerät und legt ihre Effekte in Tools an: ein ganzes Paket als eigenes Effekt-Set oder einzelne Animationen in dem Effekt-Set, das du gerade bearbeitest.",
     },
     device: {
       label: "Dein WLED-Gerät",
       hint: "Gib die Adresse deines WLED-Geräts ein, um Animationen hinzuzufügen.",
       reading: "Dein WLED-Gerät wird gesucht …",
-      found: "{name} · WLED {version} · {size} · {free} kB frei",
-      foundNoRoom: "{name} · WLED {version} · {size}",
+      found: "{address} · {name} · WLED {version} · {size} · {free} kB frei",
+      foundNoRoom: "{address} · {name} · WLED {version} · {size}",
       unreachable: "Unter {address} hat nichts geantwortet. Ist dein WLED-Gerät an und in diesem Netzwerk?",
       notWled: "{address} hat geantwortet, aber nicht als WLED.",
       strip: {
         one: "Dieses WLED-Gerät steuert einen Streifen mit {count} LED. Die Pakete sind für LED-Matrizen.",
         other: "Dieses WLED-Gerät steuert einen Streifen mit {count} LEDs. Die Pakete sind für LED-Matrizen.",
       },
+      change: "Ändern",
     },
     card: {
       count: { one: "{count} Animation", other: "{count} Animationen" },

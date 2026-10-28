@@ -305,30 +305,33 @@ export default {
     empty: "Preset {preset} changes nothing that can be shown.",
   },
   /**
-   * Animation packs: ready-made animations put on the user's WLED and added as an effect set
-   * (components/Settings/Wled/PacksDialog.vue). A pack's name and description come with the pack, in each language.
-   * A size is written "32 × 8", width × height, in every language.
+   * Animation packs: ready-made animations put on the user's WLED and added as an effect set, in the panel's Animation
+   * packs tab (components/Settings/Wled/PacksTab.vue). A pack's name and description come with the pack, in each
+   * language. A size is written "32 × 8", width × height, in every language.
    */
   packs: {
-    /** The overview in the Animation packs tab: the packs, a tile each. */
-    section: {
-      title: "Animation packs",
-      intro: "Ready-made animations for LED matrices, put on your WLED: a whole pack as its own effect set, or single ones into your sets.",
-      browse: "Browse packs",
-    },
+    /** The tab's first line, above where the packs go and the packs. */
+    intro: "Ready-made animations for LED matrices, put on your WLED: a whole pack as its own effect set, or single ones into your sets.",
+    /** The title of the dialogs that put a whole pack, or a single animation, on the WLED. */
     dialog: {
       title: "Animation packs",
-      intro: "Pick a pack and the size of your matrix. Tools puts the animations on your WLED as presets and adds their effects to Tools: a whole pack as an effect set of its own, or single animations into the effect set you're editing.",
     },
-    /** The address field and the line under it, which says what answered there. */
+    /**
+     * Where the packs go, at the top of the tab and of a pack's page: a line that says what answered at the address,
+     * and Change, which opens the address field in its place (`label`, with the same line under it). Where there is no
+     * address to start from, the field is open from the start, with `hint` under it.
+     */
     device: {
       label: "Your WLED",
       hint: "Type your WLED's address to add animations.",
       reading: "Looking for your WLED…",
-      /** `name` is the WLED's own name, `version` its WLED version, `size` its matrix ("64 × 8") and `free` its free space in kB. */
-      found: "{name} · WLED {version} · {size} · {free} kB free",
-      /** The same, for a WLED that doesn't say how much room it has. */
-      foundNoRoom: "{name} · WLED {version} · {size}",
+      /**
+       * `address` is the WLED's, such as 192.168.0.227, `name` its own name, `version` its WLED version, `size` its
+       * matrix ("64 × 8") and `free` its free space in kB.
+       */
+      found: "{address} · {name} · WLED {version} · {size} · {free} kB free",
+      /** The same, for a WLED that doesn't say how much room it has. `address` is the WLED's, such as 192.168.0.227. */
+      foundNoRoom: "{address} · {name} · WLED {version} · {size}",
       /** `address` is what was typed, such as 192.168.0.227. */
       unreachable: "Nothing answered at {address}. Is your WLED on and on this network?",
       notWled: "{address} answered, but not as a WLED.",
@@ -336,6 +339,8 @@ export default {
         one: "This WLED drives a strip of {count} LED. The packs are for LED matrices.",
         other: "This WLED drives a strip of {count} LEDs. The packs are for LED matrices.",
       },
+      /** The line's button, which opens the address field: for a WLED other than Your WLED, such as a matrix beside a strip. */
+      change: "Change",
     },
     /** A pack's card. */
     card: {
@@ -364,6 +369,7 @@ export default {
       noMatch: "No animation has that in its name or triggers.",
       /** The row's + button: its accessible name and tooltip. `name` is the animation's. */
       addOne: "Add {name}",
+      /** A row's line while its animation goes on the WLED, and the line of the dialog that waits for it. */
       adding: "Putting it on your WLED…",
       added: "Added to {set}",
       present: "Already in {set}",
@@ -374,7 +380,7 @@ export default {
       email: "email",
     },
     loadFailed: "The packs couldn't be loaded. Reload the page and try again.",
-    /** Putting a pack on the WLED. Using the new set afterwards is library.sets.use. */
+    /** Putting a whole pack on the WLED, in its dialog. Using the new set afterwards is library.sets.use. */
     install: {
       back: "Back to the packs",
       /** The same, back to the page of the pack being added, by its name. */
@@ -392,6 +398,7 @@ export default {
         save: "Saving the presets…",
         check: "Checking…",
       },
+      /** Under a whole pack's progress, and in the dialog a single animation's install shows. */
       keepOpen: "Keep this tab open until it's done.",
       done: {
         one: "{pack} is on your WLED, and its effect is in the effect set {set}.",
@@ -419,6 +426,7 @@ export default {
       /** `file` is the file's name, such as ad_180.gif. */
       uploadFailed: "Putting {file} on your WLED failed. Check the connection and try again.",
       restored: "Your WLED didn't keep the new presets, so the old ones were put back.",
+      /** Also at the top of the tab, beside install.saveBackup, until the WLED settings close. */
       notRestored: "Your WLED's presets may be damaged. Save your old presets and restore them in WLED under Security & Updates.",
       packUnreadable: "The pack couldn't be read. Reload the page and try again.",
     },

@@ -165,7 +165,11 @@
         </div>
 
         <div v-show="tab === 'packs'" :id="panelId('packs')" :aria-labelledby="tabId('packs')" class="mt-6" role="tabpanel">
-          <PacksOverview @open="openPacks" />
+          <!--
+            A whole pack's Done shows the Effects tab, on the pack's set (`added` made it the one viewed), and takes the
+            focus to that tab's button, as the Done that was pressed is gone with its dialog.
+          -->
+          <PacksTab @added="showAddedSet" @done="showTab('effects')" ref="packsTab" :target-set="viewed?.id ?? ''" />
         </div>
 
         <div v-show="tab === 'device'" :id="panelId('device')" :aria-labelledby="tabId('device')" class="mt-6" role="tabpanel">
@@ -359,8 +363,6 @@
       </template>
     </AppModal>
 
-    <PacksDialog @added="showAddedSet" @close="showPacksDialog = false" :show="showPacksDialog" :start="packStart" :target-set="viewed?.id ?? ''" />
-
     <AppNotification
       @close="hideNotification"
       :show="notification.show"
@@ -431,8 +433,7 @@ import DeviceCard from "./Wled/DeviceCard.vue";
 import KeyMoments from "./Wled/KeyMoments.vue";
 import LookFields from "./Wled/LookFields.vue";
 import PresetPreview from "./Wled/PresetPreview.vue";
-import PacksDialog from "./Wled/PacksDialog.vue";
-import PacksOverview from "./Wled/PacksOverview.vue";
+import PacksTab from "./Wled/PacksTab.vue";
 
 import type { MessageKey, Params } from "@/utils/i18n";
 import type { LibraryEntry, LibraryFilter } from "@/utils/library-search";
@@ -549,11 +550,6 @@ const csvImportPlaceholder = ref(
 // Delete all modal
 const showDeleteAllModal = ref(false);
 
-// Animation packs: the dialog, which the overview in their tab still opens.
-const showPacksDialog = ref(false);
-/** The pack whose page the dialog opens on, by its id: "" is the list of packs. */
-const packStart = ref("");
-
 // The tabs
 /** The tab shown: Effects, until the config has loaded and says whether this is a first run (utils/wled-panel.ts). */
 const tab = ref<WledTab>("effects");
@@ -568,6 +564,7 @@ const listFilter = ref<LibraryFilter>("all");
 const panel = ref<HTMLElement>();
 const tabBar = ref<HTMLElement>();
 const listSection = ref<InstanceType<typeof LibrarySection>>();
+const packsTab = ref<InstanceType<typeof PacksTab>>();
 /** The tab bar's height, border and padding too: what the list's heading sticks below, so it sticks under the bar and not behind it. */
 const { height: tabBarHeight } = useElementSize(tabBar, undefined, { box: "border-box" });
 /** Where each tab's scroll was left, while the panel is open: a tab shown for the first time starts at the top. */
@@ -786,9 +783,10 @@ async function showTab(id: WledTab) {
   tabBar.value?.querySelector<HTMLElement>(`#${tabId(id)}`)?.focus();
 }
 
-/** The Animation packs tab, from the Add menu and the empty list. */
+/** The Animation packs tab, from the Add menu and the empty list, at its list of packs: where both say they lead. */
 function showPacks() {
   showTab("packs");
+  packsTab.value?.showList();
 }
 
 /**
@@ -810,13 +808,7 @@ async function showMoment(trigger: string) {
   listSection.value?.focusHeading();
 }
 
-/** The packs dialog: on a pack's page when its tile was clicked, else on the list of packs. Menus call it with nothing of theirs. */
-function openPacks(pack?: unknown) {
-  packStart.value = typeof pack === "string" ? pack : "";
-  showPacksDialog.value = true;
-}
-
-/** A pack's set was added or brought up to date: the list shows it. */
+/** A pack's set was added or brought up to date, or an animation of a pack went into a set: the list shows that set. */
 function showAddedSet(id: string) {
   viewedId.value = id;
 }
