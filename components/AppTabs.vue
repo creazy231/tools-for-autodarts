@@ -9,10 +9,11 @@
 
     `size="sm"` is for tabs inside a dialog (the WLED panel): a step down from
     the page's own tabs. The `tab` slot stands in for a tab's label, so a tab
-    can carry an icon, a count or a dot; left out, it is the label's text. With
-    `idPrefix`, each button has the id `<prefix>-tab-<index>` and points at
-    `<prefix>-panel-<index>`, so a panel with that id can name its tab as its
-    label.
+    can carry an icon, a count or a dot (a part with no text is aria-hidden, and
+    a dot that means something gets sr-only text); left out, it is the label's
+    text. With `idPrefix`, each button has the id `<prefix>-tab-<index>` and
+    points at `<prefix>-panel-<index>`, so a panel with that id can name its tab
+    as its label.
   -->
   <nav class="adt-tabs w-full overflow-x-auto" :class="{ 'is-sm': size === 'sm' }" role="tablist">
     <button

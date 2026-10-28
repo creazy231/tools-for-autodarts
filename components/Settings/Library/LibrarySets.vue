@@ -32,7 +32,8 @@
       reader doesn't read the status as one of them.
     -->
     <div v-if="compactRow && viewed" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div :aria-label="t(words('title'))" class="adt-pills" role="group">
+      <!-- min-w-0: a pill wider than the row is cut short, as in the plain layout, instead of widening the row. -->
+      <div :aria-label="t(words('title'))" class="adt-pills min-w-0" role="group">
         <button
           @click="emit('update:modelValue', set.id)"
           v-for="set in sets"
