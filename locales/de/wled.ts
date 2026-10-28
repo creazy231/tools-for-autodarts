@@ -32,6 +32,7 @@ export default {
     move: { one: "{count} Effekt geht noch an {from}.", other: "{count} Effekte gehen noch an {from}." },
     moveButton: "Auf {to} umstellen",
     moved: { one: "{count} Effekt geht jetzt an {to}.", other: "{count} Effekte gehen jetzt an {to}." },
+    next: "Wähle danach deine Effekte unter {effects}: Das Starter-Set legt mit einem Klick sechs an, oder füge ein Animationspaket für eine Matrix hinzu.",
   },
   onlyOnce: {
     title: "Laufenden Effekt nicht neu starten",
@@ -44,6 +45,12 @@ export default {
   gameModes: {
     description: "Die Spiele, in denen WLED leuchtet. Lobby- und Turniereffekte werden in jedem Spiel abgespielt.",
     intro: "WLED leuchtet nur in den hier eingeschalteten Spielen.",
+  },
+  setup: {
+    title: "Dein WLED hat noch keine Adresse.",
+    body: "Neue Effekte, das Starter-Set und die Animationspakete nutzen sie.",
+    // The site's own word for setting something up (onboarding.step5.setUp: LENS einrichten).
+    button: "Einrichten",
   },
   moments: {
     title: "Wichtige Momente",

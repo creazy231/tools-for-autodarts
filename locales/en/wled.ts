@@ -48,6 +48,12 @@ export default {
     move: { one: "{count} effect still goes to {from}.", other: "{count} effects still go to {from}." },
     moveButton: "Move to {to}",
     moved: { one: "{count} effect now goes to {to}.", other: "{count} effects now go to {to}." },
+    /**
+     * Under the card (components/Settings/Wled.vue, not the card's own) while no effect set has an effect: the way on.
+     * `effects` is a link to the Effects tab, named by tabs.effects, where the starter set is the empty list's first
+     * button and an animation pack one of the Add menu's entries.
+     */
+    next: "Then pick your effects under {effects}: the starter set makes six in one click, or add an animation pack for a matrix.",
   },
   onlyOnce: {
     title: "Don't restart a running effect",
@@ -63,7 +69,17 @@ export default {
     intro: "WLED only lights up in the games switched on here.",
   },
   /**
-   * *Key moments*, the first thing on the Effects tab (components/Settings/Wled/KeyMoments.vue): a tile for each
+   * A first run's banner, above the key moments at the top of the Effects tab (components/Settings/Wled.vue), while
+   * there is no address (none stored, none the effects name) and the set being viewed has no effects. Set up shows the
+   * Your WLED tab (tabs.device), where the address goes.
+   */
+  setup: {
+    title: "Your WLED has no address yet.",
+    body: "New effects, the starter set and the animation packs use it.",
+    button: "Set up",
+  },
+  /**
+   * *Key moments*, the Effects tab's first section (components/Settings/Wled/KeyMoments.vue): a tile for each
    * moment most lights are set up for, with the effect on its trigger and its play button. The resting light is the
    * effect on gameon (the trigger as it is typed). One press on the tile does the rest: with no effect it makes a
    * new one on the moment's trigger, with one it opens that, and with several it shows them in the list, whose search
@@ -427,7 +443,10 @@ export default {
       /** `file` is the file's name, such as ad_180.gif. */
       uploadFailed: "Putting {file} on your WLED failed. Check the connection and try again.",
       restored: "Your WLED didn't keep the new presets, so the old ones were put back.",
-      /** Also at the top of the tab, beside install.saveBackup, until the WLED settings close. */
+      /**
+       * Also at the top of the tab, as the title of an alert whose button, install.saveBackup, sits under it, until the
+       * WLED settings close.
+       */
       notRestored: "Your WLED's presets may be damaged. Save your old presets and restore them in WLED under Security & Updates.",
       packUnreadable: "The pack couldn't be read. Reload the page and try again.",
     },

@@ -2,7 +2,8 @@
   <!--
     Where the packs go: a line that says what answered at the address, with Change, which opens the address field in
     its place, for a WLED other than Your WLED, such as a matrix beside the strip the effects go to. The tab keeps the
-    field open from then on (`open`), and has it open from the start where there is no address.
+    field open from then on (`open`), and has it open whenever there is no address to use (none stored, no usual one,
+    or one that doesn't parse) and none was typed here.
   -->
   <div ref="root">
     <PackAddress v-if="open" v-model="address" :disabled="disabled" :reading="reading" :text="text" :warns="warns" />

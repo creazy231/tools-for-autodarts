@@ -58,6 +58,22 @@
           WLED_TABS), so each tab controls its panel and each panel is named by its tab, whatever the order.
         -->
         <div v-show="tab === 'effects'" :id="panelId('effects')" :aria-labelledby="tabId('effects')" class="mt-6" role="tabpanel">
+          <!--
+            A first run's banner: the new effects, the starter set and the packs have no address to go to (none stored,
+            none that an effect names), and the set viewed has no effect. Someone with effects is past this, a list of
+            URL effects included: it has no usual address (usualAddress finds one only among preset and Colour & effect
+            effects). Set up shows the Your WLED tab and takes the focus to it (showTab): the button that was pressed
+            goes with this panel.
+          -->
+          <AppAlert v-if="!yourWled() && !effects.length" class="mb-6" :title="t('wled.setup.title')" variant="warning">
+            {{ t("wled.setup.body") }}
+            <template #action>
+              <AppButton @click="showTab('device')" auto size="sm">
+                {{ t("wled.setup.button") }}
+              </AppButton>
+            </template>
+          </AppAlert>
+
           <KeyMoments
             @add="openAddEffectModal"
             @edit="editEffect"
@@ -174,6 +190,21 @@
 
         <div v-show="tab === 'device'" :id="panelId('device')" :aria-labelledby="tabId('device')" class="mt-6" role="tabpanel">
           <DeviceCard @status="deviceStatus = $event" />
+
+          <!--
+            What comes after the address, while no set has an effect (every set counts, not only the one viewed): the
+            Effects tab, where the starter set is the empty list's first button and the packs are in the Add menu. The
+            link takes the focus to that tab (showTab): the link that was pressed goes with this panel.
+          -->
+          <AppAlert v-if="!sets.some(set => set.items.length)" class="mt-4" variant="info">
+            <AppTrans path="wled.device.next">
+              <template #effects>
+                <button @click="showTab('effects')" class="font-semibold text-[var(--ad-text-primary)] underline underline-offset-2" type="button">
+                  {{ t("wled.tabs.effects") }}
+                </button>
+              </template>
+            </AppTrans>
+          </AppAlert>
         </div>
 
         <div v-show="tab === 'options'" :id="panelId('options')" :aria-labelledby="tabId('options')" class="mt-6" role="tabpanel">

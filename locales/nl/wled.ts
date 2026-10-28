@@ -32,6 +32,7 @@ export default {
     move: { one: "{count} effect gaat nog naar {from}.", other: "{count} effecten gaan nog naar {from}." },
     moveButton: "Naar {to} verplaatsen",
     moved: { one: "{count} effect gaat nu naar {to}.", other: "{count} effecten gaan nu naar {to}." },
+    next: "Kies daarna je effecten onder {effects}: de starterset maakt er met één klik zes, of voeg een animatiepakket toe voor een matrix.",
   },
   onlyOnce: {
     title: "Een lopend effect niet opnieuw starten",
@@ -44,6 +45,12 @@ export default {
   gameModes: {
     description: "De spellen waarin WLED oplicht. Lobby- en toernooi-effecten worden in elk spel afgespeeld.",
     intro: "WLED licht alleen op in de spellen die hier aan staan.",
+  },
+  setup: {
+    title: "Je WLED heeft nog geen adres.",
+    body: "Nieuwe effecten, de starterset en de animatiepakketten gebruiken het.",
+    // The site's own word for setting something up (onboarding.step5.setUp: LENS instellen).
+    button: "Instellen",
   },
   moments: {
     title: "Belangrijke momenten",

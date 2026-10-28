@@ -1,6 +1,6 @@
 <template>
   <!--
-    Key moments, the first thing on the Effects tab: a tile for each moment most lights are set up for
+    Key moments, the Effects tab's first section: a tile for each moment most lights are set up for
     (utils/wled-moments.ts), seven in a grid. A tile names the effect that plays on its trigger beside a play button,
     and one press on the rest of it does what comes next: a moment with no effect gets a new one, a moment with one
     opens it, and a moment with several is shown in the list. The panel's one blue button stays the list's Add.
