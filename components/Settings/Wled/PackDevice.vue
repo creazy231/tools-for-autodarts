@@ -34,7 +34,7 @@ defineProps<{
   warns: boolean;
   /** A matrix answered there: the packs can go on it. */
   found: boolean;
-  /** While an install runs: the WLED it goes to stays the one named. */
+  /** While an install's dialog is open or one runs: the WLED it goes to stays the one named. */
   disabled: boolean;
 }>();
 

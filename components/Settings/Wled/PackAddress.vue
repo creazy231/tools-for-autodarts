@@ -21,7 +21,7 @@ defineProps<{
   reading: boolean;
   /** Said as a warning: nothing answered there, or not a matrix. */
   warns: boolean;
-  /** While an install runs: the WLED it goes to stays the one named. */
+  /** While an install's dialog is open or one runs: the WLED it goes to stays the one named. */
   disabled?: boolean;
 }>();
 

@@ -25,15 +25,16 @@
         >
           <AppTabs v-model="tabIndex" :id-prefix="TAB_ID_PREFIX" :tabs="tabLabels" size="sm">
             <!--
-              The star and the dot are not text: they are hidden from a screen reader, and the dot's meaning is said in
-              words. A block-level flex: an inline one is aligned by its first item's baseline, which for the star is its
-              bottom edge, and that would set the label higher than the others and the whole bar taller.
+              The star, the number of packs and the dot are not part of a tab's name: they are hidden from a screen reader,
+              which hears "Animation packs", and the dot's meaning is said in words. A block-level flex: an inline one is
+              aligned by its first item's baseline, which for the star is its bottom edge, and that would set the label
+              higher than the others and the whole bar taller.
             -->
             <template #tab="{ tab: label, index }">
               <span v-if="WLED_TABS[index] === 'packs'" class="flex items-center gap-1.5">
                 <span aria-hidden="true" class="icon-[material-symbols--star-shine-rounded] ![background:var(--ad-gradient-brand)]" />
                 {{ label }}
-                <span v-if="packCount > 0" class="font-semibold text-[var(--ad-text-muted)]">{{ packCount }}</span>
+                <span v-if="packCount > 0" aria-hidden="true" class="font-semibold text-[var(--ad-text-muted)]">{{ packCount }}</span>
               </span>
               <span v-else-if="WLED_TABS[index] === 'device' && deviceStatus !== 'none'" class="flex items-center gap-1.5">
                 {{ label }}
@@ -740,6 +741,8 @@ onUpdated(() => {
 watch(() => viewed.value?.id, () => {
   listQuery.value = "";
   listFilter.value = "all";
+  // A set changed from another tab (a pack's, which Done then shows) opens the Effects tab at its top: the place it was left at belongs to the old set's list.
+  if (tab.value !== "effects") scrollTops.delete("effects");
 });
 
 // Once the typing has stopped, not on every key: each read goes to the device.

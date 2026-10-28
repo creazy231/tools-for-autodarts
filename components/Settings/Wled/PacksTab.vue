@@ -40,7 +40,7 @@
         :set="targetLabel"
         :size="sizeOf(viewedPack).size"
       >
-        <PackDevice v-model="fieldAddress" v-model:open="fieldOpen" :disabled="busy" :found="!!matrix" :reading="probe.state === 'reading'" :text="probeText" :warns="probeWarns" />
+        <PackDevice v-model="fieldAddress" v-model:open="fieldOpen" :disabled="holding" :found="!!matrix" :reading="probe.state === 'reading'" :text="probeText" :warns="probeWarns" />
       </PackPage>
     </div>
 
@@ -49,7 +49,7 @@
         {{ t("wled.packs.intro") }}
       </p>
 
-      <PackDevice v-model="fieldAddress" v-model:open="fieldOpen" :disabled="busy" :found="!!matrix" :reading="probe.state === 'reading'" :text="probeText" :warns="probeWarns" />
+      <PackDevice v-model="fieldAddress" v-model:open="fieldOpen" :disabled="holding" :found="!!matrix" :reading="probe.state === 'reading'" :text="probeText" :warns="probeWarns" />
 
       <AppAlert v-if="catalog === 'failed'" compact variant="error">
         {{ t("wled.packs.loadFailed") }}
