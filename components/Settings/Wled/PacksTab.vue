@@ -10,14 +10,14 @@
     lost unseen), or an effect edited while the install's new effect shifts the list under the open effect dialog.
   -->
   <div ref="root">
-    <!-- A damaged presets.json from an earlier try: its old presets stay on offer until the WLED settings close. -->
-    <AppAlert v-if="backup && !busy" class="mb-6" variant="error">
-      {{ t("wled.packs.errors.notRestored") }}
-      <template #action>
-        <AppButton @click="saveBackup" auto size="sm">
-          {{ t("wled.packs.install.saveBackup") }}
-        </AppButton>
-      </template>
+    <!--
+      A damaged presets.json from an earlier try: its old presets stay on offer until the WLED settings close. The button
+      under the sentence, not beside it, as in Your WLED's Move to: beside it, a phone left the sentence a narrow column.
+    -->
+    <AppAlert v-if="backup && !busy" class="mb-6" :title="t('wled.packs.errors.notRestored')" variant="error">
+      <AppButton @click="saveBackup" auto class="mt-1 max-w-full" size="sm">
+        {{ t("wled.packs.install.saveBackup") }}
+      </AppButton>
     </AppAlert>
 
     <div v-if="viewedPack" class="space-y-5">
@@ -204,7 +204,7 @@ const { config } = useConfig();
 
 /** Where the packs go: Your WLED's address (yours) until one is typed here. Never stored. */
 const address = ref("");
-/** The address field, in place of the line that says what answered: open where there was no address to start from, or once Change was pressed, and open from then on. */
+/** The address field, in place of the line that says what answered: open while there is no address to use, or once Change was pressed, and open from then on. */
 const fieldOpen = ref(false);
 const probe = ref<{ state: "idle" } | { state: "reading" } | { state: "found"; device: DeviceSummary } | { state: "failed"; reason: "unreachable" | "not-wled" }>({ state: "idle" });
 const catalog = shallowRef<PackIndex | "failed">();
@@ -217,10 +217,11 @@ const state = ref<InstallState>({ phase: "confirm" });
 /** The set the last install added or brought up to date. */
 const addedId = ref("");
 /**
- * The WLED's presets.json from before an install that couldn't put it back, on offer until the WLED settings close: a
- * later install that succeeds may have written over what the failed one left, so this can be the only copy of them.
+ * The WLED's presets.json from before an install that couldn't put it back, and that WLED's host, on offer until the
+ * WLED settings close: a later install that succeeds may have written over what the failed one left, so this can be the
+ * only copy of them. The host names the file, as the address can have moved on since.
  */
-const backup = ref("");
+const backup = ref<{ presets: string; host: string }>();
 /** The pack whose page shows; none for the list of packs. */
 const viewedPack = shallowRef<PackInfo>();
 /** The single animation on its way to the WLED, by its name, for the dialog that waits for it. */
@@ -283,17 +284,12 @@ const probeText = computed(() => {
   }
   if (now.state === "found") {
     const { name, version, layout, freeKb } = now.device;
-    if (layout.height < 2) return t("wled.packs.device.strip", { count: layout.width });
+    if (layout.height < 2) return t("wled.packs.device.strip", { count: layout.width, address: hostOf(origin.value) });
     return freeKb === undefined
       ? t("wled.packs.device.foundNoRoom", { address: hostOf(origin.value), name: name || "WLED", version, size: sizeLabel(layout) })
       : t("wled.packs.device.found", { address: hostOf(origin.value), name: name || "WLED", version, size: sizeLabel(layout), free: freeKb });
   }
   return t("wled.packs.device.hint");
-});
-
-// With no address to start from, the field shows from the start, empty, with its hint: nothing else says where the packs go.
-onBeforeMount(() => {
-  fieldOpen.value = !address.value;
 });
 
 // The packs, once, and the WLED at the address the tab starts with.
@@ -307,6 +303,13 @@ onMounted(async () => {
 // over. The first is set here, before the address is watched, so the tab tries it as it mounts rather than as a change.
 watch([ yours, holding ], ([ now, held ]) => {
   if (!typed && !held) address.value = now;
+}, { immediate: true });
+
+// With no address to use and none typed here, the field shows, with its hint: nothing else says where the packs go. From
+// the start, and whenever that comes about later (Your WLED emptied, with no usual address to fall back on, or holding
+// what is no address), as the line would ask for an address with no field to type it in.
+watch(origin, (now) => {
+  if (!now && !typed) fieldOpen.value = true;
 }, { immediate: true });
 
 // A new address: what answered at the one before no longer counts, and an older read's answer is dropped.
@@ -387,26 +390,31 @@ async function start() {
   const target = origin.value;
   if (!pick || !target || busy.value) return;
   state.value = { phase: "running", progress: { step: "read", done: 0, total: pick.size.gifs + 2 } };
-  const variant = chosenVariant.value ?? await loadPackVariant(pick.size.file);
-  if (!variant) {
-    state.value = { phase: "failed", failure: { reason: "pack-unreadable" } };
-    return;
+  try {
+    const variant = chosenVariant.value ?? await loadPackVariant(pick.size.file);
+    if (!variant) {
+      state.value = { phase: "failed", failure: { reason: "pack-unreadable" } };
+      return;
+    }
+    const result = await installPack(deviceIo(target), variant, (progress) => {
+      state.value = { phase: "running", progress };
+    });
+    if (!result.ok) {
+      state.value = { phase: "failed", failure: failureOf(result, target) };
+      return;
+    }
+    const stored = storeSet(pick, variant, result.slots, target);
+    if (!stored) {
+      state.value = { phase: "failed", failure: { reason: "pack-unreadable" } };
+      return;
+    }
+    addedId.value = stored.id;
+    emit("added", stored.id);
+    state.value = { phase: "done", set: setLabel(stored.id), count: variant.effects.length, inUse: stored.inUse, playing: playingLabel() };
+  } catch {
+    // A relay that broke off (the extension reloaded, say) mustn't leave the dialog running, which nothing could close.
+    state.value = { phase: "failed", failure: { reason: "unreachable" } };
   }
-  const result = await installPack(deviceIo(target), variant, (progress) => {
-    state.value = { phase: "running", progress };
-  });
-  if (!result.ok) {
-    state.value = { phase: "failed", failure: failureOf(result) };
-    return;
-  }
-  const stored = storeSet(pick, variant, result.slots, target);
-  if (!stored) {
-    state.value = { phase: "failed", failure: { reason: "pack-unreadable" } };
-    return;
-  }
-  addedId.value = stored.id;
-  emit("added", stored.id);
-  state.value = { phase: "done", set: setLabel(stored.id), count: variant.effects.length, inUse: stored.inUse, playing: playingLabel() };
 }
 
 /**
@@ -447,7 +455,7 @@ async function addSingle(pack: PackInfo, name: string) {
     if (!variant) return failed({ reason: "pack-unreadable" });
     const subset = packSubset(variant, [ name ]);
     const result = await installPack(deviceIo(at), subset);
-    if (!result.ok) return failed(failureOf(result));
+    if (!result.ok) return failed(failureOf(result, at));
     if (!config.value) return failed({ reason: "pack-unreadable" });
     const placed = addEffectsToSet(toRaw(config.value.wledFx), props.targetSet ?? "", packEffects(subset, result.slots, at));
     config.value.wledFx = placed.section;
@@ -470,13 +478,17 @@ function setSingle(pack: PackInfo, size: PackSize, name: string, single: SingleS
   singles.value = { ...singles.value, [key]: { ...singles.value[key], [name]: single } };
 }
 
-/** What a failed install says. The first copy of the WLED's old presets one hands back is kept: a later try reads what the failed one left. */
-function failureOf(result: { ok: false } & InstallFailure): InstallFailure {
+/**
+ * What a failed install at `at` (an origin) says. The first copy of the WLED's old presets one hands back is kept, with
+ * the host it came from: a later try reads what the failed one left.
+ */
+function failureOf(result: { ok: false } & InstallFailure, at: string): InstallFailure {
   const { ok: _ok, ...failure } = result;
-  if (failure.reason === "not-restored" && !backup.value) backup.value = failure.backup;
-  // While one is held, presets.json may be damaged from that try, so "nothing was changed" could be wrong, and the copy
-  // held is what to restore.
-  return backup.value && failure.reason === "presets-unreadable" ? { reason: "not-restored", backup: backup.value } : failure;
+  if (failure.reason === "not-restored" && !backup.value) backup.value = { presets: failure.backup, host: hostOf(at) };
+  // While one is held, that WLED's presets.json may be damaged from that try, so "nothing was changed" could be wrong
+  // there, and the copy held is what to restore. Another WLED's unreadable presets.json is just that.
+  const held = backup.value;
+  return held && held.host === hostOf(at) && failure.reason === "presets-unreadable" ? { reason: "not-restored", backup: held.presets } : failure;
 }
 
 /** Makes the set just added the one that plays. */
@@ -516,18 +528,22 @@ function showList() {
   if (!busy.value) viewedPack.value = undefined;
 }
 
-/** Hands back the WLED's old presets.json as a file, to restore in WLED (Security & Updates). */
+/** Hands back the WLED's old presets.json as a file, named after that WLED, to restore in WLED (Security & Updates). */
 function saveBackup() {
-  const blob = new Blob([ backup.value ], { type: "application/json" });
+  const held = backup.value;
+  if (!held) return;
+  const blob = new Blob([ held.presets ], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `presets-${hostOf(origin.value)}-${new Date().toISOString().split("T")[0]}.json`;
+  link.download = `presets-${held.host}-${new Date().toISOString().split("T")[0]}.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
 
-defineExpose({ showList });
+// `busy` too: while an install runs the panel shows no other tab, as one picked from behind the install's dialog (by
+// keyboard: AppModal doesn't trap the focus) would hide the dialog with this tab's panel.
+defineExpose({ showList, busy });
 </script>

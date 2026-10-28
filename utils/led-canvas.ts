@@ -30,7 +30,7 @@ const SEAM = 2;
 /** A plate's rounded corners, in CSS pixels. */
 const PLATE_RADIUS = 3;
 
-/** What a preview may take: a row's, in the line under the effect's name, and the dialog's. */
+/** What a preview may take: a row's, in the line under the effect's name, and the effect dialog's, which a pack's cover takes too. */
 export const ROW_BOX = { width: 200, height: 28 };
 export const DIALOG_BOX = { width: 520, height: 96 };
 

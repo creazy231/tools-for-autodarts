@@ -240,6 +240,7 @@ export default {
   /** What {player} stands for when an effect is sent from here (its play button, Test) while nobody is signed in. It is shown on the lights. */
   samplePlayer: "Player",
   address: {
+    /** The address field's label: the effect dialog's, and the Animation packs tab's, whose WLED need not be Your WLED. */
     label: "WLED address",
     /** Two example addresses: the same in every language. */
     placeholder: "wled-device.local or 192.168.0.69",
@@ -318,11 +319,10 @@ export default {
     },
     /**
      * Where the packs go, at the top of the tab and of a pack's page: a line that says what answered at the address,
-     * and Change, which opens the address field in its place (`label`, with the same line under it). Where there is no
-     * address to start from, the field is open from the start, with `hint` under it.
+     * and Change, which opens the address field in its place (labelled address.label, with the same line under it).
+     * While there is no address to use, the field is open, with `hint` under it.
      */
     device: {
-      label: "Your WLED",
       hint: "Type your WLED's address to add animations.",
       reading: "Looking for your WLED…",
       /**
@@ -335,9 +335,10 @@ export default {
       /** `address` is what was typed, such as 192.168.0.227. */
       unreachable: "Nothing answered at {address}. Is your WLED on and on this network?",
       notWled: "{address} answered, but not as a WLED.",
+      /** `address` is the WLED's, such as 192.168.0.227, and `count` its LEDs. */
       strip: {
-        one: "This WLED drives a strip of {count} LED. The packs are for LED matrices.",
-        other: "This WLED drives a strip of {count} LEDs. The packs are for LED matrices.",
+        one: "{address} drives a strip of {count} LED. The packs are for LED matrices.",
+        other: "{address} drives a strip of {count} LEDs. The packs are for LED matrices.",
       },
       /** The line's button, which opens the address field: for a WLED other than Your WLED, such as a matrix beside a strip. */
       change: "Change",

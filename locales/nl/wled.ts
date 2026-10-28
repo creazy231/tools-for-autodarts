@@ -246,7 +246,6 @@ export default {
       title: "Animatiepakketten",
     },
     device: {
-      label: "Je WLED-apparaat",
       hint: "Typ het adres van je WLED-apparaat om animaties toe te voegen.",
       reading: "Je WLED-apparaat wordt gezocht…",
       found: "{address} · {name} · WLED {version} · {size} · {free} kB vrij",
@@ -254,8 +253,8 @@ export default {
       unreachable: "Er gaf niets antwoord op {address}. Staat je WLED-apparaat aan en zit het op dit netwerk?",
       notWled: "{address} gaf antwoord, maar niet als WLED.",
       strip: {
-        one: "Dit WLED-apparaat stuurt een strip met {count} led aan. De pakketten zijn voor LED-matrixen.",
-        other: "Dit WLED-apparaat stuurt een strip met {count} leds aan. De pakketten zijn voor LED-matrixen.",
+        one: "{address} stuurt een strip met {count} led aan. De pakketten zijn voor LED-matrixen.",
+        other: "{address} stuurt een strip met {count} leds aan. De pakketten zijn voor LED-matrixen.",
       },
       change: "Wijzigen",
     },

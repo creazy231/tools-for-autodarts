@@ -247,7 +247,6 @@ export default {
       title: "Animationspakete",
     },
     device: {
-      label: "Dein WLED-Gerät",
       hint: "Gib die Adresse deines WLED-Geräts ein, um Animationen hinzuzufügen.",
       reading: "Dein WLED-Gerät wird gesucht …",
       found: "{address} · {name} · WLED {version} · {size} · {free} kB frei",
@@ -255,8 +254,8 @@ export default {
       unreachable: "Unter {address} hat nichts geantwortet. Ist dein WLED-Gerät an und in diesem Netzwerk?",
       notWled: "{address} hat geantwortet, aber nicht als WLED.",
       strip: {
-        one: "Dieses WLED-Gerät steuert einen Streifen mit {count} LED. Die Pakete sind für LED-Matrizen.",
-        other: "Dieses WLED-Gerät steuert einen Streifen mit {count} LEDs. Die Pakete sind für LED-Matrizen.",
+        one: "{address} steuert einen Streifen mit {count} LED. Die Pakete sind für LED-Matrizen.",
+        other: "{address} steuert einen Streifen mit {count} LEDs. Die Pakete sind für LED-Matrizen.",
       },
       change: "Ändern",
     },

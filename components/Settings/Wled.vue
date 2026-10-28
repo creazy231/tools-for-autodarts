@@ -589,10 +589,16 @@ const {
 const libraryTitle = computed(() => (several.value ? t("library.sets.wledFx.listTitle", { set: viewedLabel.value }) : t("wled.list.title")));
 
 const tabLabels = computed(() => WLED_TABS.map(id => t(TAB_LABELS[id])));
-/** AppTabs counts its tabs: the one shown is the entry of `WLED_TABS` at that index. */
+/**
+ * AppTabs counts its tabs: the one shown is the entry of `WLED_TABS` at that index. No other tab while the Animation
+ * packs tab puts a pack, or one of its animations, on the WLED: the install's dialog lies over the bar, but AppModal
+ * doesn't trap the keyboard's focus, and a tab picked from behind it would hide the dialog with the packs' panel, and
+ * with it what keeps the settings from closing mid-install.
+ */
 const tabIndex = computed({
   get: () => WLED_TABS.indexOf(tab.value),
   set: (index: number) => {
+    if (packsTab.value?.busy) return;
     tab.value = WLED_TABS[index];
   },
 });
@@ -776,8 +782,10 @@ function dialogBody(): Element | null | undefined {
  * Shows a tab from outside the bar, such as a button in a panel or an item of a menu, and moves the focus to the tab's
  * button once the DOM is updated: the button that was pressed may be in the panel this hides, and focus on an element
  * that is gone is focus lost to the page. The bar's own search, not document.getElementById: the page is in a shadow root.
+ * Nothing changes while the Animation packs tab installs, as for the bar (tabIndex).
  */
 async function showTab(id: WledTab) {
+  if (packsTab.value?.busy) return;
   tab.value = id;
   await nextTick();
   tabBar.value?.querySelector<HTMLElement>(`#${tabId(id)}`)?.focus();
