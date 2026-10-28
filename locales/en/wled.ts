@@ -63,14 +63,20 @@ export default {
     intro: "WLED only lights up in the games switched on here.",
   },
   /**
-   * *Key moments*, between the effect sets and the list (components/Settings/Wled/KeyMoments.vue): a row for each
-   * moment most lights are set up for, with the effects on its trigger. The resting light is the effect on gameon (the
-   * trigger as it is typed). A row's button says set while the moment has no effect, edit while it has one, and add
-   * while it has more.
+   * *Key moments*, the first thing on the Effects tab (components/Settings/Wled/KeyMoments.vue): a tile for each
+   * moment most lights are set up for, with the effect on its trigger and its play button. The resting light is the
+   * effect on gameon (the trigger as it is typed). One press on the tile does the rest: with no effect it makes a
+   * new one on the moment's trigger, with one it opens that, and with several it shows them in the list, whose search
+   * it sets to the trigger.
    */
   moments: {
     title: "Key moments",
-    intro: "The moments most lights are set up for. Everything else is in the list below.",
+    /** The title while there are two or more effect sets: `set` is the one being viewed, as the list's title says it. */
+    titleIn: "Key moments in {set}",
+    /** At the heading's right: `set` is how many of the `total` moments have an effect in the set being viewed. */
+    count: "{set} of {total} set",
+    /** On a tile whose moment has more effects than the one it names: "+2" for two more. The same in every language. */
+    more: "+{count}",
     rest: {
       title: "Resting light",
       description: "In normal play: at the start of each turn and after every dart without an effect of its own. Effects with a duration come back to it.",
@@ -95,10 +101,19 @@ export default {
       title: "After the match",
       description: "When you leave the match.",
     },
+    /** What a tile with no effect says, beside a plus. */
     set: "Set",
-    edit: "Edit",
-    add: "Add another",
-    /** Under the resting light's line while the set has none that is switched on. */
+    /**
+     * What a screen reader calls a tile's one button, whose visible text is only an effect's name, or Set: `moment` is
+     * the moment's name, `name` the effect the tile names. `show` is said of a tile with several effects, so its "one"
+     * is only the form every plural needs.
+     */
+    tile: {
+      set: "{moment}: set an effect",
+      edit: "{moment}: edit {name}",
+      show: { one: "{moment}: show its {count} effect in the list", other: "{moment}: show its {count} effects in the list" },
+    },
+    /** In the warning under the tiles while the set has effects and none of them is a resting light that is switched on. */
     noRest: "Without a resting light, every effect stays on until the next one.",
   },
   list: {

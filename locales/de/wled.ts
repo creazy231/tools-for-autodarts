@@ -47,7 +47,10 @@ export default {
   },
   moments: {
     title: "Wichtige Momente",
-    intro: "Für diese Momente richten die meisten ihre Lichter ein. Alles andere steht in der Liste darunter.",
+    titleIn: "Wichtige Momente in {set}",
+    // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: festgelegt), as set says it.
+    count: "{set} von {total} festgelegt",
+    more: "+{count}",
     rest: {
       title: "Grundlicht",
       // A turn is the site's Aufnahme, as in keepTurnEffect.
@@ -77,9 +80,11 @@ export default {
     },
     // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: festgelegt).
     set: "Festlegen",
-    edit: "Bearbeiten",
-    // One more effect for a moment that has some, as the Dutch "Nog een toevoegen".
-    add: "Noch einen hinzufügen",
+    tile: {
+      set: "{moment}: Effekt festlegen",
+      edit: "{moment}: {name} bearbeiten",
+      show: { one: "{moment}: {count} Effekt in der Liste zeigen", other: "{moment}: {count} Effekte in der Liste zeigen" },
+    },
     noRest: "Ohne Grundlicht bleibt jeder Effekt an, bis der nächste kommt.",
   },
   list: {

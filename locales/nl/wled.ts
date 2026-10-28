@@ -47,7 +47,10 @@ export default {
   },
   moments: {
     title: "Belangrijke momenten",
-    intro: "Voor deze momenten stellen de meeste mensen hun verlichting in. Al het andere staat in de lijst hieronder.",
+    titleIn: "Belangrijke momenten in {set}",
+    // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: ingesteld), as set says it.
+    count: "{set} van {total} ingesteld",
+    more: "+{count}",
     rest: {
       title: "Basislicht",
       description: "Tijdens het gewone spel: aan het begin van elke beurt en na elke dart zonder eigen effect. Na effecten met een duur komt het terug.",
@@ -76,8 +79,11 @@ export default {
     },
     // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: ingesteld).
     set: "Instellen",
-    edit: "Bewerken",
-    add: "Nog een toevoegen",
+    tile: {
+      set: "{moment}: een effect instellen",
+      edit: "{moment}: {name} bewerken",
+      show: { one: "{moment}: {count} effect in de lijst tonen", other: "{moment}: {count} effecten in de lijst tonen" },
+    },
     noRest: "Zonder basislicht blijft elk effect aan tot het volgende.",
   },
   list: {

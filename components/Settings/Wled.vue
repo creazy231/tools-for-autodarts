@@ -62,9 +62,11 @@
             @add="openAddEffectModal"
             @edit="editEffect"
             @play="sendEffect(effects[$event])"
+            @show="showMoment"
             @starter="createStarterSet"
             :effects="effects"
             :sending="sending"
+            :set="several ? viewedLabel : undefined"
             :starting="makingStarter"
           />
 
@@ -783,6 +785,20 @@ async function showTab(id: WledTab) {
 /** The Animation packs tab, from the Add menu and the empty list. */
 function showPacks() {
   showTab("packs");
+}
+
+/**
+ * A key moment's several effects, shown in the list: its search is set to the moment's trigger, and once the list has
+ * narrowed to it, the list scrolls to just under the tab bar (the section's scroll margin). Smoothly, unless the person
+ * has asked for less motion. No tab changes, so the scroll the panel restores on a change of tab does not apply.
+ */
+async function showMoment(trigger: string) {
+  listQuery.value = trigger;
+  await nextTick();
+  listSection.value?.$el.scrollIntoView({
+    block: "start",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
 }
 
 /** The packs dialog: on a pack's page when its tile was clicked, else on the list of packs. Menus call it with nothing of theirs. */
