@@ -21,11 +21,49 @@
         </AppButton>
       </div>
     </div>
-    <p class="mt-1 max-w-3xl text-sm text-[var(--ad-text-muted)]">
+    <p v-if="!compactRow" class="mt-1 max-w-3xl text-sm text-[var(--ad-text-muted)]">
       {{ several ? t("library.sets.intro") : t(words("introSingle")) }}
     </p>
 
-    <template v-if="several && viewed">
+    <!--
+      Compact: the pills and the status of the plain layout below, on one row
+      instead of stacked. The status follows the pills and wraps under them when
+      the row is full. The group's name stays on the pills alone, so a screen
+      reader doesn't read the status as one of them.
+    -->
+    <div v-if="compactRow && viewed" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div :aria-label="t(words('title'))" class="adt-pills" role="group">
+        <button
+          @click="emit('update:modelValue', set.id)"
+          v-for="set in sets"
+          :key="set.id"
+          :aria-pressed="set.id === viewed.id"
+          class="adt-pill max-w-full"
+          :class="[{ 'is-active': set.id === viewed.id }]"
+          type="button"
+        >
+          <span v-if="set.active" class="size-2 shrink-0 rounded-full bg-[var(--ad-action-primary)]" aria-hidden="true" />
+          <span class="min-w-0 truncate">{{ label(set) }}</span>
+          <span class="adt-pill-count">{{ set.items.length }}</span>
+          <span v-if="set.active" class="sr-only">{{ t("library.sets.inUse") }}</span>
+        </button>
+      </div>
+      <div class="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <p v-if="viewed.active" class="text-[var(--ad-text-secondary)]">
+          {{ t("library.sets.status.inUse") }}
+        </p>
+        <template v-else>
+          <p class="text-[var(--ad-text-muted)]">
+            {{ t("library.sets.status.notInUse", { set: label(active) }) }}
+          </p>
+          <AppButton @click="emit('use', viewed.id)" auto size="sm">
+            {{ t("library.sets.use") }}
+          </AppButton>
+        </template>
+      </div>
+    </div>
+
+    <template v-else-if="several && viewed">
       <div :aria-label="t(words('title'))" class="adt-pills mt-4" role="group">
         <button
           @click="emit('update:modelValue', set.id)"
@@ -119,7 +157,9 @@ import { librarySetLabel, librarySetNameTaken } from "@/utils/library-sets";
  * viewed is in use, and the dialogs that make, rename and delete one. Its words
  * are the feature's own (library.sets.<feature>) where it names the items, and
  * shared otherwise. It changes nothing itself: the panel does what it emits,
- * through composables/useLibrarySets.ts.
+ * through composables/useLibrarySets.ts. A panel short of room can ask for
+ * `compact`: with several sets the line goes on the pills' row and the intro is
+ * left out.
  */
 const props = defineProps<{
   /** Whose sets: picks the words that name the feature's items. */
@@ -128,6 +168,8 @@ const props = defineProps<{
   sets: LibrarySetView<unknown>[];
   /** The id of the set being viewed. */
   modelValue: string;
+  /** The WLED panel's: with several sets, no intro and the status on the pills' row. */
+  compact?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -155,6 +197,8 @@ const showDelete = ref(false);
 const nameForm = ref<HTMLElement>();
 
 const several = computed(() => props.sets.length > 1);
+/** With one set there are no pills for the status to join, so compact changes nothing then. */
+const compactRow = computed(() => props.compact && several.value);
 /** The set picked, or the set in use when the one picked has gone. */
 const viewed = computed(() => props.sets.find(set => set.id === props.modelValue) ?? props.sets.find(set => set.active));
 const active = computed(() => props.sets.find(set => set.active));

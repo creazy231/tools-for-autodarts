@@ -256,6 +256,18 @@ body {
   border-radius: 2px;
 }
 
+/*
+ * The small size, for tabs inside a dialog (the WLED panel): --ad-text-base
+ * where the page's own tabs take --ad-text-lg, and a little more between them.
+ */
+.adt-tabs.is-sm {
+  gap: 24px;
+}
+
+.adt-tabs.is-sm .adt-tab {
+  font-size: var(--ad-text-base);
+}
+
 /* ----------------------------------------------------------------- modal ---
  * Overlay/Modal: surface-overlay panel, radius-xl, 24px padding, overlay
  * shadow, scrim + 2px blur, close button inset 14px.
