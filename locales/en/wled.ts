@@ -156,7 +156,7 @@ export default {
     /** `address` is the WLED's as people type it, such as 192.168.0.69. Also said when its list of effects didn't come. */
     unreachable: "Nothing answered at {address}, so the starter set couldn't be made.",
     addedPlaying: "The starter set is in place and plays now.",
-    /** Use this set is library.sets.use, the button under the set pills while the new set is shown. */
+    /** Use this set is library.sets.use, the button on the set pills' row (under them on a narrow screen) while the new set is shown. */
     addedWaiting: "The starter set is in place. Press Use this set to play it.",
     /**
      * The same two while WLED is switched off: its card is the WLED card in the settings, whose switch (off on a new
@@ -295,7 +295,7 @@ export default {
    * A size is written "32 × 8", width × height, in every language.
    */
   packs: {
-    /** The panel's first section, above its intro: the packs, a tile each. */
+    /** The overview in the Animation packs tab: the packs, a tile each. */
     section: {
       title: "Animation packs",
       intro: "Ready-made animations for LED matrices, put on your WLED: a whole pack as its own effect set, or single ones into your sets.",

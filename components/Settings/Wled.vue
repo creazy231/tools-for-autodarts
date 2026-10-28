@@ -11,9 +11,19 @@
         <!--
           The tab bar stays in view while a tab scrolls under it, one pixel above the dialog's edge as the list's
           heading is. That heading sticks right under it: --adt-sticky-top is the bar's height, and it carries its unit.
+
+          Below sm the four tabs don't fit and the nav scrolls sideways. Its scrollbar is hidden: a classic one (Windows,
+          Linux) grew the bar from 35 to 50 px, and the bar's height is the offset the heading sticks at. A fade at the
+          nav's right edge says there is more to swipe. It lies over a spacer after the last tab, and a tab that is
+          scrolled into view (by focus, say) stops short of the edge by as much (scroll-padding), so no tab in view is
+          under it. The spacer is a box of its own, which counts as scrollable overflow in every engine; the end padding
+          of a scroller has not always been counted.
         -->
-        <div ref="tabBar" class="sticky -top-px z-30 bg-[var(--ad-surface-overlay)] pt-px">
-          <AppTabs v-model="tabIndex" :tabs="tabLabels" id-prefix="wled" size="sm">
+        <div
+          ref="tabBar"
+          class="sticky -top-px z-30 bg-[var(--ad-surface-overlay)] pt-px [&_nav::-webkit-scrollbar]:hidden max-sm:[&_nav::after]:w-8 max-sm:[&_nav::after]:shrink-0 max-sm:[&_nav::after]:content-[''] [&_nav]:[scrollbar-width:none] max-sm:[&_nav]:scroll-pr-8 max-sm:[&_nav]:[-webkit-mask-image:linear-gradient(90deg,#000_calc(100%_-_2rem),transparent)] max-sm:[&_nav]:[mask-image:linear-gradient(90deg,#000_calc(100%_-_2rem),transparent)]"
+        >
+          <AppTabs v-model="tabIndex" :id-prefix="TAB_ID_PREFIX" :tabs="tabLabels" size="sm">
             <!--
               The star and the dot are not text: they are hidden from a screen reader, and the dot's meaning is said in
               words. A block-level flex: an inline one is aligned by its first item's baseline, which for the star is its
@@ -44,9 +54,10 @@
         <!--
           All four tabs stay mounted and are shown with v-show, as the one-page panel mounted everything: Your WLED
           reads the device as the dialog opens, and no tab loses its state when another is picked. A panel's id is
-          AppTabs' for its tab's index (WLED_TABS' order), so each tab controls its panel and each panel is named by its tab.
+          the one AppTabs points its tab at, and the tab's is its label (tabId, panelId: both by the tab's place in
+          WLED_TABS), so each tab controls its panel and each panel is named by its tab, whatever the order.
         -->
-        <div v-show="tab === 'effects'" id="wled-panel-0" aria-labelledby="wled-tab-0" class="mt-6" role="tabpanel">
+        <div v-show="tab === 'effects'" :id="panelId('effects')" :aria-labelledby="tabId('effects')" class="mt-6" role="tabpanel">
           <KeyMoments
             @add="openAddEffectModal"
             @edit="editEffect"
@@ -150,15 +161,15 @@
           </LibrarySection>
         </div>
 
-        <div v-show="tab === 'packs'" id="wled-panel-1" aria-labelledby="wled-tab-1" class="mt-6" role="tabpanel">
+        <div v-show="tab === 'packs'" :id="panelId('packs')" :aria-labelledby="tabId('packs')" class="mt-6" role="tabpanel">
           <PacksOverview @open="openPacks" />
         </div>
 
-        <div v-show="tab === 'device'" id="wled-panel-2" aria-labelledby="wled-tab-2" class="mt-6" role="tabpanel">
+        <div v-show="tab === 'device'" :id="panelId('device')" :aria-labelledby="tabId('device')" class="mt-6" role="tabpanel">
           <DeviceCard @status="deviceStatus = $event" />
         </div>
 
-        <div v-show="tab === 'options'" id="wled-panel-3" aria-labelledby="wled-tab-3" class="mt-6" role="tabpanel">
+        <div v-show="tab === 'options'" :id="panelId('options')" :aria-labelledby="tabId('options')" class="mt-6" role="tabpanel">
           <OptionRow
             :description="t('wled.onlyOnce.description')"
             :title="t('wled.onlyOnce.title')"
@@ -478,6 +489,9 @@ const TYPE_ICONS: Record<WledType, string> = {
   [WledType.API]: "icon-[material-symbols--data-object-rounded]",
 };
 
+/** The prefix of the ids AppTabs gives its tabs (`<prefix>-tab-<index>`) and points them at (`<prefix>-panel-<index>`). */
+const TAB_ID_PREFIX = "wled";
+
 /** The tab bar's labels. `WLED_TABS` (utils/wled-panel.ts) gives the tabs and their order. */
 const TAB_LABELS: Record<WledTab, MessageKey> = {
   effects: "wled.tabs.effects",
@@ -553,6 +567,8 @@ const listSection = ref<InstanceType<typeof LibrarySection>>();
 const { height: tabBarHeight } = useElementSize(tabBar, undefined, { box: "border-box" });
 /** Where each tab's scroll was left, while the panel is open: a tab shown for the first time starts at the top. */
 const scrollTops = new Map<WledTab, number>();
+/** The tab whose place the dialog's body is to be scrolled to, once the render that shows it is done. */
+let restoreFor: WledTab | undefined;
 
 /** The starter set is being made, until the device has been read: a second press meanwhile makes no second set. */
 const makingStarter = ref(false);
@@ -662,13 +678,23 @@ whenever(config, (loaded) => {
 }, { immediate: true, once: true });
 
 // The dialog's body is what scrolls, and all four tabs share it: each tab keeps its place while the panel is open. The
-// old tab's place is read before this render hides it, and the new one's set after the render has shown it.
-watch(tab, async (now, before) => {
-  const scroller = panel.value?.closest(".adt-modal-body");
-  if (!scroller) return;
-  scrollTops.set(before, scroller.scrollTop);
-  await nextTick();
-  scroller.scrollTop = scrollTops.get(now) ?? 0;
+// old tab's place is read before the render that hides it (this pre-flush watch), and the new one's is set by that
+// render's own `updated` hook, in the same flush, once v-show has shown the new panel. Not by a `flush: "post"` watch:
+// it runs before the directives' hooks, so the old panel would still be showing, and a place on a tab taller than the
+// one that was showing would be cut to that one's height. And not after an `await nextTick()` in the watch: that
+// continuation runs after the one of a caller that shows a tab and scrolls once the DOM is updated
+// (`tab.value = x; await nextTick(); …`), and would overwrite its scroll.
+watch(tab, (now, before) => {
+  const body = dialogBody();
+  if (body) scrollTops.set(before, body.scrollTop);
+  restoreFor = now;
+});
+
+onUpdated(() => {
+  if (!restoreFor) return;
+  const body = dialogBody();
+  if (body) body.scrollTop = scrollTops.get(restoreFor) ?? 0;
+  restoreFor = undefined;
 });
 
 // The list is keyed by the set it shows, which would reset a search of its own but not the one the panel holds.
@@ -728,9 +754,35 @@ function openImportCSVModal() {
   csvError.value = null;
 }
 
+/** AppTabs' id for a tab's button, by the tab's place in `WLED_TABS`: a reordering moves the tab and its panel together. */
+function tabId(id: WledTab): string {
+  return `${TAB_ID_PREFIX}-tab-${WLED_TABS.indexOf(id)}`;
+}
+
+/** The id AppTabs points a tab at, for the panel that shows it (see tabId). */
+function panelId(id: WledTab): string {
+  return `${TAB_ID_PREFIX}-panel-${WLED_TABS.indexOf(id)}`;
+}
+
+/** The settings dialog's body, which scrolls the panel, and which its sticky parts stick to. */
+function dialogBody(): Element | null | undefined {
+  return panel.value?.closest(".adt-modal-body");
+}
+
+/**
+ * Shows a tab from outside the bar, such as a button in a panel or an item of a menu, and moves the focus to the tab's
+ * button once the DOM is updated: the button that was pressed may be in the panel this hides, and focus on an element
+ * that is gone is focus lost to the page. The bar's own search, not document.getElementById: the page is in a shadow root.
+ */
+async function showTab(id: WledTab) {
+  tab.value = id;
+  await nextTick();
+  tabBar.value?.querySelector<HTMLElement>(`#${tabId(id)}`)?.focus();
+}
+
 /** The Animation packs tab, from the Add menu and the empty list. */
 function showPacks() {
-  tab.value = "packs";
+  showTab("packs");
 }
 
 /** The packs dialog: on a pack's page when its tile was clicked, else on the list of packs. Menus call it with nothing of theirs. */
