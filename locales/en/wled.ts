@@ -10,14 +10,24 @@ export default {
   card: "Play WLED effects (or any other link) for events like gameon, takeout, and match wins.",
   /** The card picture's alt. It reads "WLED Effects" as it did before the catalogs, which is not the feature's name (features.wled is "WLED"). */
   imageAlt: "WLED Effects",
-  intro: "Lights your WLED strips, or calls any other link, on game events. Each effect plays on the triggers you give it.",
   /**
-   * *Your WLED*, the card under the intro (components/Settings/Wled/DeviceCard.vue): the user's WLED, typed once, what
+   * The panel's four tabs (components/Settings/Wled.vue), and the two words a screen reader hears after *Your WLED* for
+   * its dot: green is `deviceOk`, amber `deviceWarn` (utils/wled-panel.ts). The dot itself is not read.
+   */
+  tabs: {
+    effects: "Effects",
+    packs: "Animation packs",
+    device: "Your WLED",
+    options: "Options",
+    deviceOk: "answers",
+    deviceWarn: "check it",
+  },
+  /**
+   * *Your WLED*, the tab of that name (components/Settings/Wled/DeviceCard.vue): the user's WLED, typed once, what
    * answers there, a test flash, Chrome's permission for the local network, and moving effects to a new address.
    * `address`, `from` and `to` are addresses as people type them, such as 192.168.0.69.
    */
   device: {
-    title: "Your WLED",
     intro: "Type its address once: new effects, the starter set and the animation packs use it.",
     label: "Address",
     /** The button beside the field: the lights flash for a moment, then show what they showed. */
@@ -38,9 +48,6 @@ export default {
     move: { one: "{count} effect still goes to {from}.", other: "{count} effects still go to {from}." },
     moveButton: "Move to {to}",
     moved: { one: "{count} effect now goes to {to}.", other: "{count} effects now go to {to}." },
-  },
-  sections: {
-    options: "Options",
   },
   onlyOnce: {
     title: "Don't restart a running effect",
@@ -144,7 +151,7 @@ export default {
       match: "Match won",
       after: "After the match",
     },
-    /** Your WLED is the card at the top of the panel (device.title), whose address the set is made for. */
+    /** Your WLED is the panel's third tab (tabs.device), whose address the set is made for. */
     needsDevice: "Type your WLED's address under Your WLED first.",
     /** `address` is the WLED's as people type it, such as 192.168.0.69. Also said when its list of effects didn't come. */
     unreachable: "Nothing answered at {address}, so the starter set couldn't be made.",
@@ -438,9 +445,9 @@ export default {
     /** A row's play button or the dialog's Test sent an effect, and nothing answered. In every browser. */
     notSent: "The effect didn't arrive. Check its address, and that this device is on the same network as your WLED.",
     /**
-     * The same, where Chrome denies this page its Local network permission (Chrome's own name for it). Your WLED is the
-     * card's title (device.title), at the top of the panel, whose line on the permission says how to allow it.
+     * The same, where Chrome denies this page its Local network permission (Chrome's own name for it). The Your WLED
+     * tab (tabs.device) has the line on the permission (device.permissionDenied) that says how to allow it.
      */
-    notSentBlocked: "The effect didn't arrive: Chrome keeps this page away from devices on your local network. Your WLED, at the top, says how to allow it.",
+    notSentBlocked: "The effect didn't arrive: Chrome keeps this page away from devices on your local network. The Your WLED tab says how to allow it.",
   },
 };

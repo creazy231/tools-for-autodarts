@@ -1,13 +1,11 @@
 <template>
   <!--
-    Your WLED, under the panel's intro: the user's WLED, typed once, what answers there, a test flash, Chrome's
-    permission for the local network, and the effects a new address can take along.
+    Your WLED, the panel's third tab: the user's WLED, typed once, what answers there, a test flash, Chrome's
+    permission for the local network, and the effects a new address can take along. What answered, and Chrome's
+    permission, also go to the panel (`status`), for the dot after the tab's label.
   -->
-  <section class="mb-10">
-    <h3 class="adt-section-title">
-      {{ t("wled.device.title") }}
-    </h3>
-    <p class="mb-4 mt-2 text-sm text-[var(--ad-text-muted)]">
+  <section>
+    <p class="mb-4 text-sm text-[var(--ad-text-muted)]">
       {{ t("wled.device.intro") }}
     </p>
 
@@ -70,6 +68,7 @@ import AppNotification from "../../AppNotification.vue";
 import type { LocalNetworkState } from "@/utils/local-network";
 import type { FlashDeps, FlashResult } from "@/utils/wled-flash";
 import type { DeviceSummary } from "@/utils/wled-packs";
+import type { DeviceDot } from "@/utils/wled-panel";
 
 import { sendWledRequest } from "@/entrypoints/match.content/wled";
 import { isLocalAddress, localNetworkPermission } from "@/utils/local-network";
@@ -79,7 +78,10 @@ import { nextDevice } from "@/utils/wled-device-card";
 import { flashDevice } from "@/utils/wled-flash";
 import { probeDevice } from "@/utils/wled-pack-catalog";
 import { sizeLabel } from "@/utils/wled-packs";
+import { deviceDot } from "@/utils/wled-panel";
 import { deviceOrigin } from "@/utils/wled-preview";
+
+const emit = defineEmits<{ status: [ dot: DeviceDot ] }>();
 
 /** An example address: the same in every language. */
 const ADDRESS_EXAMPLE = "192.168.0.69";
@@ -168,6 +170,12 @@ watch(origin, (now) => {
 });
 
 watchDebounced(origin, () => tryAddress(), { debounce: PROBE_DEBOUNCE_MS });
+
+// What the panel's tab shows after its label: the dot for what answered and Chrome's permission (utils/wled-panel.ts),
+// told from the start and after every change.
+watch([ () => probe.value.state, permission ], ([ state, allowed ]) => {
+  emit("status", deviceDot(state, allowed));
+}, { immediate: true });
 
 /** The field was typed in: its text is the user's from now on, and stored once the typing stops. */
 function edit(text: string) {

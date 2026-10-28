@@ -5,9 +5,16 @@ export default {
   // Shorter than the English: the card's text sits in a column of two thirds of a card of fixed height.
   card: "WLED-Effekte (oder andere Links) bei gameon, takeout und Matchgewinn abspielen.",
   imageAlt: "WLED-Effekte",
-  intro: "Lässt bei Spielereignissen deine WLED-Streifen leuchten oder ruft einen beliebigen anderen Link auf. Jeder Effekt wird bei den Triggern abgespielt, die du ihm gibst.",
+  // The last two are what a screen reader says after the label of Dein WLED for its dot.
+  tabs: {
+    effects: "Effekte",
+    packs: "Animationspakete",
+    device: "Dein WLED",
+    options: "Optionen",
+    deviceOk: "antwortet",
+    deviceWarn: "bitte prüfen",
+  },
   device: {
-    title: "Dein WLED",
     intro: "Gib seine Adresse einmal ein: Neue Effekte, das Starter-Set und die Animationspakete nutzen sie.",
     label: "Adresse",
     // The same word as the English and a word of the language, as the effect dialog's Test.
@@ -25,9 +32,6 @@ export default {
     move: { one: "{count} Effekt geht noch an {from}.", other: "{count} Effekte gehen noch an {from}." },
     moveButton: "Auf {to} umstellen",
     moved: { one: "{count} Effekt geht jetzt an {to}.", other: "{count} Effekte gehen jetzt an {to}." },
-  },
-  sections: {
-    options: "Optionen",
   },
   onlyOnce: {
     title: "Laufenden Effekt nicht neu starten",
@@ -120,7 +124,7 @@ export default {
       match: "Match gewonnen",
       after: "Nach dem Match",
     },
-    // Dein WLED is the card's title: two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
+    // Dein WLED is the tab's name (tabs.device): two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
     needsDevice: "Gib zuerst unter Dein WLED seine Adresse ein.",
     // To create a set is the site's erstellen (glossary, the libraries' sets).
     unreachable: "Unter {address} hat nichts geantwortet, darum konnte das Starter-Set nicht erstellt werden.",
@@ -351,7 +355,7 @@ export default {
     sorted: "Die WLED-Effekte wurden nach ihren Triggern sortiert",
     allDeleted: { one: "Der WLED-Effekt wurde gelöscht", other: "Alle {count} WLED-Effekte wurden gelöscht" },
     notSent: "Der Effekt ist nicht angekommen. Prüfe seine Adresse und ob dieses Gerät im selben Netzwerk wie dein WLED ist.",
-    // As the card's device.permissionDenied says it. Dein WLED is the card's title: two words, so unquoted (glossary § 7).
-    notSentBlocked: "Der Effekt ist nicht angekommen: Chrome hält diese Seite von den Geräten in deinem lokalen Netzwerk fern. Wie du es erlaubst, steht oben unter Dein WLED.",
+    // As device.permissionDenied says it, on the tab. Dein WLED is the tab's name (tabs.device): two words, so unquoted (glossary § 7).
+    notSentBlocked: "Der Effekt ist nicht angekommen: Chrome hält diese Seite von den Geräten in deinem lokalen Netzwerk fern. Wie du es erlaubst, steht im Reiter Dein WLED.",
   },
 } satisfies Translation<typeof en>;
