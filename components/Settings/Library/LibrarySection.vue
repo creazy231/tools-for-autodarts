@@ -4,17 +4,21 @@
       Heading, search and filters stay in view while the list scrolls under
       them. The dialog body is the scroller, so this sticks to its top edge on
       the dialog's own colour, a pixel above, because the edge falls between
-      pixels and a sliver of what scrolled under would show.
+      pixels and a sliver of what scrolled under would show. A panel with a
+      sticky bar of its own above the list (WLED's tabs) sets --adt-sticky-top
+      to that bar's height and this sticks under it; unset, it is the edge, as
+      before.
     -->
-    <div class="sticky -top-px z-20 border-b border-[var(--ad-border-subtle)] bg-[var(--ad-surface-overlay)] pb-3 pt-px">
+    <div class="sticky top-[calc(var(--adt-sticky-top,0px)_-_1px)] z-20 border-b border-[var(--ad-border-subtle)] bg-[var(--ad-surface-overlay)] pb-3 pt-px">
       <div class="flex min-h-12 items-center justify-between gap-3 pt-2">
         <!--
           One run of text: a title too long for its line, a set's name in it on a
           phone, wraps with the count after its last word, not beside the lines.
           It may break inside a word, so a long one ("Weihnachtsbeleuchtung")
-          can't push the actions out of the row.
+          can't push the actions out of the row. Focusable by script only
+          (focusHeading), and without an outline: it is not a control.
         -->
-        <h3 class="adt-section-title min-w-0 [overflow-wrap:anywhere]">
+        <h3 ref="heading" class="adt-section-title min-w-0 outline-none [overflow-wrap:anywhere]" tabindex="-1">
           <span>{{ title }}<span v-if="entries.length" class="adt-section-count whitespace-nowrap">&nbsp;·&nbsp;{{ entries.length }}</span></span>
         </h3>
         <div class="flex items-center gap-2">
@@ -81,7 +85,12 @@ import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, filterCounts, keptFilter, matchesF
 /**
  * A feature's list of items: the heading with its count and actions, the
  * search, the trigger filters, and the list itself, which the parent renders
- * through the default slot from the entries this hands it.
+ * through the default slot from the entries this hands it. A panel can set
+ * three things from outside: the search text and the picked pill, by binding
+ * v-model:query and v-model:filter, and --adt-sticky-top, the height of a
+ * sticky bar above the list for the heading to stick under. It can also ask
+ * for the focus on the heading (focusHeading), once it has scrolled the list
+ * into view.
  *
  * Order is the user's own arrangement, since the engines pick at random among
  * matching items. So the list is filtered, never regrouped, and it can be
@@ -116,9 +125,12 @@ const emit = defineEmits<{ reorder: [ from: number, to: number ] }>();
 
 const { t } = useI18n();
 
-const query = ref("");
-const filter = ref<LibraryFilter>("all");
+/** The search text: this section's own, unless a panel binds it. */
+const query = defineModel<string>("query", { default: "" });
+/** The picked pill, the same way: a panel that binds it can put it back on All. */
+const filter = defineModel<LibraryFilter>("filter", { default: "all" });
 const list = ref<HTMLElement>();
+const heading = ref<HTMLElement>();
 let sorter: Sortable | undefined;
 
 const matching = computed(() => searchLibrary(props.entries, query.value));
@@ -183,4 +195,15 @@ function reset() {
   query.value = "";
   filter.value = "all";
 }
+
+/**
+ * The focus to the heading, for a panel that has just scrolled the list into view from somewhere else: left where it
+ * was, it would stay on what was pressed, off screen, and a screen reader would say nothing of where the person is
+ * now. The scroll is the panel's own, so this never scrolls.
+ */
+function focusHeading() {
+  heading.value?.focus({ preventScroll: true });
+}
+
+defineExpose({ focusHeading });
 </script>

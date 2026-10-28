@@ -60,7 +60,7 @@ export type InstallResult =
   | { ok: true; slots: Map<number, number>; kept: number; added: number; moved: number }
   | ({ ok: false } & InstallFailure);
 
-/** What the packs dialog shows of an install (components/Settings/Wled/PacksDialog.vue). */
+/** What a whole pack's install dialog shows of it (components/Settings/Wled/PacksTab.vue). */
 export type InstallState =
   | { phase: "confirm" }
   | { phase: "running"; progress: InstallProgress }

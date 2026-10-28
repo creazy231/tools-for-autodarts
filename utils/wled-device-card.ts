@@ -1,5 +1,5 @@
 /**
- * *Your WLED*, the card at the top of the WLED panel
+ * *Your WLED*, a tab of the WLED panel
  * (components/Settings/Wled/DeviceCard.vue): what its address field stores.
  * The field shows the address most effects use while none is stored, and that
  * guess is never saved: only what the user types is, so a config from 3.4.0

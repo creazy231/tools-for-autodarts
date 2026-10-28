@@ -1,7 +1,26 @@
 <template>
-  <!-- While a pack or an animation goes on the WLED, nothing closes the dialog: its progress, and what it adds at the end, would be out of sight. -->
-  <AppModal @close="close" :disable-backdrop-click="busy" :hide-close-button="busy" :show="show" :title="t('wled.packs.dialog.title')" ghost-close size="lg">
-    <div v-if="!chosen && viewedPack" ref="pageRoot" class="space-y-5">
+  <!--
+    The Animation packs tab: the packs, where they go (PackDevice: what answered at the address, or the field to type
+    one), and a pack's page, where its animations are added one at a time.
+
+    What goes on the WLED goes behind a dialog that can't be closed while it runs: a whole pack's install, and, for a
+    single animation, a small one that closes by itself when the install is over. In 3.4.0 the packs were a dialog
+    that covered the panel while anything installed. In the tab, without these, the settings could be closed or
+    reopened mid-install (a second install starting while the first still writes presets.json, the old presets' copy
+    lost unseen), or an effect edited while the install's new effect shifts the list under the open effect dialog.
+  -->
+  <div ref="root">
+    <!--
+      A damaged presets.json from an earlier try: its old presets stay on offer until the WLED settings close. The button
+      under the sentence, not beside it, as in Your WLED's Move to: beside it, a phone left the sentence a narrow column.
+    -->
+    <AppAlert v-if="backup && !busy" class="mb-6" :title="t('wled.packs.errors.notRestored')" variant="error">
+      <AppButton @click="saveBackup" auto class="mt-1 max-w-full" size="sm">
+        {{ t("wled.packs.install.saveBackup") }}
+      </AppButton>
+    </AppAlert>
+
+    <div v-if="viewedPack" class="space-y-5">
       <button @click="viewedPack = undefined" :disabled="busy" class="flex items-center gap-1 text-sm font-semibold text-[var(--ad-text-secondary)] hover:text-[var(--ad-text-primary)] disabled:opacity-45" type="button">
         <span aria-hidden="true" class="icon-[material-symbols--arrow-back-rounded] text-lg" />
         {{ t("wled.packs.page.back") }}
@@ -21,21 +40,26 @@
         :set="targetLabel"
         :size="sizeOf(viewedPack).size"
       >
-        <PackAddress v-model="address" :disabled="busy" :reading="probe.state === 'reading'" :text="probeText" :warns="probeWarns" />
+        <PackDevice v-model="fieldAddress" v-model:open="fieldOpen" :disabled="holding" :found="!!matrix" :reading="probe.state === 'reading'" :text="probeText" :warns="probeWarns" />
       </PackPage>
     </div>
 
-    <div v-else-if="!chosen" ref="pageRoot" class="space-y-6">
+    <div v-else class="space-y-6">
       <p class="text-sm text-[var(--ad-text-muted)]">
-        {{ t("wled.packs.dialog.intro") }}
+        {{ t("wled.packs.intro") }}
       </p>
 
-      <PackAddress v-model="address" :disabled="busy" :reading="probe.state === 'reading'" :text="probeText" :warns="probeWarns" />
+      <PackDevice v-model="fieldAddress" v-model:open="fieldOpen" :disabled="holding" :found="!!matrix" :reading="probe.state === 'reading'" :text="probeText" :warns="probeWarns" />
 
       <AppAlert v-if="catalog === 'failed'" compact variant="error">
         {{ t("wled.packs.loadFailed") }}
       </AppAlert>
-      <div v-else-if="catalog" class="space-y-4">
+      <!--
+        One column below lg is grid-cols-1 (minmax(0, 1fr)), not the grid's implicit auto column: that one grows to the
+        widest content, a 64 × 8 cover at its 520 px before PackPreview has measured its frame, and the cover then
+        measures that and keeps it, so a phone's dialog scrolled sideways.
+      -->
+      <div v-else-if="catalog" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <PackCard
           @add="choose(pack)"
           @open="viewedPack = pack"
@@ -65,13 +89,10 @@
       </p>
     </div>
 
-    <div v-else ref="pageRoot" class="space-y-5">
-      <button @click="back" :disabled="running" class="flex items-center gap-1 text-sm font-semibold text-[var(--ad-text-secondary)] hover:text-[var(--ad-text-primary)] disabled:opacity-45" type="button">
-        <span aria-hidden="true" class="icon-[material-symbols--arrow-back-rounded] text-lg" />
-        {{ backText }}
-      </button>
+    <!-- A whole pack, from its card or its page: while it goes on the WLED, nothing closes this, as its progress, and what it adds at the end, would be out of sight. -->
+    <AppModal @close="back" :disable-backdrop-click="busy" :hide-close-button="busy" :show="!!chosen" :title="t('wled.packs.dialog.title')" ghost-close size="lg">
       <PackInstall
-        v-if="chosen.device"
+        v-if="chosen"
         :address="origin"
         :device="chosen.device"
         :pack="chosen.pack"
@@ -81,45 +102,62 @@
         :updating="!!chosen.update"
         :variant="chosenVariant"
       />
-    </div>
 
-    <template #footer>
-      <!-- A damaged presets.json from an earlier try: its old presets stay on offer until the dialog closes. -->
-      <AppButton @click="saveBackup" v-if="backup && !busy && (state.phase === 'confirm' || state.phase === 'failed')" auto>
-        {{ t("wled.packs.install.saveBackup") }}
-      </AppButton>
-      <AppButton @click="close" v-if="!chosen" :disabled="busy" auto>
-        {{ t("common.close") }}
-      </AppButton>
-      <template v-else-if="state.phase === 'confirm'">
-        <AppButton @click="back" auto>
-          {{ t("common.cancel") }}
+      <template #footer>
+        <!-- A damaged presets.json from an earlier try: its old presets are on offer here too, before another try. -->
+        <AppButton @click="saveBackup" v-if="backup && !busy && (state.phase === 'confirm' || state.phase === 'failed')" auto>
+          {{ t("wled.packs.install.saveBackup") }}
         </AppButton>
-        <AppButton @click="start" auto type="primary">
+        <template v-if="state.phase === 'confirm'">
+          <AppButton @click="back" auto>
+            {{ t("common.cancel") }}
+          </AppButton>
+          <AppButton @click="start" auto type="primary">
+            {{ t("wled.packs.install.start") }}
+          </AppButton>
+        </template>
+        <AppButton v-else-if="state.phase === 'running'" auto disabled loading type="primary">
           {{ t("wled.packs.install.start") }}
         </AppButton>
+        <template v-else-if="state.phase === 'done'">
+          <AppButton @click="useAdded" v-if="!state.inUse" auto>
+            {{ t("library.sets.use") }}
+          </AppButton>
+          <AppButton @click="finish" auto type="primary">
+            {{ t("wled.packs.install.close") }}
+          </AppButton>
+        </template>
+        <template v-else>
+          <AppButton @click="back" auto>
+            {{ backText }}
+          </AppButton>
+          <AppButton @click="start" auto type="primary">
+            {{ t("wled.packs.install.retry") }}
+          </AppButton>
+        </template>
       </template>
-      <AppButton v-else-if="state.phase === 'running'" auto disabled loading type="primary">
-        {{ t("wled.packs.install.start") }}
-      </AppButton>
-      <template v-else-if="state.phase === 'done'">
-        <AppButton @click="useAdded" v-if="!state.inUse" auto>
-          {{ t("library.sets.use") }}
-        </AppButton>
-        <AppButton @click="close" auto type="primary">
-          {{ t("wled.packs.install.close") }}
-        </AppButton>
+    </AppModal>
+
+    <!-- A single animation (a page's +): nothing to press while it goes on the WLED, and it closes by itself once it is there, or not. The row then says which. -->
+    <AppModal :show="!!installing" :title="t('wled.packs.dialog.title')" disable-backdrop-click hide-close-button size="sm">
+      <div aria-live="polite" class="space-y-2">
+        <p class="font-semibold text-[var(--ad-text-primary)]">
+          {{ installing?.name }}
+        </p>
+        <p class="flex items-center gap-1.5 text-sm text-[var(--ad-text-secondary)]">
+          <span aria-hidden="true" class="icon-[material-symbols--progress-activity] shrink-0 text-base motion-safe:animate-spin" />
+          {{ t("wled.packs.page.adding") }}
+        </p>
+      </div>
+
+      <!-- A line rather than a button: an empty footer would get AppModal's own Cancel, which would close nothing here. -->
+      <template #footer>
+        <p class="w-full text-sm text-[var(--ad-text-muted)]">
+          {{ t("wled.packs.install.keepOpen") }}
+        </p>
       </template>
-      <template v-else>
-        <AppButton @click="back" auto>
-          {{ backText }}
-        </AppButton>
-        <AppButton @click="start" auto type="primary">
-          {{ t("wled.packs.install.retry") }}
-        </AppButton>
-      </template>
-    </template>
-  </AppModal>
+    </AppModal>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -128,8 +166,8 @@ import AppButton from "../../AppButton.vue";
 import AppModal from "../../AppModal.vue";
 import AppTrans from "../../AppTrans.vue";
 
-import PackAddress from "./PackAddress.vue";
 import PackCard from "./PackCard.vue";
+import PackDevice from "./PackDevice.vue";
 import PackInstall from "./PackInstall.vue";
 import PackPage from "./PackPage.vue";
 
@@ -144,14 +182,12 @@ import { addEffectsToSet, addPackSet, findPackSet, packEffects, packSetName, pac
 import { deviceOrigin } from "@/utils/wled-preview";
 
 const props = defineProps<{
-  show: boolean;
-  /** The pack whose page opens, by its id: a tile on the WLED panel was clicked. None opens the list of packs. */
-  start?: string;
   /** The effect set the WLED panel shows, by its id, which single animations go into. */
   targetSet?: string;
 }>();
 
-const emit = defineEmits<{ close: []; added: [ id: string ] }>();
+/** `added`: a pack, or an animation of one, went into this set. `done`: a whole pack's install dialog closed with Done. */
+const emit = defineEmits<{ added: [ id: string ]; done: [] }>();
 
 /**
  * Where to ask for a pack in another size. Discord is the Autodarts community's
@@ -166,7 +202,10 @@ const PROBE_DEBOUNCE_MS = 500;
 const { t, language } = useI18n();
 const { config } = useConfig();
 
+/** Where the packs go: Your WLED's address (yours) until one is typed here. Never stored. */
 const address = ref("");
+/** The address field, in place of the line that says what answered: open while there is no address to use, or once Change was pressed, and open from then on. */
+const fieldOpen = ref(false);
 const probe = ref<{ state: "idle" } | { state: "reading" } | { state: "found"; device: DeviceSummary } | { state: "failed"; reason: "unreachable" | "not-wled" }>({ state: "idle" });
 const catalog = shallowRef<PackIndex | "failed">();
 /** The size picked on each pack's card, by the pack's id. Until one is picked, the WLED's own when the pack has it. */
@@ -178,25 +217,48 @@ const state = ref<InstallState>({ phase: "confirm" });
 /** The set the last install added or brought up to date. */
 const addedId = ref("");
 /**
- * The WLED's presets.json from before an install that couldn't put it back, on offer until the dialog closes: a later
- * install that succeeds may have written over what the failed one left, so this can be the only copy of them.
+ * The WLED's presets.json from before an install that couldn't put it back, and that WLED's host, on offer until the
+ * WLED settings close: a later install that succeeds may have written over what the failed one left, so this can be the
+ * only copy of them. The host names the file, as the address can have moved on since.
  */
-const backup = ref("");
+const backup = ref<{ presets: string; host: string }>();
 /** The pack whose page shows; none for the list of packs. */
 const viewedPack = shallowRef<PackInfo>();
-/** The page shown: the list, a pack's page or the install view. */
-const pageRoot = ref<HTMLElement>();
+/** The single animation on its way to the WLED, by its name, for the dialog that waits for it. */
+const installing = ref<{ name: string }>();
+/** The tab: the settings dialog's body round it is what scrolls. */
+const root = ref<HTMLElement>();
 /** Single animations on their way to the WLED, put there or not: by pack and size ("standard@64x8"), then by name. */
 const singles = ref<Record<string, Record<string, SingleState>>>({});
 /** Which address read is the latest: an older one's answer is dropped. */
 let probing = 0;
+/** An address was typed in the field: it is the user's from then on, and no longer follows Your WLED. */
+let typed = false;
 
 const origin = computed(() => deviceOrigin(address.value) ?? "");
 /** The matrix that answered: a strip, or nothing, can't take a pack. */
 const matrix = computed(() => (probe.value.state === "found" && probe.value.device.layout.height > 1 ? probe.value.device.layout : undefined));
 const running = computed(() => state.value.phase === "running");
-/** Whether an install runs, of a pack or of a single animation: one at a time, and the dialog stays open meanwhile. */
+/** Whether an install runs, of a pack or of a single animation: one at a time, and what would start another, or change where it goes, waits. */
 const busy = computed(() => running.value || Object.values(singles.value).some(rows => Object.values(rows).some(single => single.phase === "running")));
+/** While an install's dialog is open, or one runs: the WLED it names is the one it goes to, so the address holds still. */
+const holding = computed(() => !!chosen.value || busy.value);
+/**
+ * Your WLED: the address stored there, else the one most effects go to (usualAddress), which is what that tab shows.
+ * Read through the reactive settings, as that tab reads it, so it follows an effect added or edited in place too.
+ */
+const yours = computed(() => {
+  const fx = config.value?.wledFx;
+  return fx ? fx.device?.trim() || usualAddress(fx) : "";
+});
+/** The field's address. Typing in it is what stops the address following Your WLED. */
+const fieldAddress = computed({
+  get: () => address.value,
+  set: (value: string) => {
+    typed = true;
+    address.value = value;
+  },
+});
 /** The effect set single animations go into: the one the panel shows, or the set in use if that one has gone. */
 const target = computed(() => {
   const fx = config.value?.wledFx;
@@ -207,7 +269,7 @@ const target = computed(() => {
 });
 const targetLabel = computed(() => (target.value ? librarySetLabel(target.value, t("library.sets.defaultName")) : ""));
 const present = computed(() => new Set((target.value?.items ?? []).map(effect => effect.name)));
-/** The install view's way back: to the pack's page it was opened from, or to the packs. */
+/** The install dialog's way back: to the pack's page under it, or to the packs. */
 const backText = computed(() => (viewedPack.value ? t("wled.packs.install.backTo", { pack: packText(viewedPack.value.name, language.value) }) : t("wled.packs.install.back")));
 /** What the page's rows say, in the size it shows. */
 const pageRows = computed(() => (viewedPack.value ? singles.value[rowsKey(viewedPack.value, sizeOf(viewedPack.value))] ?? {} : {}));
@@ -222,16 +284,32 @@ const probeText = computed(() => {
   }
   if (now.state === "found") {
     const { name, version, layout, freeKb } = now.device;
-    if (layout.height < 2) return t("wled.packs.device.strip", { count: layout.width });
+    if (layout.height < 2) return t("wled.packs.device.strip", { count: layout.width, address: hostOf(origin.value) });
     return freeKb === undefined
-      ? t("wled.packs.device.foundNoRoom", { name: name || "WLED", version, size: sizeLabel(layout) })
-      : t("wled.packs.device.found", { name: name || "WLED", version, size: sizeLabel(layout), free: freeKb });
+      ? t("wled.packs.device.foundNoRoom", { address: hostOf(origin.value), name: name || "WLED", version, size: sizeLabel(layout) })
+      : t("wled.packs.device.found", { address: hostOf(origin.value), name: name || "WLED", version, size: sizeLabel(layout), free: freeKb });
   }
   return t("wled.packs.device.hint");
 });
 
-watch(() => props.show, (open) => {
-  if (open) openDialog();
+// The packs, once, and the WLED at the address the tab starts with.
+onMounted(async () => {
+  tryAddress();
+  catalog.value = (await loadPackIndex()) ?? "failed";
+});
+
+// The address follows Your WLED until one is typed here: one typed for the packs is theirs, such as a matrix beside
+// the strip the effects go to. Not while an install's dialog is open or one runs, though: it catches up once that is
+// over. The first is set here, before the address is watched, so the tab tries it as it mounts rather than as a change.
+watch([ yours, holding ], ([ now, held ]) => {
+  if (!typed && !held) address.value = now;
+}, { immediate: true });
+
+// With no address to use and none typed here, the field shows, with its hint: nothing else says where the packs go. From
+// the start, and whenever that comes about later (Your WLED emptied, with no usual address to fall back on, or holding
+// what is no address), as the line would ask for an address with no field to type it in.
+watch(origin, (now) => {
+  if (!now && !typed) fieldOpen.value = true;
 }, { immediate: true });
 
 // A new address: what answered at the one before no longer counts, and an older read's answer is dropped.
@@ -243,11 +321,12 @@ watch(origin, (now) => {
 
 watchDebounced(origin, () => tryAddress(), { debounce: PROBE_DEBOUNCE_MS });
 
-// A new page opens at its top. The dialog's body is what scrolls, and it would keep the page before's place: a pack's
-// page opened from far down the list would start mid-way, its way back out of sight.
-watch([ viewedPack, chosen ], async () => {
+// A pack's page, or the list back from one, opens at its top. The settings dialog's body is what scrolls, and it would
+// keep the place of the page before: a pack's page opened from far down the list would start mid-way, its way back out
+// of sight.
+watch(viewedPack, async () => {
   await nextTick();
-  const body = pageRoot.value?.closest(".adt-modal-body");
+  const body = root.value?.closest(".adt-modal-body");
   if (body) body.scrollTop = 0;
 });
 
@@ -258,28 +337,6 @@ useEventListener(window, "beforeunload", (event: BeforeUnloadEvent) => {
   event.preventDefault();
   event.returnValue = "";
 });
-
-/**
- * Opening: back at the packs, or on the page of the pack whose tile was clicked, with nothing of an earlier
- * dialog's (installs, a backup), the user's WLED when none is typed (the address they gave, else the one their
- * effects go to most), and the catalog, once.
- */
-async function openDialog() {
-  chosen.value = undefined;
-  viewedPack.value = undefined;
-  state.value = { phase: "confirm" };
-  singles.value = {};
-  backup.value = "";
-  const before = address.value;
-  const fx = config.value?.wledFx;
-  if (!before && fx) address.value = fx.device?.trim() || usualAddress(toRaw(fx));
-  // A changed address is tried by its watcher.
-  if (address.value === before) tryAddress();
-  if (!catalog.value || catalog.value === "failed") catalog.value = (await loadPackIndex()) ?? "failed";
-  // A pack's tile on the panel opens its page.
-  const index = catalog.value;
-  if (props.start && index !== "failed") viewedPack.value = index.packs.find(pack => pack.id === props.start);
-}
 
 /** Reads what answers at the address typed. */
 async function tryAddress() {
@@ -311,7 +368,7 @@ function addedAs(pack: PackInfo): { name: string; outdated: boolean } | undefine
   return set ? { name: set.name, outdated: set.pack?.version !== size.version } : undefined;
 }
 
-/** The install view for `pack`, in the size picked, on the WLED that answered. */
+/** The install dialog for `pack`, in the size picked, on the WLED that answered. */
 function choose(pack: PackInfo) {
   const fx = config.value?.wledFx;
   const device = matrix.value;
@@ -333,26 +390,31 @@ async function start() {
   const target = origin.value;
   if (!pick || !target || busy.value) return;
   state.value = { phase: "running", progress: { step: "read", done: 0, total: pick.size.gifs + 2 } };
-  const variant = chosenVariant.value ?? await loadPackVariant(pick.size.file);
-  if (!variant) {
-    state.value = { phase: "failed", failure: { reason: "pack-unreadable" } };
-    return;
+  try {
+    const variant = chosenVariant.value ?? await loadPackVariant(pick.size.file);
+    if (!variant) {
+      state.value = { phase: "failed", failure: { reason: "pack-unreadable" } };
+      return;
+    }
+    const result = await installPack(deviceIo(target), variant, (progress) => {
+      state.value = { phase: "running", progress };
+    });
+    if (!result.ok) {
+      state.value = { phase: "failed", failure: failureOf(result, target) };
+      return;
+    }
+    const stored = storeSet(pick, variant, result.slots, target);
+    if (!stored) {
+      state.value = { phase: "failed", failure: { reason: "pack-unreadable" } };
+      return;
+    }
+    addedId.value = stored.id;
+    emit("added", stored.id);
+    state.value = { phase: "done", set: setLabel(stored.id), count: variant.effects.length, inUse: stored.inUse, playing: playingLabel() };
+  } catch {
+    // A relay that broke off (the extension reloaded, say) mustn't leave the dialog running, which nothing could close.
+    state.value = { phase: "failed", failure: { reason: "unreachable" } };
   }
-  const result = await installPack(deviceIo(target), variant, (progress) => {
-    state.value = { phase: "running", progress };
-  });
-  if (!result.ok) {
-    state.value = { phase: "failed", failure: failureOf(result) };
-    return;
-  }
-  const stored = storeSet(pick, variant, result.slots, target);
-  if (!stored) {
-    state.value = { phase: "failed", failure: { reason: "pack-unreadable" } };
-    return;
-  }
-  addedId.value = stored.id;
-  emit("added", stored.id);
-  state.value = { phase: "done", set: setLabel(stored.id), count: variant.effects.length, inUse: stored.inUse, playing: playingLabel() };
 }
 
 /**
@@ -378,7 +440,8 @@ function storeSet(pick: { pack: PackInfo; size: PackSize; set: string }, variant
 /**
  * Puts one animation of `pack`, in the size picked, on the WLED, with the presets and GIFs it plays on
  * (packSubset), then its effect into the set the panel shows. The settings are read when the install is
- * over, as for a pack: another tab may have written them meanwhile.
+ * over, as for a pack: another tab may have written them meanwhile. The dialog that waits for it shows
+ * until it is over, however it ends.
  */
 async function addSingle(pack: PackInfo, name: string) {
   const at = origin.value;
@@ -386,20 +449,23 @@ async function addSingle(pack: PackInfo, name: string) {
   const size = sizeOf(pack);
   const failed = (failure: InstallFailure) => setSingle(pack, size, name, { phase: "failed", failure, address: at });
   setSingle(pack, size, name, { phase: "running" });
+  installing.value = { name };
   try {
     const variant = await loadPackVariant(size.file);
     if (!variant) return failed({ reason: "pack-unreadable" });
     const subset = packSubset(variant, [ name ]);
     const result = await installPack(deviceIo(at), subset);
-    if (!result.ok) return failed(failureOf(result));
+    if (!result.ok) return failed(failureOf(result, at));
     if (!config.value) return failed({ reason: "pack-unreadable" });
     const placed = addEffectsToSet(toRaw(config.value.wledFx), props.targetSet ?? "", packEffects(subset, result.slots, at));
     config.value.wledFx = placed.section;
     emit("added", placed.id);
     setSingle(pack, size, name, { phase: "done", set: setLabel(placed.id) });
   } catch {
-    // A relay that broke off (the extension reloaded, say) mustn't leave the dialog locked.
+    // A relay that broke off (the extension reloaded, say) mustn't leave the tab locked.
     failed({ reason: "unreachable" });
+  } finally {
+    installing.value = undefined;
   }
 }
 
@@ -412,13 +478,17 @@ function setSingle(pack: PackInfo, size: PackSize, name: string, single: SingleS
   singles.value = { ...singles.value, [key]: { ...singles.value[key], [name]: single } };
 }
 
-/** What a failed install says. The first copy of the WLED's old presets one hands back is kept: a later try reads what the failed one left. */
-function failureOf(result: { ok: false } & InstallFailure): InstallFailure {
+/**
+ * What a failed install at `at` (an origin) says. The first copy of the WLED's old presets one hands back is kept, with
+ * the host it came from: a later try reads what the failed one left.
+ */
+function failureOf(result: { ok: false } & InstallFailure, at: string): InstallFailure {
   const { ok: _ok, ...failure } = result;
-  if (failure.reason === "not-restored" && !backup.value) backup.value = failure.backup;
-  // While one is held, presets.json may be damaged from that try, so "nothing was changed" could be wrong, and the copy
-  // held is what to restore.
-  return backup.value && failure.reason === "presets-unreadable" ? { reason: "not-restored", backup: backup.value } : failure;
+  if (failure.reason === "not-restored" && !backup.value) backup.value = { presets: failure.backup, host: hostOf(at) };
+  // While one is held, that WLED's presets.json may be damaged from that try, so "nothing was changed" could be wrong
+  // there, and the copy held is what to restore. Another WLED's unreadable presets.json is just that.
+  const held = backup.value;
+  return held && held.host === hostOf(at) && failure.reason === "presets-unreadable" ? { reason: "not-restored", backup: held.presets } : failure;
 }
 
 /** Makes the set just added the one that plays. */
@@ -446,20 +516,34 @@ function back() {
   state.value = { phase: "confirm" };
 }
 
-function close() {
-  if (!busy.value) emit("close");
+/** The install dialog's Done, once the pack is on the WLED: it closes, and the panel shows the Effects tab on the pack's set. */
+function finish() {
+  chosen.value = undefined;
+  state.value = { phase: "confirm" };
+  emit("done");
 }
 
-/** Hands back the WLED's old presets.json as a file, to restore in WLED (Security & Updates). */
+/** Back to the list of packs from a pack's page, unless an install runs: where the panel's ways into the tab lead. */
+function showList() {
+  if (!busy.value) viewedPack.value = undefined;
+}
+
+/** Hands back the WLED's old presets.json as a file, named after that WLED, to restore in WLED (Security & Updates). */
 function saveBackup() {
-  const blob = new Blob([ backup.value ], { type: "application/json" });
+  const held = backup.value;
+  if (!held) return;
+  const blob = new Blob([ held.presets ], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `presets-${hostOf(origin.value)}-${new Date().toISOString().split("T")[0]}.json`;
+  link.download = `presets-${held.host}-${new Date().toISOString().split("T")[0]}.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+// `busy` too: while an install runs the panel shows no other tab, as one picked from behind the install's dialog (by
+// keyboard: AppModal doesn't trap the focus) would hide the dialog with this tab's panel.
+defineExpose({ showList, busy });
 </script>

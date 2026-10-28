@@ -49,3 +49,35 @@ export function momentEffects(effects: readonly IWled[], trigger: string): numbe
 export function hasRestingLight(effects: readonly IWled[]): boolean {
   return effects.some(effect => effect.enabled && triggerList(effect.triggers).includes(RESTING_TRIGGER));
 }
+
+/**
+ * What a moment's tile in components/Settings/Wled/KeyMoments.vue shows of the effects on its trigger. Spec:
+ * docs/superpowers/specs/2026-10-28-wled-tabs-design.md, §2.
+ */
+export interface MomentTile {
+  /** The effects on the trigger, as momentEffects gives them: their indexes in the list, in its order. */
+  indexes: number[];
+  /** The index of the effect the tile names; none while no effect is on the trigger. */
+  shown?: number;
+  /** Every effect on the trigger is switched off, so the tile is dimmed as a row is. False with no effect at all. */
+  off: boolean;
+}
+
+/**
+ * The tile of the moment whose trigger is `trigger`. It names the first effect on the trigger that is switched on, as a
+ * switched-off effect never plays (the runtime's pickEffect skips it), and the first of them all when none is.
+ */
+export function momentTile(effects: readonly IWled[], trigger: string): MomentTile {
+  const indexes = momentEffects(effects, trigger);
+  const on = indexes.find(index => effects[index].enabled);
+  return { indexes, shown: on ?? indexes[0], off: indexes.length > 0 && on === undefined };
+}
+
+/**
+ * Whether KeyMoments.vue warns that there is no resting light (an amber tile, and a note under the tiles): `effects`
+ * has effects, but none that is a resting light (hasRestingLight). An empty set misses nothing, as its empty list
+ * offers the starter set first.
+ */
+export function restingLightMissing(effects: readonly IWled[]): boolean {
+  return effects.length > 0 && !hasRestingLight(effects);
+}

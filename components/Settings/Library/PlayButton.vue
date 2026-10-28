@@ -2,7 +2,7 @@
   <button
     :aria-label="playing ? t('library.stopNamed', { name: label }) : t('library.playNamed', { name: label })"
     class="adt-play"
-    :class="[{ 'is-playing': playing, 'is-lg': large }]"
+    :class="[{ 'is-playing': playing, 'is-lg': large, 'is-sm': small }]"
     :disabled="disabled"
     :title="playing ? t('library.stop') : shownTitle"
     type="button"
@@ -25,11 +25,14 @@ const props = withDefaults(defineProps<{
   playing?: boolean;
   /** As tall as a text field, beside one. */
   large?: boolean;
+  /** As small as the design system's xs button, beside a name in a tile. */
+  small?: boolean;
   disabled?: boolean;
 }>(), {
   title: undefined,
   playing: false,
   large: false,
+  small: false,
   disabled: false,
 });
 

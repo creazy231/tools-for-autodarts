@@ -2,25 +2,213 @@
   <template v-if="!$attrs['data-feature-index']">
     <!-- Settings Panel -->
     <!--
-      Visible overflow, or the list's heading could not stick: a container that
-      clips is a scroll container of its own, and the heading would stick to it
-      rather than to the dialog that actually scrolls.
+      Visible overflow, or the list's heading and the tab bar could not stick: a
+      container that clips is a scroll container of its own, and they would stick
+      to it rather than to the dialog that actually scrolls.
     -->
-    <div v-if="config" class="adt-container !overflow-visible">
+    <div v-if="config" ref="panel" class="adt-container !overflow-visible" :style="{ '--adt-sticky-top': `${tabBarHeight}px` }">
       <div class="relative z-10 pr-2 text-[var(--ad-text-secondary)]">
-        <PacksOverview @open="openPacks" />
+        <!--
+          The tab bar stays in view while a tab scrolls under it, one pixel above the dialog's edge as the list's
+          heading is. That heading sticks right under it: --adt-sticky-top is the bar's height, and it carries its unit.
 
-        <!-- The panel's full width, so the sentence keeps to one line where it can, and breaks into two even lines where it can't. -->
-        <p class="mb-6 text-balance">
-          {{ t("wled.intro") }}
-        </p>
+          Below sm the four tabs don't fit and the nav scrolls sideways. Its scrollbar is hidden: a classic one (Windows,
+          Linux) grew the bar from 35 to 50 px, and the bar's height is the offset the heading sticks at. A fade at the
+          nav's right edge says there is more to swipe. It lies over a spacer after the last tab, and a tab that is
+          scrolled into view (by focus, say) stops short of the edge by as much (scroll-padding), so no tab in view is
+          under it. The spacer is a box of its own, which counts as scrollable overflow in every engine; the end padding
+          of a scroller has not always been counted.
+        -->
+        <div
+          ref="tabBar"
+          class="sticky -top-px z-30 bg-[var(--ad-surface-overlay)] pt-px [&_nav::-webkit-scrollbar]:hidden max-sm:[&_nav::after]:w-8 max-sm:[&_nav::after]:shrink-0 max-sm:[&_nav::after]:content-[''] [&_nav]:[scrollbar-width:none] max-sm:[&_nav]:scroll-pr-8 max-sm:[&_nav]:[-webkit-mask-image:linear-gradient(90deg,#000_calc(100%_-_2rem),transparent)] max-sm:[&_nav]:[mask-image:linear-gradient(90deg,#000_calc(100%_-_2rem),transparent)]"
+        >
+          <AppTabs v-model="tabIndex" :id-prefix="TAB_ID_PREFIX" :tabs="tabLabels" size="sm">
+            <!--
+              The star, the number of packs and the dot are not part of a tab's name: they are hidden from a screen reader,
+              which hears "Animation packs", and the dot's meaning is said in words. A block-level flex: an inline one is
+              aligned by its first item's baseline, which for the star is its bottom edge, and that would set the label
+              higher than the others and the whole bar taller.
+            -->
+            <template #tab="{ tab: label, index }">
+              <span v-if="WLED_TABS[index] === 'packs'" class="flex items-center gap-1.5">
+                <span aria-hidden="true" class="icon-[material-symbols--star-shine-rounded] ![background:var(--ad-gradient-brand)]" />
+                {{ label }}
+                <span v-if="packCount > 0" aria-hidden="true" class="font-semibold text-[var(--ad-text-muted)]">{{ packCount }}</span>
+              </span>
+              <span v-else-if="WLED_TABS[index] === 'device' && deviceStatus !== 'none'" class="flex items-center gap-1.5">
+                {{ label }}
+                <span
+                  aria-hidden="true"
+                  class="size-2 shrink-0 rounded-full"
+                  :class="deviceStatus === 'ok' ? 'bg-[var(--ad-green-500)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--ad-green-500)_16%,transparent)]' : 'bg-[var(--ad-warning)]'"
+                />
+                <span class="sr-only">{{ deviceStatus === "ok" ? t("wled.tabs.deviceOk") : t("wled.tabs.deviceWarn") }}</span>
+              </span>
+              <template v-else>
+                {{ label }}
+              </template>
+            </template>
+          </AppTabs>
+        </div>
 
-        <DeviceCard />
+        <!--
+          All four tabs stay mounted and are shown with v-show, as the one-page panel mounted everything: Your WLED
+          reads the device as the dialog opens, and no tab loses its state when another is picked. A panel's id is
+          the one AppTabs points its tab at, and the tab's is its label (tabId, panelId: both by the tab's place in
+          WLED_TABS), so each tab controls its panel and each panel is named by its tab, whatever the order.
+        -->
+        <div v-show="tab === 'effects'" :id="panelId('effects')" :aria-labelledby="tabId('effects')" class="mt-6" role="tabpanel">
+          <!--
+            A first run's banner: the new effects, the starter set and the packs have no address to go to (none stored,
+            none that an effect names), and the set viewed has no effect. Someone with effects is past this, a list of
+            URL effects included: it has no usual address (usualAddress finds one only among preset and Colour & effect
+            effects). Set up shows the Your WLED tab and takes the focus to it (showTab): the button that was pressed
+            goes with this panel.
+          -->
+          <AppAlert v-if="!yourWled() && !effects.length" class="mb-6" :title="t('wled.setup.title')" variant="warning">
+            {{ t("wled.setup.body") }}
+            <template #action>
+              <AppButton @click="showTab('device')" auto size="sm">
+                {{ t("wled.setup.button") }}
+              </AppButton>
+            </template>
+          </AppAlert>
 
-        <section class="mb-10">
-          <h3 class="adt-section-title">
-            {{ t("wled.sections.options") }}
-          </h3>
+          <KeyMoments
+            @add="openAddEffectModal"
+            @edit="editEffect"
+            @play="sendEffect(effects[$event])"
+            @show="showMoment"
+            @starter="createStarterSet"
+            :effects="effects"
+            :sending="sending"
+            :set="several ? viewedLabel : undefined"
+            :starting="makingStarter"
+          />
+
+          <!-- Right above the list it switches, so the pills read as the list's own. -->
+          <LibrarySets
+            @create="createSet"
+            @delete="deleteSet"
+            @rename="renameSet"
+            @use="useSet"
+            v-model="viewedId"
+            :sets="sets"
+            compact
+            feature="wledFx"
+          />
+
+          <!-- Keyed by the set it shows, so each set opens with its filters on All. The search and the pill are the panel's (listQuery, listFilter), and empty with the set. -->
+          <LibrarySection
+            @reorder="moveEffect"
+            ref="listSection"
+            :key="viewed?.id"
+            v-model:filter="listFilter"
+            v-model:query="listQuery"
+            class="scroll-mt-[var(--adt-sticky-top,0px)]"
+            :empty-text="t('wled.list.emptyText')"
+            :empty-title="t('wled.list.emptyTitle')"
+            :entries="entries"
+            :search-placeholder="t('wled.list.searchPlaceholder')"
+            :title="libraryTitle"
+            empty-icon="icon-[material-symbols--lightbulb-outline-rounded]"
+          >
+            <template #actions>
+              <AppMenu :items="moreActions">
+                <template #trigger="{ open, toggle }">
+                  <button @click="toggle" :aria-expanded="open" :aria-label="t('library.moreActions')" class="adt-icon-btn" :title="t('library.more')" type="button">
+                    <span class="icon-[material-symbols--more-horiz]" />
+                  </button>
+                </template>
+              </AppMenu>
+              <AppMenu :items="addActions">
+                <template #trigger="{ open, toggle }">
+                  <AppButton @click="toggle" :aria-expanded="open" auto size="sm" type="primary">
+                    <span class="flex items-center gap-1">
+                      <span class="icon-[material-symbols--add-rounded] text-lg" />
+                      {{ t("common.add") }}
+                      <span class="icon-[material-symbols--expand-more-rounded] -mr-1 text-lg" />
+                    </span>
+                  </AppButton>
+                </template>
+              </AppMenu>
+            </template>
+
+            <template #default="{ entries: shown, filtering, query }">
+              <LibraryItem
+                @delete="removeEffect(entry.index)"
+                @edit="editEffect(entry.index)"
+                @toggle="effects[entry.index].enabled = $event"
+                v-for="entry in shown"
+                :key="stableKey(effects[entry.index])"
+                :data-index="entry.index"
+                :draggable="!filtering"
+                :enabled="entry.enabled"
+                :query="query"
+                :title="entry.name"
+                :triggers="entry.triggers"
+              >
+                <template #lead>
+                  <!-- Playing while it is on its way, up to the send's timeout: a second press waits for it. -->
+                  <PlayButton @click="sendEffect(effects[entry.index])" :label="entry.name" :playing="sending.includes(stableKey(effects[entry.index]))" :title="t('wled.list.send')" />
+                </template>
+                <template #meta>
+                  <PresetPreview :still="!entry.enabled" :target="previewTargets[entry.index]" variant="row" />
+                  <!-- A Colour & effect has no preview: a dot in its colour, which is what it is, not a state. -->
+                  <span v-if="looks[entry.index]" aria-hidden="true" class="size-2.5 shrink-0 rounded-full ring-1 ring-inset ring-white/15" :style="{ backgroundColor: dotColor(looks[entry.index]) }" />
+                  <span v-else class="shrink-0 text-sm" :class="[TYPE_ICONS[effects[entry.index].type]]" />
+                  <span class="truncate">{{ describe(effects[entry.index], looks[entry.index]) }}</span>
+                </template>
+              </LibraryItem>
+            </template>
+
+            <!-- An empty list's first step, in blue beside the library's Add as before: the starter set, then the other ways to add effects. -->
+            <template #empty>
+              <AppButton @click="createStarterSet" :loading="makingStarter" auto type="primary">
+                {{ t("wled.starter.label") }}
+              </AppButton>
+              <AppButton @click="openAddEffectModal" auto>
+                {{ t("wled.add.effect.label") }}
+              </AppButton>
+              <AppButton @click="openImportCSVModal" auto>
+                {{ t("wled.add.csv.label") }}
+              </AppButton>
+              <AppButton @click="showPacks" auto>
+                {{ t("wled.add.packs.label") }}
+              </AppButton>
+            </template>
+          </LibrarySection>
+        </div>
+
+        <div v-show="tab === 'packs'" :id="panelId('packs')" :aria-labelledby="tabId('packs')" class="mt-6" role="tabpanel">
+          <!--
+            A whole pack's Done shows the Effects tab, on the pack's set (`added` made it the one viewed), and takes the
+            focus to that tab's button, as the Done that was pressed is gone with its dialog.
+          -->
+          <PacksTab @added="showAddedSet" @done="showTab('effects')" ref="packsTab" :target-set="viewed?.id ?? ''" />
+        </div>
+
+        <div v-show="tab === 'device'" :id="panelId('device')" :aria-labelledby="tabId('device')" class="mt-6" role="tabpanel">
+          <DeviceCard @status="deviceStatus = $event" />
+
+          <!--
+            What comes after the address, while no set has an effect (every set counts, not only the one viewed): the
+            Effects tab, where the starter set is the empty list's first button and the packs are in the Add menu. The
+            link takes the focus to that tab (showTab): the link that was pressed goes with this panel.
+          -->
+          <AppAlert v-if="!sets.some(set => set.items.length)" class="mt-4" variant="info">
+            <AppTrans path="wled.device.next">
+              <template #effects>
+                <button @click="showTab('effects')" class="font-semibold text-[var(--ad-text-primary)] underline underline-offset-2" type="button">
+                  {{ t("wled.tabs.effects") }}
+                </button>
+              </template>
+            </AppTrans>
+          </AppAlert>
+        </div>
+
+        <div v-show="tab === 'options'" :id="panelId('options')" :aria-labelledby="tabId('options')" class="mt-6" role="tabpanel">
           <OptionRow
             :description="t('wled.onlyOnce.description')"
             :title="t('wled.onlyOnce.title')"
@@ -36,105 +224,7 @@
           <OptionRow :description="t('wled.gameModes.description')" :title="t('gameModes.title')">
             <GameModesField v-model="config.wledFx.disabledGameModes" :intro="t('wled.gameModes.intro')" feature="wledFx" />
           </OptionRow>
-        </section>
-
-        <KeyMoments
-          @add="openAddEffectModal"
-          @edit="editEffect"
-          @play="sendEffect(effects[$event])"
-          @starter="createStarterSet"
-          :effects="effects"
-          :sending="sending"
-          :starting="makingStarter"
-        />
-
-        <!-- Right above the list it switches, so the pills read as the list's own. -->
-        <LibrarySets
-          @create="createSet"
-          @delete="deleteSet"
-          @rename="renameSet"
-          @use="useSet"
-          v-model="viewedId"
-          :sets="sets"
-          feature="wledFx"
-        />
-
-        <!-- Keyed by the set it shows, so each set opens unsearched. -->
-        <LibrarySection
-          @reorder="moveEffect"
-          :key="viewed?.id"
-          :empty-text="t('wled.list.emptyText')"
-          :empty-title="t('wled.list.emptyTitle')"
-          :entries="entries"
-          :search-placeholder="t('wled.list.searchPlaceholder')"
-          :title="libraryTitle"
-          empty-icon="icon-[material-symbols--lightbulb-outline-rounded]"
-        >
-          <template #actions>
-            <AppMenu :items="moreActions">
-              <template #trigger="{ open, toggle }">
-                <button @click="toggle" :aria-expanded="open" :aria-label="t('library.moreActions')" class="adt-icon-btn" :title="t('library.more')" type="button">
-                  <span class="icon-[material-symbols--more-horiz]" />
-                </button>
-              </template>
-            </AppMenu>
-            <AppMenu :items="addActions">
-              <template #trigger="{ open, toggle }">
-                <AppButton @click="toggle" :aria-expanded="open" auto size="sm" type="primary">
-                  <span class="flex items-center gap-1">
-                    <span class="icon-[material-symbols--add-rounded] text-lg" />
-                    {{ t("common.add") }}
-                    <span class="icon-[material-symbols--expand-more-rounded] -mr-1 text-lg" />
-                  </span>
-                </AppButton>
-              </template>
-            </AppMenu>
-          </template>
-
-          <template #default="{ entries: shown, filtering, query }">
-            <LibraryItem
-              @delete="removeEffect(entry.index)"
-              @edit="editEffect(entry.index)"
-              @toggle="effects[entry.index].enabled = $event"
-              v-for="entry in shown"
-              :key="stableKey(effects[entry.index])"
-              :data-index="entry.index"
-              :draggable="!filtering"
-              :enabled="entry.enabled"
-              :query="query"
-              :title="entry.name"
-              :triggers="entry.triggers"
-            >
-              <template #lead>
-                <!-- Playing while it is on its way, up to the send's timeout: a second press waits for it. -->
-                <PlayButton @click="sendEffect(effects[entry.index])" :label="entry.name" :playing="sending.includes(stableKey(effects[entry.index]))" :title="t('wled.list.send')" />
-              </template>
-              <template #meta>
-                <PresetPreview :still="!entry.enabled" :target="previewTargets[entry.index]" variant="row" />
-                <!-- A Colour & effect has no preview: a dot in its colour, which is what it is, not a state. -->
-                <span v-if="looks[entry.index]" aria-hidden="true" class="size-2.5 shrink-0 rounded-full ring-1 ring-inset ring-white/15" :style="{ backgroundColor: dotColor(looks[entry.index]) }" />
-                <span v-else class="shrink-0 text-sm" :class="[TYPE_ICONS[effects[entry.index].type]]" />
-                <span class="truncate">{{ describe(effects[entry.index], looks[entry.index]) }}</span>
-              </template>
-            </LibraryItem>
-          </template>
-
-          <!-- An empty list's first step, in blue beside the library's Add as before: the starter set, then the other ways to add effects. -->
-          <template #empty>
-            <AppButton @click="createStarterSet" :loading="makingStarter" auto type="primary">
-              {{ t("wled.starter.label") }}
-            </AppButton>
-            <AppButton @click="openAddEffectModal" auto>
-              {{ t("wled.add.effect.label") }}
-            </AppButton>
-            <AppButton @click="openImportCSVModal" auto>
-              {{ t("wled.add.csv.label") }}
-            </AppButton>
-            <AppButton @click="openPacks" auto>
-              {{ t("wled.add.packs.label") }}
-            </AppButton>
-          </template>
-        </LibrarySection>
+        </div>
       </div>
     </div>
 
@@ -305,8 +395,6 @@
       </template>
     </AppModal>
 
-    <PacksDialog @added="showAddedSet" @close="showPacks = false" :show="showPacks" :start="packStart" :target-set="viewed?.id ?? ''" />
-
     <AppNotification
       @close="hideNotification"
       :show="notification.show"
@@ -360,6 +448,7 @@ import AppNotification from "../AppNotification.vue";
 import AppNumberInput from "../AppNumberInput.vue";
 import AppRadioGroup from "../AppRadioGroup.vue";
 import AppSelect from "../AppSelect.vue";
+import AppTabs from "../AppTabs.vue";
 import AppTextarea from "../AppTextarea.vue";
 import AppToggle from "../AppToggle.vue";
 import AppTrans from "../AppTrans.vue";
@@ -376,16 +465,17 @@ import DeviceCard from "./Wled/DeviceCard.vue";
 import KeyMoments from "./Wled/KeyMoments.vue";
 import LookFields from "./Wled/LookFields.vue";
 import PresetPreview from "./Wled/PresetPreview.vue";
-import PacksDialog from "./Wled/PacksDialog.vue";
-import PacksOverview from "./Wled/PacksOverview.vue";
+import PacksTab from "./Wled/PacksTab.vue";
 
 import type { MessageKey, Params } from "@/utils/i18n";
-import type { LibraryEntry } from "@/utils/library-search";
+import type { LibraryEntry, LibraryFilter } from "@/utils/library-search";
 import type { WledEffectDraft, WledEffectKind } from "@/utils/wled-dialog";
+import type { DeviceDot, WledTab } from "@/utils/wled-panel";
 
 import { useNotification } from "@/composables/useNotification";
 import { tryEffect } from "@/entrypoints/match.content/wled";
 import { getAuthToken } from "@/utils/helpers";
+import { listLibrarySets } from "@/utils/library-sets";
 import { localNetworkPermission } from "@/utils/local-network";
 import { type IWled, type IWledLook, WledType } from "@/utils/storage";
 import { tokenAccount } from "@/utils/team-room";
@@ -396,6 +486,8 @@ import { effectDraftOf, newEffectDraft, rgbToHex, savedEffect, switchedEffectDra
 import { MAX_DURATION_S, durationMs } from "@/utils/wled-duration";
 import { lookOf } from "@/utils/wled-look";
 import { RESTING_TRIGGER, hasRestingLight, triggerList } from "@/utils/wled-moments";
+import { loadPackIndex } from "@/utils/wled-pack-catalog";
+import { WLED_TABS, firstTab } from "@/utils/wled-panel";
 import { type PresetRef, deviceOrigin, presetNames, presetRef } from "@/utils/wled-preview";
 import { addStarterSet, starterEffects } from "@/utils/wled-starter";
 
@@ -403,6 +495,7 @@ const emit = defineEmits([ "toggle" ]);
 useStorage("adt:active-settings", "wled-fx");
 
 const { t } = useI18n();
+const attrs = useAttrs();
 
 /**
  * `WledType` is what an effect is stored as and what a CSV line names it by: only the labels are said in the language.
@@ -430,6 +523,17 @@ const TYPE_ICONS: Record<WledType, string> = {
   [WledType.PRESET]: "icon-[material-symbols--lightbulb-outline-rounded]",
   [WledType.URL]: "icon-[material-symbols--link-rounded]",
   [WledType.API]: "icon-[material-symbols--data-object-rounded]",
+};
+
+/** The prefix of the ids AppTabs gives its tabs (`<prefix>-tab-<index>`) and points them at (`<prefix>-panel-<index>`). */
+const TAB_ID_PREFIX = "wled";
+
+/** The tab bar's labels. `WLED_TABS` (utils/wled-panel.ts) gives the tabs and their order. */
+const TAB_LABELS: Record<WledTab, MessageKey> = {
+  effects: "wled.tabs.effects",
+  packs: "wled.tabs.packs",
+  device: "wled.tabs.device",
+  options: "wled.tabs.options",
 };
 
 const { config } = useConfig();
@@ -478,10 +582,27 @@ const csvImportPlaceholder = ref(
 // Delete all modal
 const showDeleteAllModal = ref(false);
 
-// Animation packs
-const showPacks = ref(false);
-/** The pack whose page the dialog opens on, by its id: "" is the list of packs. */
-const packStart = ref("");
+// The tabs
+/** The tab shown: Effects, until the config has loaded and says whether this is a first run (utils/wled-panel.ts). */
+const tab = ref<WledTab>("effects");
+/** What *Your WLED* has found out, for the dot after its tab's label. */
+const deviceStatus = ref<DeviceDot>("none");
+/** How many packs the catalog holds, for the Animation packs tab's label. */
+const packCount = ref(0);
+/** The list's search. The panel holds it, not the list, so that what lies outside the list can fill it, and showing another set can empty it. */
+const listQuery = ref("");
+/** The list's picked pill, held for the same reason: a key moment shown in the list puts it back on All, or the list could hide the moment's effects. */
+const listFilter = ref<LibraryFilter>("all");
+const panel = ref<HTMLElement>();
+const tabBar = ref<HTMLElement>();
+const listSection = ref<InstanceType<typeof LibrarySection>>();
+const packsTab = ref<InstanceType<typeof PacksTab>>();
+/** The tab bar's height, border and padding too: what the list's heading sticks below, so it sticks under the bar and not behind it. */
+const { height: tabBarHeight } = useElementSize(tabBar, undefined, { box: "border-box" });
+/** Where each tab's scroll was left, while the panel is open: a tab shown for the first time starts at the top. */
+const scrollTops = new Map<WledTab, number>();
+/** The tab whose place the dialog's body is to be scrolled to, once the render that shows it is done. */
+let restoreFor: WledTab | undefined;
 
 /** The starter set is being made, until the device has been read: a second press meanwhile makes no second set. */
 const makingStarter = ref(false);
@@ -498,6 +619,21 @@ const {
 } = useLibrarySets("wledFx", { notify: showNotification, closeDialogs });
 
 const libraryTitle = computed(() => (several.value ? t("library.sets.wledFx.listTitle", { set: viewedLabel.value }) : t("wled.list.title")));
+
+const tabLabels = computed(() => WLED_TABS.map(id => t(TAB_LABELS[id])));
+/**
+ * AppTabs counts its tabs: the one shown is the entry of `WLED_TABS` at that index. No other tab while the Animation
+ * packs tab puts a pack, or one of its animations, on the WLED: the install's dialog lies over the bar, but AppModal
+ * doesn't trap the keyboard's focus, and a tab picked from behind it would hide the dialog with the packs' panel, and
+ * with it what keeps the settings from closing mid-install.
+ */
+const tabIndex = computed({
+  get: () => WLED_TABS.indexOf(tab.value),
+  set: (index: number) => {
+    if (packsTab.value?.busy) return;
+    tab.value = WLED_TABS[index];
+  },
+});
 
 /** The preset each listed effect plays, for its preview: none for a link to anything but a preset. */
 const previewTargets = computed(() => effects.value.map(effect => presetRef(effect)));
@@ -541,7 +677,7 @@ const availablePresetsOptions = computed(() => presetChoices.value.map(choice =>
 })));
 
 const addActions = computed(() => [
-  { label: t("wled.add.packs.label"), hint: t("wled.add.packs.hint"), icon: "icon-[material-symbols--library-add-outline-rounded]", action: openPacks },
+  { label: t("wled.add.packs.label"), hint: t("wled.add.packs.hint"), icon: "icon-[material-symbols--library-add-outline-rounded]", action: showPacks },
   { label: t("wled.starter.label"), hint: t("wled.starter.hint"), icon: "icon-[material-symbols--auto-awesome-outline-rounded]", disabled: makingStarter.value, action: createStarterSet },
   { label: t("wled.add.effect.label"), hint: t("wled.add.effect.hint"), icon: "icon-[material-symbols--add-rounded]", action: openAddEffectModal },
   { label: t("wled.add.csv.label"), hint: t("wled.add.csv.hint"), icon: "icon-[material-symbols--content-paste-rounded]", action: openImportCSVModal },
@@ -564,6 +700,50 @@ const moreActions = computed(() => [
     action: openDeleteAllModal,
   },
 ]);
+
+onMounted(async () => {
+  // The feature's card on the settings page is this component too, and has no tab bar to count the packs in.
+  if (attrs["data-feature-index"]) return;
+  const index = await loadPackIndex();
+  packCount.value = index?.packs.length ?? 0;
+});
+
+// Which tab opens is decided once, when the config has loaded: Effects, except on a first run, which starts with the
+// address on Your WLED (utils/wled-panel.ts). Every set counts for having effects, not only the one viewed.
+whenever(config, (loaded) => {
+  tab.value = firstTab({
+    address: yourWled(),
+    hasEffects: listLibrarySets(toRaw(loaded.wledFx), "effects").some(set => set.items.length > 0),
+  });
+}, { immediate: true, once: true });
+
+// The dialog's body is what scrolls, and all four tabs share it: each tab keeps its place while the panel is open. The
+// old tab's place is read before the render that hides it (this pre-flush watch), and the new one's is set by that
+// render's own `updated` hook, in the same flush, once v-show has shown the new panel. Not by a `flush: "post"` watch:
+// it runs before the directives' hooks, so the old panel would still be showing, and a place on a tab taller than the
+// one that was showing would be cut to that one's height. And not after an `await nextTick()` in the watch: that
+// continuation runs after the one of a caller that shows a tab and scrolls once the DOM is updated
+// (`tab.value = x; await nextTick(); …`), and would overwrite its scroll.
+watch(tab, (now, before) => {
+  const body = dialogBody();
+  if (body) scrollTops.set(before, body.scrollTop);
+  restoreFor = now;
+});
+
+onUpdated(() => {
+  if (!restoreFor) return;
+  const body = dialogBody();
+  if (body) body.scrollTop = scrollTops.get(restoreFor) ?? 0;
+  restoreFor = undefined;
+});
+
+// The list is keyed by the set it shows, which would reset a search and a pill of its own but not the ones the panel holds.
+watch(() => viewed.value?.id, () => {
+  listQuery.value = "";
+  listFilter.value = "all";
+  // A set changed from another tab (a pack's, which Done then shows) opens the Effects tab at its top: the place it was left at belongs to the old set's list.
+  if (tab.value !== "effects") scrollTops.delete("effects");
+});
 
 // Once the typing has stopped, not on every key: each read goes to the device.
 watchDebounced(() => [ newEffect.value.url, newEffect.value.kind ], async () => {
@@ -617,13 +797,60 @@ function openImportCSVModal() {
   csvError.value = null;
 }
 
-/** The packs dialog: on a pack's page when its tile was clicked, else on the list of packs. Menus call it with nothing of theirs. */
-function openPacks(pack?: unknown) {
-  packStart.value = typeof pack === "string" ? pack : "";
-  showPacks.value = true;
+/** AppTabs' id for a tab's button, by the tab's place in `WLED_TABS`: a reordering moves the tab and its panel together. */
+function tabId(id: WledTab): string {
+  return `${TAB_ID_PREFIX}-tab-${WLED_TABS.indexOf(id)}`;
 }
 
-/** A pack's set was added or brought up to date: the list shows it. */
+/** The id AppTabs points a tab at, for the panel that shows it (see tabId). */
+function panelId(id: WledTab): string {
+  return `${TAB_ID_PREFIX}-panel-${WLED_TABS.indexOf(id)}`;
+}
+
+/** The settings dialog's body, which scrolls the panel, and which its sticky parts stick to. */
+function dialogBody(): Element | null | undefined {
+  return panel.value?.closest(".adt-modal-body");
+}
+
+/**
+ * Shows a tab from outside the bar, such as a button in a panel or an item of a menu, and moves the focus to the tab's
+ * button once the DOM is updated: the button that was pressed may be in the panel this hides, and focus on an element
+ * that is gone is focus lost to the page. The bar's own search, not document.getElementById: the page is in a shadow root.
+ * Nothing changes while the Animation packs tab installs, as for the bar (tabIndex).
+ */
+async function showTab(id: WledTab) {
+  if (packsTab.value?.busy) return;
+  tab.value = id;
+  await nextTick();
+  tabBar.value?.querySelector<HTMLElement>(`#${tabId(id)}`)?.focus();
+}
+
+/** The Animation packs tab, from the Add menu and the empty list, at its list of packs: where both say they lead. */
+function showPacks() {
+  showTab("packs");
+  packsTab.value?.showList();
+}
+
+/**
+ * A key moment's several effects, shown in the list: its pill goes back to All and its search is set to the moment's
+ * trigger (a pill left on Off or on another kind of trigger would hide some or all of them), and once the list has
+ * narrowed to it, the list scrolls to just under the tab bar (the section's scroll margin). Smoothly, unless the person
+ * has asked for less motion. The focus follows to the list's heading: left on the tile that was pressed, it would be
+ * off screen, and a screen reader would say nothing. No tab changes, so the scroll the panel restores on a change of
+ * tab does not apply.
+ */
+async function showMoment(trigger: string) {
+  listFilter.value = "all";
+  listQuery.value = trigger;
+  await nextTick();
+  listSection.value?.$el.scrollIntoView({
+    block: "start",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+  listSection.value?.focusHeading();
+}
+
+/** A pack's set was added or brought up to date, or an animation of a pack went into a set: the list shows that set. */
 function showAddedSet(id: string) {
   viewedId.value = id;
 }

@@ -5,9 +5,16 @@ export default {
   // Shorter than the English: the card's text sits in a column of two thirds of a card of fixed height.
   card: "WLED-Effekte (oder andere Links) bei gameon, takeout und Matchgewinn abspielen.",
   imageAlt: "WLED-Effekte",
-  intro: "Lässt bei Spielereignissen deine WLED-Streifen leuchten oder ruft einen beliebigen anderen Link auf. Jeder Effekt wird bei den Triggern abgespielt, die du ihm gibst.",
+  // The last two are what a screen reader says after the label of Dein WLED for its dot.
+  tabs: {
+    effects: "Effekte",
+    packs: "Animationspakete",
+    device: "Dein WLED",
+    options: "Optionen",
+    deviceOk: "antwortet",
+    deviceWarn: "bitte prüfen",
+  },
   device: {
-    title: "Dein WLED",
     intro: "Gib seine Adresse einmal ein: Neue Effekte, das Starter-Set und die Animationspakete nutzen sie.",
     label: "Adresse",
     // The same word as the English and a word of the language, as the effect dialog's Test.
@@ -25,9 +32,7 @@ export default {
     move: { one: "{count} Effekt geht noch an {from}.", other: "{count} Effekte gehen noch an {from}." },
     moveButton: "Auf {to} umstellen",
     moved: { one: "{count} Effekt geht jetzt an {to}.", other: "{count} Effekte gehen jetzt an {to}." },
-  },
-  sections: {
-    options: "Optionen",
+    next: "Wähle danach deine Effekte unter {effects}: Das Starter-Set legt mit einem Klick sechs an, oder füge ein Animationspaket für eine Matrix hinzu.",
   },
   onlyOnce: {
     title: "Laufenden Effekt nicht neu starten",
@@ -41,9 +46,18 @@ export default {
     description: "Die Spiele, in denen WLED leuchtet. Lobby- und Turniereffekte werden in jedem Spiel abgespielt.",
     intro: "WLED leuchtet nur in den hier eingeschalteten Spielen.",
   },
+  setup: {
+    title: "Dein WLED hat noch keine Adresse.",
+    body: "Neue Effekte, das Starter-Set und die Animationspakete nutzen sie.",
+    // The site's own word for setting something up (onboarding.step5.setUp: LENS einrichten).
+    button: "Einrichten",
+  },
   moments: {
     title: "Wichtige Momente",
-    intro: "Für diese Momente richten die meisten ihre Lichter ein. Alles andere steht in der Liste darunter.",
+    titleIn: "Wichtige Momente in {set}",
+    // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: festgelegt), as set says it.
+    count: "{set} von {total} festgelegt",
+    more: "+{count}",
     rest: {
       title: "Grundlicht",
       // A turn is the site's Aufnahme, as in keepTurnEffect.
@@ -73,9 +87,11 @@ export default {
     },
     // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: festgelegt).
     set: "Festlegen",
-    edit: "Bearbeiten",
-    // One more effect for a moment that has some, as the Dutch "Nog een toevoegen".
-    add: "Noch einen hinzufügen",
+    tile: {
+      set: "{moment}: Effekt festlegen",
+      edit: "{moment}: {name} bearbeiten",
+      show: { one: "{moment}: {count} Effekt in der Liste anzeigen", other: "{moment}: {count} Effekte in der Liste anzeigen" },
+    },
     noRest: "Ohne Grundlicht bleibt jeder Effekt an, bis der nächste kommt.",
   },
   list: {
@@ -120,7 +136,7 @@ export default {
       match: "Match gewonnen",
       after: "Nach dem Match",
     },
-    // Dein WLED is the card's title: two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
+    // Dein WLED is the tab's name (tabs.device): two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
     needsDevice: "Gib zuerst unter Dein WLED seine Adresse ein.",
     // To create a set is the site's erstellen (glossary, the libraries' sets).
     unreachable: "Unter {address} hat nichts geantwortet, darum konnte das Starter-Set nicht erstellt werden.",
@@ -233,27 +249,22 @@ export default {
     empty: "Preset {preset} ändert nichts, was sich zeigen ließe.",
   },
   packs: {
-    section: {
-      title: "Animationspakete",
-      intro: "Fertige Animationen für LED-Matrizen, direkt auf dein WLED-Gerät: ein ganzes Paket als eigenes Effekt-Set oder einzelne in deine Sets.",
-      browse: "Pakete ansehen",
-    },
+    intro: "Fertige Animationen für LED-Matrizen, direkt auf dein WLED-Gerät: ein ganzes Paket als eigenes Effekt-Set oder einzelne in deine Sets.",
     dialog: {
       title: "Animationspakete",
-      intro: "Wähle ein Paket und die Größe deiner Matrix. Tools überträgt die Animationen als Presets auf dein WLED-Gerät und legt ihre Effekte in Tools an: ein ganzes Paket als eigenes Effekt-Set oder einzelne Animationen in dem Effekt-Set, das du gerade bearbeitest.",
     },
     device: {
-      label: "Dein WLED-Gerät",
       hint: "Gib die Adresse deines WLED-Geräts ein, um Animationen hinzuzufügen.",
       reading: "Dein WLED-Gerät wird gesucht …",
-      found: "{name} · WLED {version} · {size} · {free} kB frei",
-      foundNoRoom: "{name} · WLED {version} · {size}",
+      found: "{address} · {name} · WLED {version} · {size} · {free} kB frei",
+      foundNoRoom: "{address} · {name} · WLED {version} · {size}",
       unreachable: "Unter {address} hat nichts geantwortet. Ist dein WLED-Gerät an und in diesem Netzwerk?",
       notWled: "{address} hat geantwortet, aber nicht als WLED.",
       strip: {
-        one: "Dieses WLED-Gerät steuert einen Streifen mit {count} LED. Die Pakete sind für LED-Matrizen.",
-        other: "Dieses WLED-Gerät steuert einen Streifen mit {count} LEDs. Die Pakete sind für LED-Matrizen.",
+        one: "{address} steuert einen Streifen mit {count} LED. Die Pakete sind für LED-Matrizen.",
+        other: "{address} steuert einen Streifen mit {count} LEDs. Die Pakete sind für LED-Matrizen.",
       },
+      change: "Ändern",
     },
     card: {
       count: { one: "{count} Animation", other: "{count} Animationen" },
@@ -351,7 +362,7 @@ export default {
     sorted: "Die WLED-Effekte wurden nach ihren Triggern sortiert",
     allDeleted: { one: "Der WLED-Effekt wurde gelöscht", other: "Alle {count} WLED-Effekte wurden gelöscht" },
     notSent: "Der Effekt ist nicht angekommen. Prüfe seine Adresse und ob dieses Gerät im selben Netzwerk wie dein WLED ist.",
-    // As the card's device.permissionDenied says it. Dein WLED is the card's title: two words, so unquoted (glossary § 7).
-    notSentBlocked: "Der Effekt ist nicht angekommen: Chrome hält diese Seite von den Geräten in deinem lokalen Netzwerk fern. Wie du es erlaubst, steht oben unter Dein WLED.",
+    // As device.permissionDenied says it, on the tab. Dein WLED is the tab's name (tabs.device): two words, so unquoted (glossary § 7).
+    notSentBlocked: "Der Effekt ist nicht angekommen: Chrome hält diese Seite von den Geräten in deinem lokalen Netzwerk fern. Wie du es erlaubst, steht im Reiter Dein WLED.",
   },
 } satisfies Translation<typeof en>;

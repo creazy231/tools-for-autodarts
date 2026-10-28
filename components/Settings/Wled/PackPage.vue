@@ -7,7 +7,7 @@
       </h3>
     </div>
 
-    <!-- The address field, from the dialog. -->
+    <!-- Where the packs go, from the tab: the line that says what answered there, or the address field (PackDevice). -->
     <slot />
 
     <div>

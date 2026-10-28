@@ -12,7 +12,7 @@ import { layoutOf } from "@/utils/wled-preview";
  * matrix sizes, that Tools puts on the user's WLED as presets and adds to the
  * WLED settings as an effect set. The catalog ships with the extension
  * (public/wled-packs/, built by `yarn wled:packs`), utils/wled-pack-install.ts
- * puts a pack on a device, and components/Settings/Wled/PacksDialog.vue offers
+ * puts a pack on a device, and components/Settings/Wled/PacksTab.vue offers
  * them. Spec: docs/superpowers/specs/2026-10-13-wled-animation-packs-design.md.
  *
  * Nothing here reads, draws or stores, so tsx runs it.

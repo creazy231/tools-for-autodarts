@@ -10,14 +10,24 @@ export default {
   card: "Play WLED effects (or any other link) for events like gameon, takeout, and match wins.",
   /** The card picture's alt. It reads "WLED Effects" as it did before the catalogs, which is not the feature's name (features.wled is "WLED"). */
   imageAlt: "WLED Effects",
-  intro: "Lights your WLED strips, or calls any other link, on game events. Each effect plays on the triggers you give it.",
   /**
-   * *Your WLED*, the card under the intro (components/Settings/Wled/DeviceCard.vue): the user's WLED, typed once, what
+   * The panel's four tabs (components/Settings/Wled.vue), and the two words a screen reader hears after *Your WLED* for
+   * its dot: green is `deviceOk`, amber `deviceWarn` (utils/wled-panel.ts). The dot itself is not read.
+   */
+  tabs: {
+    effects: "Effects",
+    packs: "Animation packs",
+    device: "Your WLED",
+    options: "Options",
+    deviceOk: "answers",
+    deviceWarn: "check it",
+  },
+  /**
+   * *Your WLED*, the tab of that name (components/Settings/Wled/DeviceCard.vue): the user's WLED, typed once, what
    * answers there, a test flash, Chrome's permission for the local network, and moving effects to a new address.
    * `address`, `from` and `to` are addresses as people type them, such as 192.168.0.69.
    */
   device: {
-    title: "Your WLED",
     intro: "Type its address once: new effects, the starter set and the animation packs use it.",
     label: "Address",
     /** The button beside the field: the lights flash for a moment, then show what they showed. */
@@ -38,9 +48,12 @@ export default {
     move: { one: "{count} effect still goes to {from}.", other: "{count} effects still go to {from}." },
     moveButton: "Move to {to}",
     moved: { one: "{count} effect now goes to {to}.", other: "{count} effects now go to {to}." },
-  },
-  sections: {
-    options: "Options",
+    /**
+     * Under the card (components/Settings/Wled.vue, not the card's own) while no effect set has an effect: the way on.
+     * `effects` is a link to the Effects tab, named by tabs.effects, where the starter set is the empty list's first
+     * button and an animation pack one of the Add menu's entries.
+     */
+    next: "Then pick your effects under {effects}: the starter set makes six in one click, or add an animation pack for a matrix.",
   },
   onlyOnce: {
     title: "Don't restart a running effect",
@@ -56,14 +69,30 @@ export default {
     intro: "WLED only lights up in the games switched on here.",
   },
   /**
-   * *Key moments*, between the effect sets and the list (components/Settings/Wled/KeyMoments.vue): a row for each
-   * moment most lights are set up for, with the effects on its trigger. The resting light is the effect on gameon (the
-   * trigger as it is typed). A row's button says set while the moment has no effect, edit while it has one, and add
-   * while it has more.
+   * A first run's banner, above the key moments at the top of the Effects tab (components/Settings/Wled.vue), while
+   * there is no address (none stored, none the effects name) and the set being viewed has no effects. Set up shows the
+   * Your WLED tab (tabs.device), where the address goes.
+   */
+  setup: {
+    title: "Your WLED has no address yet.",
+    body: "New effects, the starter set and the animation packs use it.",
+    button: "Set up",
+  },
+  /**
+   * *Key moments*, the Effects tab's first section (components/Settings/Wled/KeyMoments.vue): a tile for each
+   * moment most lights are set up for, with the effect on its trigger and its play button. The resting light is the
+   * effect on gameon (the trigger as it is typed). One press on the tile does the rest: with no effect it makes a
+   * new one on the moment's trigger, with one it opens that, and with several it shows them in the list, whose search
+   * it sets to the trigger.
    */
   moments: {
     title: "Key moments",
-    intro: "The moments most lights are set up for. Everything else is in the list below.",
+    /** The title while there are two or more effect sets: `set` is the one being viewed, as the list's title says it. */
+    titleIn: "Key moments in {set}",
+    /** At the heading's right: `set` is how many of the `total` moments have an effect in the set being viewed. */
+    count: "{set} of {total} set",
+    /** On a tile whose moment has more effects than the one it names: "+2" for two more. The same in every language. */
+    more: "+{count}",
     rest: {
       title: "Resting light",
       description: "In normal play: at the start of each turn and after every dart without an effect of its own. Effects with a duration come back to it.",
@@ -88,10 +117,19 @@ export default {
       title: "After the match",
       description: "When you leave the match.",
     },
+    /** What a tile with no effect says, beside a plus. */
     set: "Set",
-    edit: "Edit",
-    add: "Add another",
-    /** Under the resting light's line while the set has none that is switched on. */
+    /**
+     * What a screen reader calls a tile's stretched button, whose visible text is only an effect's name, or Set:
+     * `moment` is the moment's name, `name` the effect the tile names. `show` is said of a tile with several effects,
+     * so its "one" is only the form every plural needs.
+     */
+    tile: {
+      set: "{moment}: set an effect",
+      edit: "{moment}: edit {name}",
+      show: { one: "{moment}: show its {count} effect in the list", other: "{moment}: show its {count} effects in the list" },
+    },
+    /** In the warning under the tiles while the set has effects and none of them is a resting light that is switched on. */
     noRest: "Without a resting light, every effect stays on until the next one.",
   },
   list: {
@@ -144,12 +182,12 @@ export default {
       match: "Match won",
       after: "After the match",
     },
-    /** Your WLED is the card at the top of the panel (device.title), whose address the set is made for. */
+    /** Your WLED is the panel's third tab (tabs.device), whose address the set is made for. */
     needsDevice: "Type your WLED's address under Your WLED first.",
     /** `address` is the WLED's as people type it, such as 192.168.0.69. Also said when its list of effects didn't come. */
     unreachable: "Nothing answered at {address}, so the starter set couldn't be made.",
     addedPlaying: "The starter set is in place and plays now.",
-    /** Use this set is library.sets.use, the button under the set pills while the new set is shown. */
+    /** Use this set is library.sets.use, the button on the set pills' row (under them on a narrow screen) while the new set is shown. */
     addedWaiting: "The starter set is in place. Press Use this set to play it.",
     /**
      * The same two while WLED is switched off: its card is the WLED card in the settings, whose switch (off on a new
@@ -218,6 +256,7 @@ export default {
   /** What {player} stands for when an effect is sent from here (its play button, Test) while nobody is signed in. It is shown on the lights. */
   samplePlayer: "Player",
   address: {
+    /** The address field's label: the effect dialog's, and the Animation packs tab's, whose WLED need not be Your WLED. */
     label: "WLED address",
     /** Two example addresses: the same in every language. */
     placeholder: "wled-device.local or 192.168.0.69",
@@ -283,37 +322,42 @@ export default {
     empty: "Preset {preset} changes nothing that can be shown.",
   },
   /**
-   * Animation packs: ready-made animations put on the user's WLED and added as an effect set
-   * (components/Settings/Wled/PacksDialog.vue). A pack's name and description come with the pack, in each language.
-   * A size is written "32 × 8", width × height, in every language.
+   * Animation packs: ready-made animations put on the user's WLED and added as an effect set, in the panel's Animation
+   * packs tab (components/Settings/Wled/PacksTab.vue). A pack's name and description come with the pack, in each
+   * language. A size is written "32 × 8", width × height, in every language.
    */
   packs: {
-    /** The panel's first section, above its intro: the packs, a tile each. */
-    section: {
-      title: "Animation packs",
-      intro: "Ready-made animations for LED matrices, put on your WLED: a whole pack as its own effect set, or single ones into your sets.",
-      browse: "Browse packs",
-    },
+    /** The tab's first line, above where the packs go and the packs. */
+    intro: "Ready-made animations for LED matrices, put on your WLED: a whole pack as its own effect set, or single ones into your sets.",
+    /** The title of the dialogs that put a whole pack, or a single animation, on the WLED. */
     dialog: {
       title: "Animation packs",
-      intro: "Pick a pack and the size of your matrix. Tools puts the animations on your WLED as presets and adds their effects to Tools: a whole pack as an effect set of its own, or single animations into the effect set you're editing.",
     },
-    /** The address field and the line under it, which says what answered there. */
+    /**
+     * Where the packs go, at the top of the tab and of a pack's page: a line that says what answered at the address,
+     * and Change, which opens the address field in its place (labelled address.label, with the same line under it).
+     * While there is no address to use, the field is open, with `hint` under it.
+     */
     device: {
-      label: "Your WLED",
       hint: "Type your WLED's address to add animations.",
       reading: "Looking for your WLED…",
-      /** `name` is the WLED's own name, `version` its WLED version, `size` its matrix ("64 × 8") and `free` its free space in kB. */
-      found: "{name} · WLED {version} · {size} · {free} kB free",
-      /** The same, for a WLED that doesn't say how much room it has. */
-      foundNoRoom: "{name} · WLED {version} · {size}",
+      /**
+       * `address` is the WLED's, such as 192.168.0.227, `name` its own name, `version` its WLED version, `size` its
+       * matrix ("64 × 8") and `free` its free space in kB.
+       */
+      found: "{address} · {name} · WLED {version} · {size} · {free} kB free",
+      /** The same, for a WLED that doesn't say how much room it has. `address` is the WLED's, such as 192.168.0.227. */
+      foundNoRoom: "{address} · {name} · WLED {version} · {size}",
       /** `address` is what was typed, such as 192.168.0.227. */
       unreachable: "Nothing answered at {address}. Is your WLED on and on this network?",
       notWled: "{address} answered, but not as a WLED.",
+      /** `address` is the WLED's, such as 192.168.0.227, and `count` its LEDs. */
       strip: {
-        one: "This WLED drives a strip of {count} LED. The packs are for LED matrices.",
-        other: "This WLED drives a strip of {count} LEDs. The packs are for LED matrices.",
+        one: "{address} drives a strip of {count} LED. The packs are for LED matrices.",
+        other: "{address} drives a strip of {count} LEDs. The packs are for LED matrices.",
       },
+      /** The line's button, which opens the address field: for a WLED other than Your WLED, such as a matrix beside a strip. */
+      change: "Change",
     },
     /** A pack's card. */
     card: {
@@ -342,6 +386,7 @@ export default {
       noMatch: "No animation has that in its name or triggers.",
       /** The row's + button: its accessible name and tooltip. `name` is the animation's. */
       addOne: "Add {name}",
+      /** A row's line while its animation goes on the WLED, and the line of the dialog that waits for it. */
       adding: "Putting it on your WLED…",
       added: "Added to {set}",
       present: "Already in {set}",
@@ -352,7 +397,7 @@ export default {
       email: "email",
     },
     loadFailed: "The packs couldn't be loaded. Reload the page and try again.",
-    /** Putting a pack on the WLED. Using the new set afterwards is library.sets.use. */
+    /** Putting a whole pack on the WLED, in its dialog. Using the new set afterwards is library.sets.use. */
     install: {
       back: "Back to the packs",
       /** The same, back to the page of the pack being added, by its name. */
@@ -370,6 +415,7 @@ export default {
         save: "Saving the presets…",
         check: "Checking…",
       },
+      /** Under a whole pack's progress, and in the dialog a single animation's install shows. */
       keepOpen: "Keep this tab open until it's done.",
       done: {
         one: "{pack} is on your WLED, and its effect is in the effect set {set}.",
@@ -397,6 +443,10 @@ export default {
       /** `file` is the file's name, such as ad_180.gif. */
       uploadFailed: "Putting {file} on your WLED failed. Check the connection and try again.",
       restored: "Your WLED didn't keep the new presets, so the old ones were put back.",
+      /**
+       * Also at the top of the tab, as the title of an alert whose button, install.saveBackup, sits under it, until the
+       * WLED settings close.
+       */
       notRestored: "Your WLED's presets may be damaged. Save your old presets and restore them in WLED under Security & Updates.",
       packUnreadable: "The pack couldn't be read. Reload the page and try again.",
     },
@@ -438,9 +488,9 @@ export default {
     /** A row's play button or the dialog's Test sent an effect, and nothing answered. In every browser. */
     notSent: "The effect didn't arrive. Check its address, and that this device is on the same network as your WLED.",
     /**
-     * The same, where Chrome denies this page its Local network permission (Chrome's own name for it). Your WLED is the
-     * card's title (device.title), at the top of the panel, whose line on the permission says how to allow it.
+     * The same, where Chrome denies this page its Local network permission (Chrome's own name for it). The Your WLED
+     * tab (tabs.device) has the line on the permission (device.permissionDenied) that says how to allow it.
      */
-    notSentBlocked: "The effect didn't arrive: Chrome keeps this page away from devices on your local network. Your WLED, at the top, says how to allow it.",
+    notSentBlocked: "The effect didn't arrive: Chrome keeps this page away from devices on your local network. The Your WLED tab says how to allow it.",
   },
 };

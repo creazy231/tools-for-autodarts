@@ -5,9 +5,16 @@ export default {
   // Shorter than the English: the card's text sits in a column of two thirds of a card of fixed height.
   card: "WLED-effecten of links afspelen bij gameon, takeout en een gewonnen wedstrijd.",
   imageAlt: "WLED-effecten",
-  intro: "Bij gebeurtenissen in het spel lichten je WLED-strips op, of wordt een andere link aangeroepen. Elk effect wordt afgespeeld bij de triggers die je eraan geeft.",
+  // The last two are what a screen reader says after the label of Je WLED for its dot.
+  tabs: {
+    effects: "Effecten",
+    packs: "Animatiepakketten",
+    device: "Je WLED",
+    options: "Opties",
+    deviceOk: "antwoordt",
+    deviceWarn: "even controleren",
+  },
   device: {
-    title: "Je WLED",
     intro: "Typ het adres één keer: nieuwe effecten, de starterset en de animatiepakketten gebruiken het.",
     label: "Adres",
     // The same word as the English and a word of the language, as the effect dialog's Test.
@@ -25,9 +32,7 @@ export default {
     move: { one: "{count} effect gaat nog naar {from}.", other: "{count} effecten gaan nog naar {from}." },
     moveButton: "Naar {to} verplaatsen",
     moved: { one: "{count} effect gaat nu naar {to}.", other: "{count} effecten gaan nu naar {to}." },
-  },
-  sections: {
-    options: "Opties",
+    next: "Kies daarna je effecten onder {effects}: de starterset maakt er met één klik zes, of voeg een animatiepakket toe voor een matrix.",
   },
   onlyOnce: {
     title: "Een lopend effect niet opnieuw starten",
@@ -41,9 +46,18 @@ export default {
     description: "De spellen waarin WLED oplicht. Lobby- en toernooi-effecten worden in elk spel afgespeeld.",
     intro: "WLED licht alleen op in de spellen die hier aan staan.",
   },
+  setup: {
+    title: "Je WLED heeft nog geen adres.",
+    body: "Nieuwe effecten, de starterset en de animatiepakketten gebruiken het.",
+    // The site's own word for setting something up (onboarding.step5.setUp: LENS instellen).
+    button: "Instellen",
+  },
   moments: {
     title: "Belangrijke momenten",
-    intro: "Voor deze momenten stellen de meeste mensen hun verlichting in. Al het andere staat in de lijst hieronder.",
+    titleIn: "Belangrijke momenten in {set}",
+    // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: ingesteld), as set says it.
+    count: "{set} van {total} ingesteld",
+    more: "+{count}",
     rest: {
       title: "Basislicht",
       description: "Tijdens het gewone spel: aan het begin van elke beurt en na elke dart zonder eigen effect. Na effecten met een duur komt het terug.",
@@ -72,8 +86,11 @@ export default {
     },
     // The site's word for setting a winner (tournaments.bracket.host.toast.setWinnerFailed: ingesteld).
     set: "Instellen",
-    edit: "Bewerken",
-    add: "Nog een toevoegen",
+    tile: {
+      set: "{moment}: een effect instellen",
+      edit: "{moment}: {name} bewerken",
+      show: { one: "{moment}: {count} effect in de lijst tonen", other: "{moment}: {count} effecten in de lijst tonen" },
+    },
     noRest: "Zonder basislicht blijft elk effect aan tot het volgende.",
   },
   list: {
@@ -118,7 +135,7 @@ export default {
       match: "Wedstrijd gewonnen",
       after: "Na de wedstrijd",
     },
-    // Je WLED is the card's title: two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
+    // Je WLED is the tab's name (tabs.device): two words, so unquoted (glossary § 7), as in notifications.notSentBlocked.
     needsDevice: "Typ eerst het adres in onder Je WLED.",
     // To create a set is the site's maken (glossary, the libraries' sets).
     unreachable: "Er gaf niets antwoord op {address}, dus de starterset kon niet worden gemaakt.",
@@ -231,27 +248,22 @@ export default {
     empty: "Preset {preset} verandert niets wat te laten zien is.",
   },
   packs: {
-    section: {
-      title: "Animatiepakketten",
-      intro: "Kant-en-klare animaties voor LED-matrixen, direct op je WLED-apparaat: een heel pakket als eigen effectenset, of losse in je sets.",
-      browse: "Pakketten bekijken",
-    },
+    intro: "Kant-en-klare animaties voor LED-matrixen, direct op je WLED-apparaat: een heel pakket als eigen effectenset, of losse in je sets.",
     dialog: {
       title: "Animatiepakketten",
-      intro: "Kies een pakket en de grootte van je matrix. Tools zet de animaties als presets op je WLED-apparaat en voegt de effecten toe aan Tools: een heel pakket als eigen effectenset, of losse animaties in de effectenset die je nu bewerkt.",
     },
     device: {
-      label: "Je WLED-apparaat",
       hint: "Typ het adres van je WLED-apparaat om animaties toe te voegen.",
       reading: "Je WLED-apparaat wordt gezocht…",
-      found: "{name} · WLED {version} · {size} · {free} kB vrij",
-      foundNoRoom: "{name} · WLED {version} · {size}",
+      found: "{address} · {name} · WLED {version} · {size} · {free} kB vrij",
+      foundNoRoom: "{address} · {name} · WLED {version} · {size}",
       unreachable: "Er gaf niets antwoord op {address}. Staat je WLED-apparaat aan en zit het op dit netwerk?",
       notWled: "{address} gaf antwoord, maar niet als WLED.",
       strip: {
-        one: "Dit WLED-apparaat stuurt een strip met {count} led aan. De pakketten zijn voor LED-matrixen.",
-        other: "Dit WLED-apparaat stuurt een strip met {count} leds aan. De pakketten zijn voor LED-matrixen.",
+        one: "{address} stuurt een strip met {count} led aan. De pakketten zijn voor LED-matrixen.",
+        other: "{address} stuurt een strip met {count} leds aan. De pakketten zijn voor LED-matrixen.",
       },
+      change: "Wijzigen",
     },
     card: {
       count: { one: "{count} animatie", other: "{count} animaties" },
@@ -349,7 +361,7 @@ export default {
     sorted: "De WLED-effecten zijn op hun triggers gesorteerd",
     allDeleted: { one: "Het WLED-effect is verwijderd", other: "Alle {count} WLED-effecten zijn verwijderd" },
     notSent: "Het effect is niet aangekomen. Controleer het adres ervan, en of dit apparaat op hetzelfde netwerk zit als je WLED.",
-    // As the card's device.permissionDenied says it. Je WLED is the card's title: two words, so unquoted (glossary § 7).
-    notSentBlocked: "Het effect is niet aangekomen: Chrome geeft deze pagina geen toegang tot de apparaten in je lokale netwerk. Hoe je het toestaat, staat bovenaan onder Je WLED.",
+    // As device.permissionDenied says it, on the tab. Je WLED is the tab's name (tabs.device): two words, so unquoted (glossary § 7).
+    notSentBlocked: "Het effect is niet aangekomen: Chrome geeft deze pagina geen toegang tot de apparaten in je lokale netwerk. Hoe je het toestaat, staat op het tabblad Je WLED.",
   },
 } satisfies Translation<typeof en>;
