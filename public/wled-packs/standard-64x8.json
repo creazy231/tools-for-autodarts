@@ -4,7 +4,7 @@
   "size": "64x8",
   "width": 64,
   "height": 8,
-  "version": "1cd7b7d809d7",
+  "version": "6569491aa2a2",
   "fx": {
     "53": "Image",
     "77": "Copy Segment"
@@ -38,7 +38,7 @@
           200
         ],
         "dur": [
-          25
+          21
         ],
         "transition": [
           0
@@ -123,7 +123,7 @@
           200
         ],
         "dur": [
-          32
+          27
         ],
         "transition": [
           0
@@ -160,7 +160,7 @@
           200
         ],
         "dur": [
-          23
+          19
         ],
         "transition": [
           0
@@ -197,7 +197,7 @@
           200
         ],
         "dur": [
-          21
+          18
         ],
         "transition": [
           0
@@ -234,7 +234,7 @@
           200
         ],
         "dur": [
-          25
+          20
         ],
         "transition": [
           0
@@ -271,7 +271,7 @@
           200
         ],
         "dur": [
-          20
+          14
         ],
         "transition": [
           0
@@ -308,7 +308,7 @@
           200
         ],
         "dur": [
-          18
+          14
         ],
         "transition": [
           0
@@ -345,7 +345,7 @@
           200
         ],
         "dur": [
-          15
+          14
         ],
         "transition": [
           0
@@ -382,7 +382,7 @@
           200
         ],
         "dur": [
-          22
+          20
         ],
         "transition": [
           0
@@ -419,7 +419,7 @@
           200
         ],
         "dur": [
-          22
+          20
         ],
         "transition": [
           0
@@ -480,7 +480,7 @@
           200
         ],
         "dur": [
-          22
+          20
         ],
         "transition": [
           0
@@ -517,7 +517,7 @@
           200
         ],
         "dur": [
-          22
+          17
         ],
         "transition": [
           0
@@ -554,7 +554,7 @@
           200
         ],
         "dur": [
-          22
+          18
         ],
         "transition": [
           0
@@ -591,7 +591,7 @@
           200
         ],
         "dur": [
-          14
+          12
         ],
         "transition": [
           0
@@ -628,7 +628,7 @@
           200
         ],
         "dur": [
-          15
+          13
         ],
         "transition": [
           0
@@ -665,7 +665,7 @@
           200
         ],
         "dur": [
-          13
+          11
         ],
         "transition": [
           0
@@ -702,7 +702,7 @@
           200
         ],
         "dur": [
-          29
+          24
         ],
         "transition": [
           0
@@ -5290,59 +5290,59 @@
     },
     {
       "name": "ad_w_100.gif",
-      "bytes": 2953
+      "bytes": 2721
     },
     {
       "name": "ad_w_140.gif",
-      "bytes": 3597
+      "bytes": 3151
     },
     {
       "name": "ad_w_180.gif",
-      "bytes": 6761
+      "bytes": 5802
     },
     {
       "name": "ad_w_180wave.gif",
-      "bytes": 3956
+      "bytes": 3617
     },
     {
       "name": "ad_w_26.gif",
-      "bytes": 3867
+      "bytes": 3102
     },
     {
       "name": "ad_w_boardon.gif",
-      "bytes": 3164
+      "bytes": 2397
     },
     {
       "name": "ad_w_bull.gif",
-      "bytes": 3766
+      "bytes": 2953
     },
     {
       "name": "ad_w_bulloff.gif",
-      "bytes": 3605
+      "bytes": 3767
     },
     {
       "name": "ad_w_bust.gif",
-      "bytes": 2316
+      "bytes": 2255
     },
     {
       "name": "ad_w_double.gif",
-      "bytes": 1789
+      "bytes": 1544
     },
     {
       "name": "ad_w_gameon.gif",
-      "bytes": 3965
+      "bytes": 3590
     },
     {
       "name": "ad_w_idle.gif",
-      "bytes": 7482
+      "bytes": 6771
     },
     {
       "name": "ad_w_joined.gif",
-      "bytes": 3052
+      "bytes": 2647
     },
     {
       "name": "ad_w_legwon.gif",
-      "bytes": 3557
+      "bytes": 3308
     },
     {
       "name": "ad_w_legwon_after.gif",
@@ -5350,31 +5350,31 @@
     },
     {
       "name": "ad_w_matchwon.gif",
-      "bytes": 7674
+      "bytes": 7789
     },
     {
       "name": "ad_w_miss.gif",
-      "bytes": 1977
+      "bytes": 1765
     },
     {
       "name": "ad_w_noscore.gif",
-      "bytes": 3125
+      "bytes": 2448
     },
     {
       "name": "ad_w_pingpong.gif",
-      "bytes": 3401
+      "bytes": 3783
     },
     {
       "name": "ad_w_t19.gif",
-      "bytes": 3594
+      "bytes": 3231
     },
     {
       "name": "ad_w_t20.gif",
-      "bytes": 2208
+      "bytes": 1925
     },
     {
       "name": "ad_w_triple.gif",
-      "bytes": 2113
+      "bytes": 1782
     }
   ]
 }
