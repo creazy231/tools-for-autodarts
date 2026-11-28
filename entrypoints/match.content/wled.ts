@@ -102,10 +102,11 @@ interface Pending {
 }
 
 /**
- * Play-through (utils/wled-hold.ts): an effect with a length holds the lights
- * for that long once it is out, and what the game sets meanwhile waits for it.
- * Cleared, with whatever waits, when WLED starts on a page and when it is torn
- * down. The settings' play button and Test (tryEffect) never go through it.
+ * Play-through (utils/wled-hold.ts): an event's effect with a length holds the
+ * lights for that long once it is out, and what the game sets meanwhile waits
+ * for it; a fallback never holds them. Cleared, with whatever waits, when WLED
+ * starts on a page and when it is torn down. The settings' play button and
+ * Test (tryEffect) never go through it.
  */
 const hold = createLightsHold<Pending>({
   deliver: goOut,
@@ -383,8 +384,9 @@ async function processGameData(
   // gameon is the default effect to play when no other event happened
   let nextEffect: string | IWled = "gameon";
   // Whether it is a fallback, what a dart without an effect of its own brings,
-  // which never takes an event's place in the line for the lights
-  // (utils/wled-hold.ts). A turn's start and a dart's own effect are events.
+  // which never takes an event's place in the line for the lights and never
+  // holds them (utils/wled-hold.ts). A turn's start and a dart's own effect
+  // are events.
   let fallback = true;
 
   // A visit that has just started: the player's own effect, or the one that
@@ -557,19 +559,17 @@ function isShowing(request: WledRequest): boolean {
  * An effect's turn has come, at once or once the lights were free: it is sent,
  * or left be where *Don't restart a running effect* finds the lights showing
  * it already. Either way its duration starts now, as it is out from now.
- * Whether it was sent.
  */
-function goOut({ effect, request }: Pending): boolean {
+function goOut({ effect, request }: Pending): void {
   if (isShowing(request)) {
     console.info("Autodarts Tools: WLED: didn't fetch", request.url, "because the effect is already active");
     // Set off again, it shows for its whole duration again.
     startDuration(effect);
-    return false;
+    return;
   }
   lastRequest = request.key;
   startDuration(effect);
   send(request);
-  return true;
 }
 
 function cancelReturn(): void {

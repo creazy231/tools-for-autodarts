@@ -512,8 +512,9 @@ export interface IWled {
   /** Seconds the effect shows before the resting effect comes back; absent or 0 plays until the next effect, as before 3.5. */
   duration?: number;
   /**
-   * Seconds one run of the effect's animation takes. Once the effect is out, the effects the game sets wait until it
-   * has played this long (utils/wled-hold.ts). Absent or 0 holds nothing: the next effect takes over at once, as before.
+   * Seconds one run of the effect's animation takes. Once the effect is out for an event, the effects the game sets
+   * wait until it has played this long (utils/wled-hold.ts); out as a fallback (gameon after a dart, the turn's kept
+   * effect, the resting effect) it holds nothing. Absent or 0 holds nothing: the next effect takes over at once, as before.
    */
   length?: number;
   /** The settings of a *Colour & effect*, so its dialog opens on them again. `json_api` is the state sent, which 3.4.0 sends unchanged. */

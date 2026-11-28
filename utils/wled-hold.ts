@@ -41,9 +41,9 @@ export interface HoldRuntime<T> {
   /**
    * `item` goes out the way every effect does: sent, or left be where *Don't
    * restart a running effect* finds the lights showing it already. Its
-   * duration starts here, not when it was set. Whether it was sent.
+   * duration starts here, not when it was set.
    */
-  deliver: (item: T) => boolean;
+  deliver: (item: T) => void;
   /** Whether the lights show `item` already, so that *Don't restart a running effect* would leave them be. */
   showing: (item: T) => boolean;
   /** How long `item` holds the lights once it is out, in ms (lengthMs); 0 for none. */
@@ -63,9 +63,11 @@ export interface LightsHold<T> {
    *
    * `fallback` is what a moment without an effect of its own brings: `gameon`
    * after a dart, the turn's kept effect between darts, the resting effect
-   * after a duration. It never takes an event's place in line: only the latest
-   * waits, always last and not counted among the MAX_WAITING, and an event set
-   * after it drops it, as the moment it stood for is over.
+   * after a duration. It is the background: it never takes an event's place in
+   * line, as only the latest waits, always last and not counted among the
+   * MAX_WAITING, and an event set after it drops it, as the moment it stood
+   * for is over; and it never holds the lights, whatever its length, so the
+   * next event goes out at once.
    */
   set: (item: T, fallback: boolean) => void;
   /** Leaving the page, or WLED starting on one: nothing holds the lights, nothing waits, and no timer runs. */
@@ -75,12 +77,13 @@ export interface LightsHold<T> {
 }
 
 /**
- * The lights' hold, over `runtime`. When an effect goes out, sent or left be
- * as the lights show it already, the lights are held for its length from that
- * moment. A fallback the lights show already is the exception: nothing starts
- * again then, so it holds nothing new, and the events after it don't wait for
- * a run that was never restarted. When the hold ends, the first effect waiting
- * goes out; one without a length holds nothing, so the next goes right after
+ * The lights' hold, over `runtime`. When an event goes out, sent or left be as
+ * the lights show it already, the lights are held for its length from that
+ * moment. A fallback never holds them, sent or left be: it is the background
+ * and gives way at once, so the kept turn effect, which comes back after every
+ * dart without an effect of its own, never makes the next dart's animation
+ * wait for a whole run of the player's loop. When the hold ends, the first
+ * effect waiting goes out; one that holds nothing lets the next go right after
  * it. When it ends with nothing waiting, nothing is sent: the animation loops
  * on.
  */
@@ -96,10 +99,10 @@ export function createLightsHold<T>(runtime: HoldRuntime<T>): LightsHold<T> {
 
   const held = (): boolean => runtime.now() < until;
 
-  /** `item` out now, and the hold it starts: its length, unless it is a fallback the lights showed already. */
+  /** `item` out now, and the hold it starts: an event's length, and nothing for a fallback. */
   function goOut(item: T, isFallback: boolean): void {
-    const sent = runtime.deliver(item);
-    const ms = sent || !isFallback ? runtime.lengthOf(item) : 0;
+    runtime.deliver(item);
+    const ms = isFallback ? 0 : runtime.lengthOf(item);
     if (ms > 0) until = Math.max(until, runtime.now() + ms);
   }
 
