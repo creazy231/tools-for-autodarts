@@ -13,6 +13,7 @@ import { legWinNames, loadTeamCalls, matchWinNames, turnNames } from "@/utils/te
 import { isTournamentPage, watchTournamentReady } from "@/utils/tournament-ready";
 import { gameDataProcessor, turnStartEffect } from "@/utils/wled";
 import { durationMs, restTarget } from "@/utils/wled-duration";
+import { createLightsHold, lengthMs } from "@/utils/wled-hold";
 import { type WledRequest, wledRequest } from "@/utils/wled-request";
 import { type SendOutcome, fetchWithin, sendMessageFor, viaBackground } from "@/utils/wled-send";
 import { winId } from "@/utils/win";
@@ -76,19 +77,44 @@ let turnEffect: { turn: string; effect: string | IWled } | undefined;
 
 /**
  * Whether WLED is started on this page (wledFx) and not torn down since
- * (wledFxOnRemove). Only then does a duration start or a return fire: the
- * lobby's and the match's scripts each bundle a copy of this module, and the
- * lobby's is torn down as a match opens, not started there, so a return it
- * left counting would light up in the match.
+ * (wledFxOnRemove). Only then does a duration start or a return fire, and only
+ * then does an effect hold the lights or wait for them: the lobby's and the
+ * match's scripts each bundle a copy of this module, and the lobby's is torn
+ * down as a match opens, not started there, so a return it left counting, or
+ * an effect it left waiting, would light up in the match.
  */
 let running = false;
 
 /**
- * The resting effect's return once the effect set last has shown for its
- * duration (returnToRest). Any effect set after it cancels it, and so do
- * leaving the page and WLED starting on one.
+ * The resting effect's return once the effect out last has shown for its
+ * duration (returnToRest). Any effect set after it cancels it, also one that
+ * waits for the lights, and so do leaving the page and WLED starting on one.
  */
 let returnTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * An effect on its way to the lights: its request is made as it is set, so
+ * that one which waits for the lights shows the `{player}` who was up then.
+ */
+interface Pending {
+  effect: IWled;
+  request: WledRequest;
+}
+
+/**
+ * Play-through (utils/wled-hold.ts): an effect with a length holds the lights
+ * for that long once it is out, and what the game sets meanwhile waits for it.
+ * Cleared, with whatever waits, when WLED starts on a page and when it is torn
+ * down. The settings' play button and Test (tryEffect) never go through it.
+ */
+const hold = createLightsHold<Pending>({
+  deliver: goOut,
+  showing: pending => isShowing(pending.request),
+  lengthOf: pending => lengthMs(pending.effect),
+  now: () => performance.now(),
+  setTimer: (run, ms) => setTimeout(run, ms),
+  clearTimer: timer => clearTimeout(timer as ReturnType<typeof setTimeout>),
+});
 
 /**
  * Whether a match frame was acted on, on this page. Until one is, and on a
@@ -165,9 +191,11 @@ export async function wledFx() {
 
   try {
     // Before anything is awaited: WLED runs on this page from here, and a
-    // return set off on the page before can't land on it.
+    // return set off on the page before can't land on it. Nothing holds the
+    // lights here yet, and nothing set before waits for them.
     running = true;
     cancelReturn();
+    hold.clear();
     restInMatch = false;
     lastMatchWon = false;
     config = await AutodartsToolsConfig.getValue();
@@ -285,10 +313,12 @@ export function wledFxOnRemove() {
   // effect over the idle one below — which is how the lights stayed on the
   // matchshot once Finish had left the match. A return to the resting effect
   // is dropped the same way, and none starts from here on, not even for the
-  // idle effect's own duration (see `running`).
+  // idle effect's own duration (see `running`). So are the effects waiting for
+  // the lights: the idle effect goes out at once, whatever held them.
   settled.cancel();
   running = false;
   cancelReturn();
+  hold.clear();
   announcedWin = undefined;
   turnPlayer = "";
   turnEffect = undefined;
@@ -352,6 +382,10 @@ async function processGameData(
 
   // gameon is the default effect to play when no other event happened
   let nextEffect: string | IWled = "gameon";
+  // Whether it is a fallback, what a dart without an effect of its own brings,
+  // which never takes an event's place in the line for the lights
+  // (utils/wled-hold.ts). A turn's start and a dart's own effect are events.
+  let fallback = true;
 
   // A visit that has just started: the player's own effect, or the one that
   // shows whoever is up. With Teams, `names` is the player's and then their
@@ -361,6 +395,7 @@ async function processGameData(
   // whether or not an effect has that trigger.
   if (gameData.match.turns[0].throws.length === 0) {
     nextEffect = effectOfTheTurn(gameData.match, names);
+    fallback = false;
   } else if (config.wledFx.keepTurnEffect) {
     const kept = effectOfTheTurn(gameData.match, names);
     if (typeof kept !== "string") nextEffect = kept;
@@ -373,16 +408,18 @@ async function processGameData(
   if (effect) {
     // found effect for match variant
     nextEffect = effect;
+    fallback = false;
   }
 
   // Somebody elsewhere is up, an online opponent say: an effect on `other`
-  // stands in for theirs. Without one, everybody's effects play.
+  // stands in for theirs. Without one, everybody's effects play. It stands in
+  // for a fallback as a fallback, and for an event as an event.
   if (!playerUpHere && isTriggerPresent("other")) {
     nextEffect = "other";
   }
 
-  if (typeof nextEffect === "string") setEffectByTrigger(nextEffect);
-  else setEffect(nextEffect);
+  if (typeof nextEffect === "string") setEffectByTrigger(nextEffect, { fallback });
+  else setEffect(nextEffect, { fallback });
 }
 
 function isTriggerPresent(trigger: string): boolean {
@@ -449,10 +486,21 @@ function pickEffect(trigger: string): IWled | undefined {
   return matchingEffects[Math.floor(Math.random() * matchingEffects.length)];
 }
 
+/** How the game sets an effect (utils/wled-hold.ts, LightsHold.set). */
+export interface SetOptions {
+  /**
+   * It is what a moment without an effect of its own brings: `gameon` after a
+   * dart, the turn's kept effect between darts, or the resting effect after a
+   * duration. Missing, it is an event: a turn's start, a dart's own effect,
+   * the board's, the lobby's and a tournament's.
+   */
+  fallback?: boolean;
+}
+
 /**
  * Set an effect based on the trigger
  */
-export async function setEffectByTrigger(trigger: string, wait: boolean = false): Promise<void> {
+export async function setEffectByTrigger(trigger: string, options: SetOptions = {}): Promise<void> {
   if (!config) {
     config = await AutodartsToolsConfig.getValue();
     if (!config.wledFx.effects.length) {
@@ -474,11 +522,19 @@ export async function setEffectByTrigger(trigger: string, wait: boolean = false)
   }
 
   console.log(`Autodarts Tools: WLED: Found matching effect ${nextEffect.name}`);
-  await setEffect(nextEffect, wait);
+  await setEffect(nextEffect, options);
 }
 
-export async function setEffect(effect: IWled, wait: boolean = false) {
-  // Whatever the game sets now takes over from an effect with a duration.
+/**
+ * An effect the game sets. It goes out at once while nothing holds the lights,
+ * and otherwise waits for them (utils/wled-hold.ts), as a fallback where
+ * `options` says it is one. Until WLED runs on the page, and once it is torn
+ * down, nothing holds them and nothing waits: the teardown's `idle` goes out
+ * at once.
+ */
+export async function setEffect(effect: IWled, options: SetOptions = {}): Promise<void> {
+  // Whatever the game sets now takes over from an effect with a duration, also
+  // when it waits for the lights: the one ending would come back after it.
   cancelReturn();
   if (!config)
     config = await AutodartsToolsConfig.getValue();
@@ -487,18 +543,33 @@ export async function setEffect(effect: IWled, wait: boolean = false) {
     console.info("Autodarts Tools: WLED: effect", effect.name, "doesn't have an url");
     return;
   }
-  const request = wledRequest(effect, turnPlayer);
-  if (config.wledFx.onlyOnce && request.key === lastRequest) {
+  const pending: Pending = { effect, request: wledRequest(effect, turnPlayer) };
+  if (running) hold.set(pending, options.fallback ?? false);
+  else goOut(pending);
+}
+
+/** Whether the lights show what `request` sends already, so that *Don't restart a running effect* leaves them be. */
+function isShowing(request: WledRequest): boolean {
+  return Boolean(config?.wledFx?.onlyOnce) && request.key === lastRequest;
+}
+
+/**
+ * An effect's turn has come, at once or once the lights were free: it is sent,
+ * or left be where *Don't restart a running effect* finds the lights showing
+ * it already. Either way its duration starts now, as it is out from now.
+ * Whether it was sent.
+ */
+function goOut({ effect, request }: Pending): boolean {
+  if (isShowing(request)) {
     console.info("Autodarts Tools: WLED: didn't fetch", request.url, "because the effect is already active");
     // Set off again, it shows for its whole duration again.
     startDuration(effect);
-    return;
+    return false;
   }
   lastRequest = request.key;
-  // Before the send is awaited: with `wait`, an effect set while it is under
-  // way would otherwise have its return replaced by this one's.
   startDuration(effect);
-  await send(request, wait);
+  send(request);
+  return true;
 }
 
 function cancelReturn(): void {
@@ -520,12 +591,16 @@ function startDuration(effect: IWled): void {
 /**
  * Once an effect has shown for its duration: the resting effect
  * (utils/wled-duration.ts `restTarget`), picked as any effect is and set
- * through setEffect, so *Don't restart a running effect* applies and its own
- * duration counts. Nothing when there is none, when the lights show it
- * already, or once the page is left.
+ * through setEffect as a fallback, so *Don't restart a running effect*
+ * applies, its own duration counts, and it waits while the effect ending
+ * still holds the lights (a duration shorter than the length). Nothing when
+ * there is none, when the lights show it already, when an event waits for the
+ * lights, which takes over from the effect ending as soon as they are free, or
+ * once the page is left.
  */
 function returnToRest(): void {
   if (!running || !config?.wledFx?.enabled) return;
+  if (hold.waiting() > 0) return;
 
   const kept = typeof turnEffect?.effect === "string" ? undefined : turnEffect?.effect;
   const target = restTarget({
@@ -540,7 +615,7 @@ function returnToRest(): void {
   if (!rest || wledRequest(rest, turnPlayer).key === lastRequest) return;
 
   console.log(`Autodarts Tools: WLED: Duration over, back to ${target}`);
-  setEffect(rest);
+  setEffect(rest, { fallback: true });
 }
 
 /**
@@ -548,7 +623,8 @@ function returnToRest(): void {
  * arrived, so the settings can say when it didn't (an effect with no address
  * never does). There is no turn there, so `player` stands in for the
  * placeholders, and it is sent on every press: *Don't restart a running
- * effect* is about the effects a game sets off. No duration starts from here.
+ * effect* is about the effects a game sets off. No duration starts from here,
+ * and it neither waits for the lights nor holds them (play-through).
  */
 export async function tryEffect(effect: IWled, player: string): Promise<SendOutcome> {
   if (!effect.url) return { ok: false, error: "network" };
@@ -587,14 +663,9 @@ async function sendViaBackground(request: WledRequest): Promise<SendOutcome> {
 /**
  * A game's effect: sent without the game waiting for it, and never failing it,
  * so the outcome goes unread. Only the settings' play button and Test learn
- * whether an effect arrived (tryEffect). With `wait`, the send is over when
- * this resolves.
+ * whether an effect arrived (tryEffect).
  */
-async function send(request: WledRequest, wait: boolean = false): Promise<void> {
-  if (wait) {
-    await sendWledRequest(request);
-    return;
-  }
+function send(request: WledRequest): void {
   // Use setTimeout to ensure the fetch doesn't block or interfere with page state
   // This makes it truly fire-and-forget
   setTimeout(() => {
