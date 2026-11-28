@@ -105,6 +105,8 @@ export default {
     api: "JSON-API · {url}",
     // Numbers and units as in English (§ 7 of the glossary).
     duration: "{n} s",
+    // As the dialog's field says it (dialog.length: Läuft mindestens).
+    length: "mindestens {n} s",
   },
   add: {
     packs: {
@@ -164,6 +166,7 @@ export default {
       type: "Zeile „{line}“: Ungültiger Typ. Wähle „URL“, „PRESET“ oder „API“",
       url: "Zeile „{line}“: Die URL muss mit http:// oder https:// beginnen",
       duration: "Zeile „{line}“: Eine Dauer schreibst du als d: gefolgt von den Sekunden, zum Beispiel d:5",
+      length: "Zeile „{line}“: Eine Länge schreibst du als l: gefolgt von den Sekunden, zum Beispiel l:3.1",
     },
     imported: { one: "{count} Effekt importiert", other: "{count} Effekte importiert" },
   },
@@ -180,6 +183,9 @@ export default {
     duration: "Dauer",
     durationHint: "Bei 0 läuft der Effekt bis zum nächsten. Sonst kommt danach das Grundlicht zurück.",
     durationNoRest: "Dieses Effekt-Set hat kein Grundlicht (gameon), also kommt danach nichts zurück.",
+    // An animation runs (läuft), as the Dauer's hint says the effect does; a run of it is a Durchlauf.
+    length: "Läuft mindestens",
+    lengthHint: "Bei 0 startet der nächste Effekt sofort. Sonst wartet er, bis dieser so lange gelaufen ist, etwa einen Durchlauf seiner Animation.",
   },
   type: {
     options: {

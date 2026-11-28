@@ -4,24 +4,30 @@ import { WledType } from "@/utils/storage";
 
 /**
  * The WLED settings' CSV import, as text work. A line is
- * `name;TYPE;address[;preset or JSON][;trigger…][;d:seconds]`: TYPE is URL,
- * PRESET (the preset's number follows the address) or API (the JSON to send
- * follows, which can't hold a `;`, since that separates the fields). A field
- * `d:<seconds>` after the address is the effect's duration, which is how
- * darts-hub's `ps|3|5` moves over; triggers never hold a colon, so it can't be
- * one. Spec: docs/superpowers/specs/2026-10-21-wled-simpler-design.md, §2.
+ * `name;TYPE;address[;preset or JSON][;trigger…][;d:seconds][;l:seconds]`:
+ * TYPE is URL, PRESET (the preset's number follows the address) or API (the
+ * JSON to send follows, which can't hold a `;`, since that separates the
+ * fields). A field `d:<seconds>` after the address is the effect's duration,
+ * which is how darts-hub's `ps|3|5` moves over, and a field `l:<seconds>` its
+ * length, one run of its animation, which the next effect waits for; triggers
+ * never hold a colon, so neither can be one. Specs:
+ * docs/superpowers/specs/2026-10-21-wled-simpler-design.md, §2, and
+ * docs/superpowers/specs/2026-11-28-wled-play-through-design.md.
  *
  * Nothing here shows a message or touches the config: the panel
  * (components/Settings/Wled.vue) says what is wrong, by the key given back.
  */
 
 /** The message of a refusal, by its key in the WLED catalogs (`locales/<language>/wled.ts`): the panel says it with the line. */
-export type CsvError = "wled.csv.errors.fields" | "wled.csv.errors.type" | "wled.csv.errors.url" | "wled.csv.errors.duration";
+export type CsvError = "wled.csv.errors.fields" | "wled.csv.errors.type" | "wled.csv.errors.url" | "wled.csv.errors.duration" | "wled.csv.errors.length";
 
 export type CsvResult = { ok: true; effects: IWled[] } | { ok: false; key: CsvError; line: string };
 
 /** A field that sets the duration. */
 const DURATION_FIELD = /^d:/i;
+
+/** A field that sets the length. */
+const LENGTH_FIELD = /^l:/i;
 
 /**
  * Seconds as people write them (`5`, `2.5`, `.5`). Number() would also take a
@@ -60,9 +66,10 @@ function readLine(line: string): IWled | CsvError {
   if (!type) return "wled.csv.errors.type";
   if (!HTTP_ADDRESS.test(url)) return "wled.csv.errors.url";
 
-  // Taken out first, wherever they stand, so that a duration is never read as a preset.
+  // Taken out first, wherever they stand, so that a duration or a length is never read as a preset.
   const durations = rest.filter(field => DURATION_FIELD.test(field));
-  const others = rest.filter(field => !DURATION_FIELD.test(field));
+  const lengths = rest.filter(field => LENGTH_FIELD.test(field));
+  const others = rest.filter(field => !DURATION_FIELD.test(field) && !LENGTH_FIELD.test(field));
 
   // A line that ends before its preset or JSON has none to take: it can't be guessed.
   let preset = "0";
@@ -74,9 +81,11 @@ function readLine(line: string): IWled | CsvError {
     else json_api = own;
   }
 
-  // Two durations are refused too: neither is the one meant.
+  // Two durations are refused too: neither is the one meant. So are two lengths.
   const seconds = durations.length === 0 ? 0 : secondsOf(durations[0]);
   if (durations.length > 1 || seconds === undefined) return "wled.csv.errors.duration";
+  const length = lengths.length === 0 ? 0 : secondsOf(lengths[0]);
+  if (lengths.length > 1 || length === undefined) return "wled.csv.errors.length";
 
   return {
     name,
@@ -87,10 +96,11 @@ function readLine(line: string): IWled | CsvError {
     enabled: true,
     triggers: others.map(trigger => trigger.toLowerCase()),
     ...(seconds > 0 && { duration: seconds }),
+    ...(length > 0 && { length }),
   };
 }
 
-/** The seconds a `d:` field holds, or none when what follows isn't a plain number. */
+/** The seconds a `d:` or `l:` field holds, or none when what follows isn't a plain number. */
 function secondsOf(field: string): number | undefined {
   const text = field.slice(2).trim();
   const seconds = SECONDS.test(text) ? Number(text) : Number.NaN;

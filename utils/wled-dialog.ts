@@ -4,6 +4,7 @@ import type { Rgb } from "@/utils/wled-preview";
 import { WledType } from "@/utils/storage";
 import { hostOf } from "@/utils/wled-address";
 import { durationMs } from "@/utils/wled-duration";
+import { lengthMs } from "@/utils/wled-hold";
 import { BASIC_EFFECTS, DEFAULT_LOOK, lookEffect, lookOf, lookState } from "@/utils/wled-look";
 import { deviceOrigin } from "@/utils/wled-preview";
 
@@ -15,8 +16,8 @@ import { deviceOrigin } from "@/utils/wled-preview";
  *
  * Saving rebuilds an effect from the fields the dialog knows, as it always
  * did, so an effect of 3.4.0 opened and saved comes out as it went in, and an
- * effect's duration and look are fields the dialog knows. Nothing here reads,
- * sends or stores, so tsx runs it.
+ * effect's duration, length and look are fields the dialog knows. Nothing here
+ * reads, sends or stores, so tsx runs it.
  */
 
 /**
@@ -41,6 +42,8 @@ export interface WledEffectDraft {
   look: IWledLook;
   /** Seconds; 0 plays until the next effect. */
   duration: number;
+  /** Seconds the next effect waits for, one run of its animation (utils/wled-hold.ts); 0 lets it take over at once. */
+  length: number;
   /** It opened on a Colour & effect, a new effect's or a stored one's, so its JSON is always what its look sends. */
   openedAsLook: boolean;
   /**
@@ -68,23 +71,26 @@ const UNUSED_EFFECT = "RSVD";
 /**
  * A new effect's draft: a Colour & effect in the default look, at `address`
  * (the user's WLED as *Your WLED* shows it, or ""), playing until the next
- * effect. The look is a copy, so editing it never edits DEFAULT_LOOK.
+ * effect, which takes over at once. The look is a copy, so editing it never
+ * edits DEFAULT_LOOK.
  */
 export function newEffectDraft(address: string): WledEffectDraft {
-  return { kind: "look", name: "", url: address, preset: "0", json_api: "", look: freshLook(), duration: 0, openedAsLook: true };
+  return { kind: "look", name: "", url: address, preset: "0", json_api: "", look: freshLook(), duration: 0, length: 0, openedAsLook: true };
 }
 
 /**
  * The draft that edits `effect`: a JSON API effect that still sends its look
  * opens as a Colour & effect on its device's address, typed as people type it
  * (a host for http, the origin for https), and any other effect as its own
- * type, with the default look to switch to. The duration is the stored one when
- * it plays as one, even past what the field takes: it is kept until edited.
+ * type, with the default look to switch to. The duration and the length are
+ * the stored ones when they count as such, even past what the fields take:
+ * they are kept until edited.
  */
 export function effectDraftOf(effect: IWled): WledEffectDraft {
   const look = lookOf(effect);
   const duration = durationMs(effect) > 0 ? effect.duration as number : 0;
-  if (look) return { kind: "look", name: effect.name || "", url: typedAddress(effect.url ?? ""), preset: "0", json_api: effect.json_api || "", look, duration, openedAsLook: true };
+  const length = lengthMs(effect) > 0 ? effect.length as number : 0;
+  if (look) return { kind: "look", name: effect.name || "", url: typedAddress(effect.url ?? ""), preset: "0", json_api: effect.json_api || "", look, duration, length, openedAsLook: true };
   return {
     kind: effect.type,
     name: effect.name || "",
@@ -93,6 +99,7 @@ export function effectDraftOf(effect: IWled): WledEffectDraft {
     json_api: effect.json_api || "",
     look: freshLook(),
     duration,
+    length,
     openedAsLook: false,
   };
 }
@@ -101,13 +108,15 @@ export function effectDraftOf(effect: IWled): WledEffectDraft {
  * The effect `draft` saves as, or sends from Test: a Colour & effect as the
  * JSON API effect lookEffect makes, whose `url` is "" when its address names
  * no device, which the dialog refuses; any other type from its fields, as
- * before looks, with no look. Either has a duration only when it is above 0.
+ * before looks, with no look. Either has a duration and a length only when
+ * they are above 0.
  */
 export function savedEffect(draft: WledEffectDraft, base: { triggers: readonly string[]; enabled: boolean }): IWled {
   const name = draft.name.trim();
   const triggers = [ ...base.triggers ];
   const duration = draft.duration > 0 ? draft.duration : 0;
-  if (draft.kind === "look") return lookEffect(draft.look, draft.url, { name, triggers, enabled: base.enabled, duration });
+  const length = draft.length > 0 ? draft.length : 0;
+  if (draft.kind === "look") return lookEffect(draft.look, draft.url, { name, triggers, enabled: base.enabled, duration, length });
   return {
     name,
     type: draft.kind,
@@ -117,6 +126,7 @@ export function savedEffect(draft: WledEffectDraft, base: { triggers: readonly s
     enabled: base.enabled,
     triggers,
     ...(duration > 0 && { duration }),
+    ...(length > 0 && { length }),
   };
 }
 

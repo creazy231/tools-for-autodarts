@@ -74,11 +74,11 @@ export function lookState(look: IWledLook): string {
 /**
  * The JSON API effect that sends `look` to the device at `address`, typed any
  * way (`192.168.0.69`, `http://wled.local/`: only its origin counts). It holds
- * a copy of `look`, so editing one never edits the other. `duration` is kept
- * when positive, as none means until the next effect. An address that names no
- * device leaves `url` empty.
+ * a copy of `look`, so editing one never edits the other. `duration` and
+ * `length` are kept when positive, as none means until the next effect and no
+ * hold. An address that names no device leaves `url` empty.
  */
-export function lookEffect(look: IWledLook, address: string, base: { name: string; triggers: string[]; enabled?: boolean; duration?: number }): IWled {
+export function lookEffect(look: IWledLook, address: string, base: { name: string; triggers: string[]; enabled?: boolean; duration?: number; length?: number }): IWled {
   const own = copyLook(look);
   const origin = deviceOrigin(address);
   return {
@@ -90,6 +90,7 @@ export function lookEffect(look: IWledLook, address: string, base: { name: strin
     enabled: base.enabled ?? true,
     triggers: [ ...base.triggers ],
     ...((base.duration ?? 0) > 0 && { duration: base.duration }),
+    ...((base.length ?? 0) > 0 && { length: base.length }),
     look: own,
   };
 }

@@ -576,6 +576,15 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
   - Nothing is sent when there is no such effect, or when the lights show it already
   - A newer effect cancels the return, and so does leaving the page. The same effect set off again shows for its whole duration again, also where *Don't restart a running effect* doesn't send it again
   - The play button and **Test** in the settings never start a duration. The dialog warns while the set has no resting light, since there is nothing to come back to, and a row in the list ends with its duration, as in `· 5 s`
+  - A duration counts from when its effect goes out, which is later than the moment it was set while an effect with **Plays at least** holds the lights
+- **Plays at least**: How long one run of an effect's animation takes, in seconds and tenths, 60 at most, in the field beside **Duration**. Once the effect is out, the effects the game sets wait until it has played that long, so the next trigger no longer cuts an animation short: a 180 isn't cut by the next player's turn, nor a player's name by the first dart. 0, the default, lets the next effect start at once, as before
+  - What is set meanwhile goes out in the order it was set, each once the one before has played its length, and holds the lights for its own. At most two effects wait: a third pushes out the oldest, so the lights never fall far behind a fast game. An effect that holds nothing lets what waits behind it go right after it
+  - What a moment without an effect of its own brings, `gameon` after a dart, the turn's effect with *Keep the player's effect between darts*, or the resting effect after a **Duration**, is the background. It never takes the place of a real event: only the latest one waits, always last, and an event that comes after it drops it. And it never holds the lights, whatever its length, so the next event goes out at once: the player's effect coming back after a dart never makes the next dart's animation wait. The player's effect at the start of their turn does hold
+  - When a run is over and nothing waits, nothing is sent: an animation that loops on your WLED goes on looping until the next effect
+  - With *Don't restart a running effect* on, an effect the lights show already isn't sent again, and holds the lights for its length again from then, unless it is one of the background effects above, which never hold
+  - A **Duration** shorter than the length ends with the length
+  - The play button and **Test** never wait and never hold the lights. Leaving the page drops what waits, and `idle` goes out at once
+  - A row in the list ends with it, as in `· at least 3.1 s`. In a CSV line it is `l:<seconds>`, see [CSV Import Format](#csv-import-format), and an animation pack brings it where its animations have one
 - **Effect Management**: Add, edit, enable/disable, and reorder lighting effects. **Add** holds the animation packs, the starter set, a new effect and the CSV import, **⋯** sorting by trigger and deleting every effect, and each effect has a play button to send it, as its editor has **Test**. With more than one set, all of it works on the set you're looking at
 - **Search and Filters**: Find an effect by its name, trigger or address, and narrow the list with the pills to scores, throws, events, board status, player names, or the effects you have switched off
 - **Your board and the others**: WLED tells for itself who throws in your room, with nothing to enter. An effect on `other` plays while anybody else is up, such as an online opponent. See [Your board and the others](#your-board-and-the-others)
@@ -585,7 +594,7 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
 - **Effect sets**: Keep more than one list of effects, such as one for Halloween or a birthday, and choose which one plays. See [Effect sets](#effect-sets)
 - **Animation packs**: Ready-made animations for LED matrices, put on your WLED as presets: a whole pack as an effect set of its own, or single animations into the set you're editing. They have a tab of their own, **Animation packs**. See [Animation packs](#animation-packs)
 - **Previews**: Each effect that plays a preset shows it the way your lights do, drawn from your own WLED. See [Previews](#previews)
-- **CSV Import**: Bulk import effects using CSV format: `[name];[type];[url];[trigger1];[trigger2]...`, with `d:[seconds]` among the triggers for a duration, see [CSV Import Format](#csv-import-format)
+- **CSV Import**: Bulk import effects using CSV format: `[name];[type];[url];[trigger1];[trigger2]...`, with `d:[seconds]` among the triggers for a duration and `l:[seconds]` for how long it plays at least, see [CSV Import Format](#csv-import-format)
 - **Drag & Drop**: Reorder effects by dragging them by their handle, while no search or filter narrows the list
 - **URL Validation**: A URL must start with `http://` or `https://`. Plain `http://` is what a WLED device on your own network speaks, and it is accepted — the settings page only warns that a browser may treat it as mixed content
 
@@ -626,6 +635,7 @@ Ready-made animations for LED matrices: Tools puts them on your WLED as presets 
   - A preset you save on the WLED while the animations go up is kept: the presets are read again just before they are written.
   - If the WLED doesn't keep the new presets, the old ones are put back. If even that fails, **Save your old presets** hands them to you as a file named after that WLED, to restore in WLED under *Security & Updates*. The button is at the top of the tab, and in the dialog, until the WLED settings close, also after *Try again* and after a later install that succeeds
 - **Update**: A pack you added before shows **Update**, which opens the same dialog. It puts the pack on your WLED again and brings its set up to date: each effect keeps its on/off, and effects you added to the set stay. A newer version of a pack is pointed out on its card
+- **Plays at least**: Where a pack's animations come with their length, its effects carry it as **Plays at least**, so the next effect waits until an animation has run once, and a **Duration** where the pack gives one. A pack without them adds its effects without them, as before
 - **What it needs**:
   - WLED 16 or newer on an ESP32, set up as a 2D matrix: the *Image* effect plays the GIFs, and a 64 × 8 pack uses *Copy Segment*. WLED 0.15 has neither.
   - Room on its file system: about 125 to 260 kB of GIFs, and room for presets.json to grow.
@@ -716,6 +726,7 @@ Effects can be triggered by various game events using these triggers:
 - **Priority System**: More specific effects take precedence over general ones
 - **A turn's first effect**: A bot's turn starts with `bot_throw`, anyone else's with their own effect, then their team's, then `next_player`, then `gameon`
 - **Fallback Logic**: Falls back to `gameon` effect if no specific trigger matches, or, with *Keep the player's effect between darts* on, to the effect the turn started with
+- **Playing through**: While an effect with **Plays at least** has yet to play its run, the next effects wait for it in line, at most two. A fallback never takes an event's place there, and never holds the lights itself. See **Plays at least** under [Configuration Options](#configuration-options-1)
 
 #### Technical Implementation
 - **HTTP Requests**: Effects trigger HTTP GET requests to the specified URLs
@@ -777,7 +788,12 @@ A field `d:<seconds>` among the triggers sets the effect's **Duration**: `d:5`, 
 180 for 5 s;PRESET;http://192.168.0.69;3;180;d:5
 ```
 
-Triggers are stored in lower case, as the effect dialog stores them, so a line typed with `Gameon` plays. A `PRESET` or `API` line that ends before its preset or JSON, and a duration that isn't a number of seconds, are refused.
+A field `l:<seconds>` sets how long the effect **Plays at least**, one run of its animation, before the next effect may take over: `l:3.1`, and `l:0` sets none. Like `d:`, it may stand anywhere after the address, and it is never read as a preset or a trigger. A 180 whose animation takes 3.1 seconds a run:
+```csv
+AD W XMAS 180;PRESET;http://192.168.0.69;6;180;t20_t20_t20;l:3.1
+```
+
+Triggers are stored in lower case, as the effect dialog stores them, so a line typed with `Gameon` plays. A `PRESET` or `API` line that ends before its preset or JSON, and a duration or a length that isn't a number of seconds, or comes twice, are refused.
 
 #### Your board and the others
 In an online match both screens show every throw, so your lights would celebrate your opponent's 180 as well. Give an effect the trigger `other`, and it plays instead while anybody outside your room is up; your own throws keep their effects. There is nothing to enter: WLED works out who throws in your room the way **Quiet Own Darts** and Sound FX's `opponent_throw` do.
@@ -804,6 +820,8 @@ In an online match both screens show every throw, so your lights would celebrate
 - **Nothing Arrives in Chrome**: Chrome asks whether play.autodarts.com may "Access other devices on your local network", and until you allow it your lights stay dark. Click the icon at the left of the address bar › **Site settings** › **Local network** › **Allow**, then reload the page. *Your WLED* says so when Chrome keeps the page away, and so does a play button or **Test** whose effect doesn't arrive
 - **A `.local` Address Doesn't Answer**: Android can't resolve `.local` names such as `wled-device.local`, so a tablet or phone can't find your WLED by one. Type its IP address, such as `192.168.0.69`, under *Your WLED* instead. If your router gives the WLED a new address, change it there, and **Move to** takes the effects along
 - **Effects Never End**: An effect plays until the next one is sent, so without a resting light a bust or a 180 stays on. Give the set one, an effect on `gameon`: **Set** on the *Resting light* tile of **Key moments**, or the **Starter set**. Then give the effects a **Duration**, after which the resting light comes back
+- **Effects Come Late**: An effect with **Plays at least** holds the lights for that long, and what the game sets meanwhile waits for it. Set it to one run of the animation, not more, and to 0 for an effect that may be cut short at once, such as a resting light that loops
+- **Animations Are Cut Short**: Give the effect **Plays at least**, one run of its animation, in its dialog or as `l:<seconds>` in a CSV line
 - **Nothing Arrives on Safari**: Safari blocks `http://` requests from the `https://` page, so on iPhone, iPad and Mac Tools sends them from the extension's background. This hasn't been checked on a device yet. If your effects still don't arrive there, tell us on [Discord](https://discord.gg/autodarts) or [GitHub](https://github.com/creazy231/tools-for-autodarts/issues/new)
 - **No Previews**: The settings read the device from the extension's background. Check that `http://<address>/json/info` opens in the browser, and that the effect's address is the device's
 - **`other` Plays on Your Own Throws**: Check the board autodarts autoscores with in this browser. A board page always counts its own board as yours

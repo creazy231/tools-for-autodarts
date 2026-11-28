@@ -52,11 +52,18 @@ export interface PackIndex {
   packs: PackInfo[];
 }
 
-/** An effect of a pack: its name, the preset it plays by the variant's own number, and its triggers. */
+/**
+ * An effect of a pack: its name, the preset it plays by the variant's own
+ * number, and its triggers; and in seconds, where its CSV line gives them, its
+ * duration (`d:`) and its length (`l:`, one run of its animation). A catalog
+ * from before either has neither.
+ */
 export interface PackEffect {
   name: string;
   preset: number;
   triggers: string[];
+  duration?: number;
+  length?: number;
 }
 
 /** A pack in one size: what an install puts on a device and into Tools. */
@@ -355,17 +362,28 @@ export function roomFor(info: unknown, files: Record<string, number> | undefined
   return { ok: false, neededKb: Math.ceil(needed / 1000), freeKb: Math.max(0, Math.floor(free / 1000)) };
 }
 
-/** The pack's effects for Tools: each a PRESET effect on the device at `address`, playing its preset where the plan put it. */
+/**
+ * The pack's effects for Tools: each a PRESET effect on the device at
+ * `address`, playing its preset where the plan put it, with the duration and
+ * the length the pack gives it. One that isn't a number of seconds is left
+ * out, as the effect then plays as one without.
+ */
 export function packEffects(variant: Pick<PackVariant, "effects">, slots: ReadonlyMap<number, number>, address: string): IWled[] {
-  return variant.effects.map(effect => ({
-    name: effect.name,
-    type: WledType.PRESET,
-    url: address,
-    preset: String(slots.get(effect.preset) ?? effect.preset),
-    json_api: "",
-    enabled: true,
-    triggers: [ ...effect.triggers ],
-  }));
+  return variant.effects.map((effect) => {
+    const duration = seconds(effect.duration);
+    const length = seconds(effect.length);
+    return {
+      name: effect.name,
+      type: WledType.PRESET,
+      url: address,
+      preset: String(slots.get(effect.preset) ?? effect.preset),
+      json_api: "",
+      enabled: true,
+      triggers: [ ...effect.triggers ],
+      ...(duration !== undefined && { duration }),
+      ...(length !== undefined && { length }),
+    };
+  });
 }
 
 /**
@@ -493,6 +511,11 @@ function presetNumber(key: string): number | undefined {
 
 function rank(key: string): number {
   return /^\d+$/.test(key) ? Number(key) : Number.MAX_SAFE_INTEGER;
+}
+
+/** A pack effect's duration or length, when it is a number of seconds above 0. */
+function seconds(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 function isCount(value: unknown): value is number {

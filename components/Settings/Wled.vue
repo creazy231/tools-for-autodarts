@@ -345,18 +345,33 @@
 
         <TriggerField id="effect-triggers" v-model="effectTriggers" feature="wled" />
 
-        <div>
-          <p class="adt-field-label">
-            {{ t("wled.dialog.duration") }}
-          </p>
-          <!-- A duration stored past the field's limit, as a CSV line can give, stays until the field is edited. -->
-          <AppNumberInput v-model="newEffect.duration" :label="t('wled.dialog.duration')" :max="MAX_DURATION_S" :min="0" :step="1" unit="s" />
-          <p v-if="noRestingLight" class="adt-field-hint !text-[var(--ad-warning)]">
-            {{ t("wled.dialog.durationNoRest") }}
-          </p>
-          <p v-else class="adt-field-hint">
-            {{ t("wled.dialog.durationHint") }}
-          </p>
+        <!--
+          How long it shows, and how long the next effect waits for it: side by side where there is room, one under the
+          other on a phone. A duration or a length stored past its field's limit, as a CSV line or a pack can give, stays
+          until the field is edited. The length takes tenths, as one run of an animation is written (l:3.1).
+        -->
+        <div class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          <div>
+            <p class="adt-field-label">
+              {{ t("wled.dialog.duration") }}
+            </p>
+            <AppNumberInput v-model="newEffect.duration" :label="t('wled.dialog.duration')" :max="MAX_DURATION_S" :min="0" :step="1" unit="s" />
+            <p v-if="noRestingLight" class="adt-field-hint !text-[var(--ad-warning)]">
+              {{ t("wled.dialog.durationNoRest") }}
+            </p>
+            <p v-else class="adt-field-hint">
+              {{ t("wled.dialog.durationHint") }}
+            </p>
+          </div>
+          <div>
+            <p class="adt-field-label">
+              {{ t("wled.dialog.length") }}
+            </p>
+            <AppNumberInput v-model="newEffect.length" :label="t('wled.dialog.length')" :max="MAX_LENGTH_S" :min="0" :step="0.1" unit="s" />
+            <p class="adt-field-hint">
+              {{ t("wled.dialog.lengthHint") }}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -484,6 +499,7 @@ import { parseWledCsv } from "@/utils/wled-csv";
 import { wledDevices } from "@/utils/wled-device";
 import { effectDraftOf, newEffectDraft, rgbToHex, savedEffect, switchedEffectDraft } from "@/utils/wled-dialog";
 import { MAX_DURATION_S, durationMs } from "@/utils/wled-duration";
+import { MAX_LENGTH_S, lengthMs } from "@/utils/wled-hold";
 import { lookOf } from "@/utils/wled-look";
 import { RESTING_TRIGGER, hasRestingLight, triggerList } from "@/utils/wled-moments";
 import { loadPackIndex } from "@/utils/wled-pack-catalog";
@@ -574,9 +590,9 @@ const csvData = ref("");
 const csvError = ref<{ key: MessageKey; params: Params } | null>(null);
 // The form of a line as it is typed: its type names are what a line is read by, so it is the same in every language.
 const csvImportPlaceholder = ref(
-  "[name];URL;[url];[trigger][;[trigger]...][;d:[seconds]]\n"
-  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...][;d:[seconds]]\n"
-  + "[name];API;[api_url];[json];[trigger][;[trigger]...][;d:[seconds]]",
+  "[name];URL;[url];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]\n"
+  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]\n"
+  + "[name];API;[api_url];[json];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]",
 );
 
 // Delete all modal
@@ -754,10 +770,12 @@ watchDebounced(() => [ newEffect.value.kind, newEffect.value.url, newEffect.valu
   draftTarget.value = draftPreview(newEffect.value);
 }, { debounce: 400 });
 
-/** A row's line: what the effect plays, then how long for when it has a duration. */
+/** A row's line: what the effect plays, then how long for when it has a duration, and how long at least when it has a length. */
 function describe(effect: IWled, look: IWledLook | undefined): string {
-  const plays = played(effect, look);
-  return durationMs(effect) > 0 ? `${plays} · ${t("wled.list.duration", { n: effect.duration ?? 0 })}` : plays;
+  const parts = [ played(effect, look) ];
+  if (durationMs(effect) > 0) parts.push(t("wled.list.duration", { n: effect.duration ?? 0 }));
+  if (lengthMs(effect) > 0) parts.push(t("wled.list.length", { n: effect.length ?? 0 }));
+  return parts.join(" · ");
 }
 
 /** What a row's effect plays: a look's effect as the device names it, a preset and its address, or the address. */
@@ -970,7 +988,7 @@ function closeEffectModal() {
   jsonError.value = "";
 }
 
-/** An effect in the dialog: a Colour & effect as one, with its duration (utils/wled-dialog.ts). */
+/** An effect in the dialog: a Colour & effect as one, with its duration and its length (utils/wled-dialog.ts). */
 function editEffect(index: number) {
   const effect = effects.value[index];
 
@@ -1074,7 +1092,7 @@ async function saveEffect() {
     }
   }
 
-  // An edited effect keeps its switch; its duration and look are the dialog's fields.
+  // An edited effect keeps its switch; its duration, length and look are the dialog's fields.
   const editing = isEditMode.value && editingIndex.value !== null ? effects.value[editingIndex.value] : undefined;
   const effect = savedEffect(draft, { triggers: effectTriggers.value, enabled: editing?.enabled ?? true });
 
