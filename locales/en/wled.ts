@@ -146,6 +146,11 @@ export default {
     api: "JSON API · {url}",
     /** At the end of a row's line, after " · ", for an effect with a duration: `n` is its seconds, written as in English (2.5). */
     duration: "{n} s",
+    /**
+     * After the duration, or in its place, after " · ", for an effect with a length: how long it plays at least before the
+     * next effect takes over (dialog.length). `n` is its seconds, written as in English (3.1).
+     */
+    length: "at least {n} s",
   },
   /** The Add menu and, for the same two labels, the empty list's buttons. */
   add: {
@@ -216,6 +221,8 @@ export default {
       type: "Line \"{line}\": Invalid type. Use \"URL\", \"PRESET\" or \"API\"",
       url: "Line \"{line}\": URL must start with http:// or https://",
       duration: "Line \"{line}\": a duration is written d: and a number of seconds, such as d:5",
+      /** A length is how long an effect plays at least, one run of its animation (dialog.length). */
+      length: "Line \"{line}\": a length is written l: and a number of seconds, such as l:3.1",
     },
     imported: { one: "{count} effect imported", other: "{count} effects imported" },
   },
@@ -235,6 +242,12 @@ export default {
     duration: "Duration",
     durationHint: "0 plays until the next effect. Otherwise the resting light comes back after it.",
     durationNoRest: "This set has no resting light (gameon), so there's nothing to come back to.",
+    /**
+     * The field beside the duration, in seconds, followed by "s": its length, how long the effect plays at least. The
+     * effects the game sets meanwhile wait for it, so that the next one doesn't cut its animation short.
+     */
+    length: "Plays at least",
+    lengthHint: "0 lets the next effect start at once. Otherwise the next one waits until this one has played this long, such as one run of its animation.",
   },
   /** The four kinds of effect: the options of the type picker, and a line under it for the one picked. */
   type: {

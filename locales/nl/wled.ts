@@ -104,6 +104,8 @@ export default {
     api: "JSON-API · {url}",
     // Numbers and units as in English (§ 7 of the glossary).
     duration: "{n} s",
+    // As the dialog's field says it (dialog.length: Speelt minstens).
+    length: "minstens {n} s",
   },
   add: {
     packs: {
@@ -163,6 +165,7 @@ export default {
       type: "Regel '{line}': ongeldig type. Kies 'URL', 'PRESET' of 'API'",
       url: "Regel '{line}': de URL moet met http:// of https:// beginnen",
       duration: "Regel '{line}': een duur schrijf je als d: gevolgd door het aantal seconden, bijvoorbeeld d:5",
+      length: "Regel '{line}': een lengte schrijf je als l: gevolgd door het aantal seconden, bijvoorbeeld l:3.1",
     },
     imported: { one: "{count} effect geïmporteerd", other: "{count} effecten geïmporteerd" },
   },
@@ -179,6 +182,9 @@ export default {
     duration: "Duur",
     durationHint: "Bij 0 loopt het effect tot het volgende. Anders komt daarna het basislicht terug.",
     durationNoRest: "Deze effectenset heeft geen basislicht (gameon), dus er komt daarna niets terug.",
+    // An effect plays (speelt), as the site plays animations (afspelen); a run of an animation is a doorloop.
+    length: "Speelt minstens",
+    lengthHint: "Bij 0 start het volgende effect meteen. Anders wacht het tot dit effect zo lang heeft gespeeld, bijvoorbeeld één doorloop van zijn animatie.",
   },
   type: {
     options: {

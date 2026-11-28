@@ -29,6 +29,13 @@ const SIZE = /^([1-9]\d*)x([1-9]\d*)$/;
 const FIRST_PRESET = 1;
 const LAST_PRESET = 250;
 
+/** A CSV field that sets an effect's duration, and one that sets its length, read as the settings' CSV import reads them (utils/wled-csv.ts). */
+const DURATION_FIELD = /^d:/i;
+const LENGTH_FIELD = /^l:/i;
+
+/** Seconds as people write them (`5`, `2.5`, `.5`), as the CSV import takes them. */
+const SECONDS = /^\d*\.?\d+$/;
+
 export type Texts = Record<(typeof LANGUAGES)[number], string>;
 
 export interface SourceSize {
@@ -74,10 +81,13 @@ export interface CatalogPack {
   sizes: CatalogSize[];
 }
 
+/** An effect of a variant. Its duration (`d:`) and its length (`l:`, one run of its animation) are seconds, and there only where its CSV line gives them. */
 export interface CatalogEffect {
   name: string;
   preset: number;
   triggers: string[];
+  duration?: number;
+  length?: number;
 }
 
 export interface CatalogVariant {
@@ -237,14 +247,32 @@ function segmentsOf(preset: Record<string, unknown>): Record<string, unknown>[] 
   return segments.filter(isRecord);
 }
 
-/** A CSV file's PRESET lines as effects: the address is the device's, so it is left out. */
+/**
+ * A CSV file's PRESET lines as effects: the address is the device's, so it is
+ * left out. A `d:` and an `l:` field are the effect's duration and length, never
+ * its preset or a trigger, wherever they stand after the address.
+ */
 function readEffects(root: string, file: string, where: string): CatalogEffect[] {
   return readText(root, file, where).split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line) => {
-    // As the settings' CSV import reads a line: fields split by semicolons, empty ones dropped.
-    const [ name, type, , preset, ...triggers ] = line.split(";").map(field => field.trim()).filter(Boolean);
+    // As the settings' CSV import reads a line: fields split by semicolons, empty ones dropped, and the duration and
+    // the length taken out first.
+    const [ name, type, , ...rest ] = line.split(";").map(field => field.trim()).filter(Boolean);
+    const [ preset, ...triggers ] = rest.filter(field => !DURATION_FIELD.test(field) && !LENGTH_FIELD.test(field));
     if (type !== "PRESET" || !name || !/^\d+$/.test(preset ?? "")) throw new PackError(`${where}: ${file}: "${line}" isn't a PRESET line (name;PRESET;address;preset;trigger;…)`);
-    return { name, preset: Number(preset), triggers };
+    const duration = secondsField(rest, DURATION_FIELD, `${where}: ${file}: "${line}"`);
+    const length = secondsField(rest, LENGTH_FIELD, `${where}: ${file}: "${line}"`);
+    return { name, preset: Number(preset), triggers, ...(duration > 0 && { duration }), ...(length > 0 && { length }) };
   });
+}
+
+/** The seconds of the one field `pattern` finds among `fields`, 0 for none. Two, or one that isn't a number of seconds, are refused. */
+function secondsField(fields: string[], pattern: RegExp, where: string): number {
+  const found = fields.filter(field => pattern.test(field));
+  if (!found.length) return 0;
+  const text = found[0].slice(2).trim();
+  if (found.length > 1) throw new PackError(`${where} has ${found.length} ${found[0].slice(0, 2)} fields, and an effect takes one`);
+  if (!SECONDS.test(text)) throw new PackError(`${where}: "${found[0]}" isn't a number of seconds, such as ${found[0].slice(0, 2)}3.1`);
+  return Number(text);
 }
 
 function findGif(root: string, folders: string[], name: string, where: string): Buffer {
