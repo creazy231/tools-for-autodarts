@@ -790,7 +790,7 @@ A field `d:<seconds>` among the triggers sets the effect's **Duration**: `d:5`, 
 
 A field `l:<seconds>` sets how long the effect **Plays at least**, one run of its animation, before the next effect may take over: `l:3.1`, and `l:0` sets none. Like `d:`, it may stand anywhere after the address, and it is never read as a preset or a trigger. A 180 whose animation takes 3.1 seconds a run:
 ```csv
-AD W XMAS 180;PRESET;http://192.168.0.227;6;180;t20_t20_t20;l:3.1
+AD W XMAS 180;PRESET;http://192.168.0.69;6;180;t20_t20_t20;l:3.1
 ```
 
 Triggers are stored in lower case, as the effect dialog stores them, so a line typed with `Gameon` plays. A `PRESET` or `API` line that ends before its preset or JSON, and a duration or a length that isn't a number of seconds, or comes twice, are refused.
