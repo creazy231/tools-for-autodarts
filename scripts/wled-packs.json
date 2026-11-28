@@ -45,6 +45,32 @@
           "cover": "AD W HW Idle"
         }
       }
+    },
+    {
+      "id": "christmas",
+      "name": {
+        "en": "Christmas",
+        "de": "Weihnachten",
+        "nl": "Kerst"
+      },
+      "description": {
+        "en": "Snow, fairy lights, presents and Santa for December, made for two panels side by side: every animation spans both and loops until the next moment. A nutcracker for 45, the Christmas carp for a fish, Christmas Eve for a 24. Moments without a Christmas animation of their own play standard ones across both panels, so nothing goes dark.",
+        "de": "Schnee, Lichterketten, Geschenke und der Weihnachtsmann für den Dezember, gemacht für zwei Panels nebeneinander: Jede Animation läuft über beide und in Schleife bis zum nächsten Moment. Ein Nussknacker für 45, der Weihnachtskarpfen für einen Fish, Heiligabend für eine 24. Momente ohne eigene Weihnachtsanimation zeigen Standard-Animationen über beide Panels, damit nichts dunkel bleibt.",
+        "nl": "Sneeuw, lichtjes, cadeaus en de kerstman voor december, gemaakt voor twee panelen naast elkaar: elke animatie loopt over beide en herhaalt zich tot het volgende moment. Een notenkraker voor 45, de kerstkarper voor een fish, kerstavond voor een 24. Momenten zonder eigen kerstanimatie tonen standaardanimaties over beide panelen, zodat er niets donker blijft."
+      },
+      "sizes": {
+        "64x8": {
+          "presets": "wide/christmas/presets.json",
+          "effects": [
+            "set_christmas/tools-for-autodarts-christmas.csv"
+          ],
+          "gifs": [
+            "set_christmas/64x8/gifs",
+            "set_1/64x8/gifs"
+          ],
+          "cover": "AD W XMAS Idle"
+        }
+      }
     }
   ]
 }

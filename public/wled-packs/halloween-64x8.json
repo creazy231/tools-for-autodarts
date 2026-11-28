@@ -4,7 +4,7 @@
   "size": "64x8",
   "width": 64,
   "height": 8,
-  "version": "c0c468b2d5a2",
+  "version": "74d548922d11",
   "fx": {
     "53": "Image",
     "77": "Copy Segment"
@@ -110,7 +110,7 @@
           200
         ],
         "dur": [
-          32
+          26
         ],
         "transition": [
           0
@@ -147,7 +147,7 @@
           200
         ],
         "dur": [
-          21
+          17
         ],
         "transition": [
           0
@@ -184,7 +184,7 @@
           200
         ],
         "dur": [
-          22
+          19
         ],
         "transition": [
           0
@@ -221,7 +221,7 @@
           200
         ],
         "dur": [
-          25
+          21
         ],
         "transition": [
           0
@@ -282,7 +282,7 @@
           200
         ],
         "dur": [
-          20
+          19
         ],
         "transition": [
           0
@@ -319,7 +319,7 @@
           200
         ],
         "dur": [
-          27
+          26
         ],
         "transition": [
           0
@@ -356,7 +356,7 @@
           200
         ],
         "dur": [
-          15
+          14
         ],
         "transition": [
           0
@@ -393,7 +393,7 @@
           200
         ],
         "dur": [
-          22
+          20
         ],
         "transition": [
           0
@@ -430,7 +430,7 @@
           200
         ],
         "dur": [
-          22
+          18
         ],
         "transition": [
           0
@@ -467,7 +467,7 @@
           200
         ],
         "dur": [
-          25
+          21
         ],
         "transition": [
           0
@@ -3724,23 +3724,23 @@
     },
     {
       "name": "ad_w_boardon.gif",
-      "bytes": 3164
+      "bytes": 2397
     },
     {
       "name": "ad_w_bulloff.gif",
-      "bytes": 3605
+      "bytes": 3767
     },
     {
       "name": "ad_w_hw_180.gif",
-      "bytes": 7875
+      "bytes": 6430
     },
     {
       "name": "ad_w_hw_bull.gif",
-      "bytes": 2884
+      "bytes": 2897
     },
     {
       "name": "ad_w_hw_bust.gif",
-      "bytes": 3944
+      "bytes": 3301
     },
     {
       "name": "ad_w_hw_eyes.gif",
@@ -3748,15 +3748,15 @@
     },
     {
       "name": "ad_w_hw_gameon.gif",
-      "bytes": 6261
+      "bytes": 5715
     },
     {
       "name": "ad_w_hw_idle.gif",
-      "bytes": 6621
+      "bytes": 5326
     },
     {
       "name": "ad_w_hw_legwon.gif",
-      "bytes": 3721
+      "bytes": 3076
     },
     {
       "name": "ad_w_hw_legwon_after.gif",
@@ -3768,19 +3768,19 @@
     },
     {
       "name": "ad_w_hw_noscore.gif",
-      "bytes": 3931
+      "bytes": 4070
     },
     {
       "name": "ad_w_hw_ton.gif",
-      "bytes": 3758
+      "bytes": 3166
     },
     {
       "name": "ad_w_t19.gif",
-      "bytes": 3594
+      "bytes": 3231
     },
     {
       "name": "ad_w_t20.gif",
-      "bytes": 2208
+      "bytes": 1925
     }
   ]
 }

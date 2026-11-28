@@ -615,7 +615,8 @@ Ready-made animations for LED matrices: Tools puts them on your WLED as presets 
 - **The packs**:
   - *Standard*: 180s, bull, busts, leg and match wins, Shanghai to Nelson, the lobby and your board, many of them in two looks picked at random.
   - *Halloween*: plays the Standard animations for the moments it has none of its own.
-  - Each comes for a 32 × 8 matrix (one panel) and a 64 × 8 one (two panels side by side, with animations across both). Sizes are width × height, as WLED's 2D settings put them
+  - *Christmas*: snow, fairy lights, presents and Santa, for a 64 × 8 matrix only. Every animation spans both panels and loops until the next moment, and its effects carry **Plays at least**. Moments without a Christmas animation of their own play standard ones across both panels.
+  - *Standard* and *Halloween* come for a 32 × 8 matrix (one panel) and a 64 × 8 one (two panels side by side, with animations across both, drawn for panels edge to edge). Sizes are width × height, as WLED's 2D settings put them
 - **Where they go**: A line at the top of the tab, and of a pack's page, says which WLED the packs go to and what answered there: its address, its name, its WLED version, its matrix and its free space, or that nothing answered, that something did but not as a WLED, or that it drives a strip, which the packs aren't for. It starts from the address of *Your WLED* and follows it, until you type one of your own here
   - **Change** opens the address field, labelled *WLED address*, for a WLED other than *Your WLED*, such as a matrix beside the strip your effects go to. This address is the packs' own: it is never stored, and it never changes *Your WLED*
   - With no address to use, the field is already open, with a hint to type one
