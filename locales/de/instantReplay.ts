@@ -48,6 +48,10 @@ export default {
       idleTitle: "Erneut suchen",
     },
   },
+  onlyOwnBoard: {
+    title: "Nur Legs an deinem Board",
+    description: "Deine Webcam sieht nur dein Board. Ein Leg, das woanders gewonnen wird, von einem Online-Gegner oder einem Bot, wird darum nicht abgespielt. Legs von dir, deinen Gästen und allen anderen an deinem Board schon.",
+  },
   before: {
     title: "Vor dem Gameshot",
     description: "Wie viel vom Vorlauf bis zum entscheidenden Dart das Replay zeigt.",

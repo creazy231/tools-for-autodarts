@@ -256,6 +256,12 @@ export interface IConfig {
   instantReplay: {
     enabled: boolean;
     deviceId: string;
+    /**
+     * Replay only a leg won at your board, which is all the camera sees: not
+     * one an online opponent won at theirs, nor a bot's (utils/instant-replay.ts,
+     * wonElsewhere).
+     */
+    onlyOwnBoard: boolean;
     /** Seconds of footage from before the winning dart. */
     before: number;
     /** Seconds of footage from after it. The replay can only start once these are filmed. */

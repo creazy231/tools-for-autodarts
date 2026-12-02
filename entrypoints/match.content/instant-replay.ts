@@ -3,8 +3,10 @@ import type { InstantReplayConfig } from "@/utils/instant-replay";
 
 import { addStyles, removeStyles } from "@/utils";
 import { AutodartsToolsGameData } from "@/utils/game-data-storage";
+import { getUserIdFromToken } from "@/utils/helpers";
 import { onLanguageChange, t } from "@/utils/i18n";
-import { normalizeInstantReplay } from "@/utils/instant-replay";
+import { normalizeInstantReplay, wonElsewhere } from "@/utils/instant-replay";
+import { selectedBoard } from "@/utils/lobby-guests";
 import { AutodartsToolsConfig } from "@/utils/storage";
 import { SELECTORS, qs } from "@/utils/selectors";
 import { LAYERS } from "@/utils/layers";
@@ -160,6 +162,10 @@ let retireTimer: ReturnType<typeof setTimeout> | undefined;
 
 let url: string | null = null;
 let legWon = false;
+/** Goes up whenever {@link legWon} changes, so a win still waiting on your account can tell it was taken back. */
+let winSeq = 0;
+/** Your account, which tells your guests and bots from anybody else's: asked for until the access token has landed. */
+let localUserId: string | null = null;
 /** Goes up with every replay begun or called off, so a step still waiting can tell it is out of date. */
 let replay = 0;
 let captureTimer: ReturnType<typeof setTimeout> | undefined;
@@ -212,6 +218,8 @@ export function instantReplayOnRemove() {
   endTimer = undefined;
   clearTimer = undefined;
   legWon = false;
+  winSeq++;
+  localUserId = null;
 
   stopRecording();
   releaseCamera();
@@ -566,8 +574,16 @@ function revokeUrl(): void {
  * Correcting the last throw takes the win back, which cancels a replay that has
  * not started and pulls one that has. The bull-off has a winner too, and is not
  * worth replaying.
+ *
+ * With *Only legs won at your board* on, a leg won where the camera can't see,
+ * an online opponent's or a bot's, is let pass (wonElsewhere, #275). It is
+ * still a won leg here: `legWon` follows it, so the next one is seen, and the
+ * takes go on rotating, so that one has its run-up. Telling your guests and
+ * bots from anybody else's needs your account, which can take a moment to
+ * read; the win is timed before that, and a win taken back meanwhile is
+ * dropped.
  */
-function onGameData(gameData: IGameData): void {
+async function onGameData(gameData: IGameData): Promise<void> {
   const match = gameData?.match;
   if (!match) return;
 
@@ -578,9 +594,20 @@ function onGameData(gameData: IGameData): void {
 
   if (won === legWon) return;
   legWon = won;
+  const seq = ++winSeq;
 
   if (!won) return cancel();
-  capture(performance.now());
+
+  const at = performance.now();
+  if (config?.onlyOwnBoard) {
+    if (!localUserId) localUserId = await getUserIdFromToken();
+    if (seq !== winSeq) return;
+    if (wonElsewhere(match, localUserId, { url: window.location.href, selected: selectedBoard() })) {
+      console.log("Autodarts Tools: Instant Replay - the leg was won away from your board, so it is not replayed");
+      return;
+    }
+  }
+  capture(at);
 }
 
 /**

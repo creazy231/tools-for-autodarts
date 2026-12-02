@@ -247,6 +247,7 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
   - **Start delay** sets how long to wait after the leg is won before the replay appears (0–10 seconds), leaving room for autodarts' own celebration. The seconds after the gameshot have to be filmed first, so the replay never appears sooner than those
   - Shows over the whole page or over the board alone, with adjustable zoom and framing for the picture
   - Click the replay to dismiss it early; correcting the winning throw takes it away by itself
+  - **Only legs won at your board** (on by default): your webcam sees only your board, so a leg won anywhere else is not replayed — not an online opponent's, won at their own board, and not a bot's. Legs won by you, by a guest you added or by a friend playing at your board with an account of their own are, and so is a leg whose winner can't be told yet, while your account isn't known in the first moments of a match. Switch it off to replay every leg
   - Skipped for the bull-off
 - **Gotcha Helper**: Shows how far ahead the other players are in the Gotcha game variant
   - Marks every player ahead of whoever is throwing with the single dart that lands exactly on their score and resets them — `T20`, `D11`, `BULL`

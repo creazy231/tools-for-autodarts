@@ -96,6 +96,9 @@
               <h3 class="adt-section-title">
                 {{ t("instantReplay.sections.replay") }}
               </h3>
+              <OptionRow :description="t('instantReplay.onlyOwnBoard.description')" :title="t('instantReplay.onlyOwnBoard.title')">
+                <AppToggle v-model="config.instantReplay.onlyOwnBoard" :aria-label="t('instantReplay.onlyOwnBoard.title')" size="sm" />
+              </OptionRow>
               <OptionRow :description="t('instantReplay.before.description')" :title="t('instantReplay.before.title')">
                 <AppNumberInput
                   v-model="config.instantReplay.before"

@@ -55,6 +55,11 @@ export default {
       idleTitle: "Look again",
     },
   },
+  /** Which won legs are played back. "Your board" is the one in front of this browser. */
+  onlyOwnBoard: {
+    title: "Only legs won at your board",
+    description: "Your webcam sees only your board, so a leg won anywhere else, by an online opponent or by a bot, isn't played back. Legs won by you, your guests or anyone else at your board still are.",
+  },
   before: {
     title: "Before the gameshot",
     description: "How much of the run-up to the winning dart the replay shows.",

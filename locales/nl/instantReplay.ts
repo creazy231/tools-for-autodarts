@@ -48,6 +48,10 @@ export default {
       idleTitle: "Opnieuw zoeken",
     },
   },
+  onlyOwnBoard: {
+    title: "Alleen legs aan je bord",
+    description: "Je webcam ziet alleen je bord. Een leg die ergens anders wordt gewonnen, door een onlinetegenstander of een bot, wordt daarom niet afgespeeld. Legs van jou, je gasten en iedereen aan je bord wel.",
+  },
   before: {
     title: "Voor de game shot",
     description: "Hoeveel van de aanloop naar de winnende dart de replay laat zien.",
