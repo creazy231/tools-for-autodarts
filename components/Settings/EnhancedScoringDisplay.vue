@@ -1,21 +1,27 @@
 <template>
   <template v-if="!$attrs['data-feature-index']">
     <!-- Settings Panel -->
-    <div
-      v-if="config"
-      class="adt-container min-h-56"
-    >
-      <div class="relative z-10 flex h-full flex-col justify-between">
-        <div>
-          <div class="space-y-3 text-white/70">
-            <p>{{ t("enhancedScoringDisplay.intro") }}</p>
+    <div v-if="config" class="adt-container">
+      <div class="relative z-10 pr-2 text-[var(--ad-text-secondary)]">
+        <p class="mb-6 max-w-3xl">
+          {{ t("enhancedScoringDisplay.intro") }}
+        </p>
 
-            <div class="mt-4 space-y-4">
-              <!-- No additional settings needed for this feature -->
-              <p>{{ t("enhancedScoringDisplay.effect") }}</p>
-            </div>
-          </div>
-        </div>
+        <section>
+          <h3 class="adt-section-title">
+            {{ t("enhancedScoringDisplay.sections.options") }}
+          </h3>
+          <OptionRow :description="t('enhancedScoringDisplay.size.description')" :title="t('enhancedScoringDisplay.size.title')">
+            <AppNumberInput
+              v-model="size"
+              :max="SIZE_MAX"
+              :min="SIZE_DEFAULT"
+              :step="SIZE_STEP"
+              :label="t('enhancedScoringDisplay.size.title')"
+              unit="%"
+            />
+          </OptionRow>
+        </section>
       </div>
     </div>
   </template>
@@ -28,8 +34,9 @@
     >
       <div class="relative z-10 flex h-full flex-col justify-between">
         <div>
-          <h3 class="mb-1 adt-card-title">
+          <h3 class="adt-card-title mb-1 flex items-center">
             {{ t("features.enhancedScoringDisplay") }}
+            <span class="icon-[material-symbols--settings-alert-outline-rounded] ml-2 size-5" />
           </h3>
 
           <p class="w-2/3 text-white/70">
@@ -57,13 +64,30 @@
 </template>
 
 <script setup lang="ts">
+import AppNumberInput from "../AppNumberInput.vue";
 import AppToggle from "../AppToggle.vue";
 import AppTrans from "../AppTrans.vue";
+
+import OptionRow from "./Library/OptionRow.vue";
+
+import { SIZE_DEFAULT, SIZE_MAX, SIZE_STEP, sizeOf } from "@/utils/enhanced-scoring-display";
 
 const emit = defineEmits([ "toggle" ]);
 const { t } = useI18n();
 const { config } = useConfig();
 const imageUrl = browser.runtime.getURL("/images/enhanced-scoring-display.png");
+
+/**
+ * The size the match screen draws. A config imported from before there was a
+ * size has none, and a hand-edited one may be out of range: either shows as
+ * the size it is drawn at.
+ */
+const size = computed({
+  get: () => sizeOf(config.value?.enhancedScoringDisplay.size),
+  set: (value: number) => {
+    if (config.value) config.value.enhancedScoringDisplay.size = value;
+  },
+});
 
 async function toggleFeature() {
   if (!config.value) return;

@@ -4,6 +4,7 @@ import type { LibrarySet } from "@/utils/library-sets";
 
 import { defaultColors, normalizeColors } from "@/utils/colors";
 import { renameSettings } from "@/utils/config-renames";
+import { SIZE_DEFAULT as ENHANCED_SCORING_DISPLAY_SIZE } from "@/utils/enhanced-scoring-display";
 import { defaultInstantReplay, normalizeInstantReplay } from "@/utils/instant-replay";
 import { type LineupStore, type SavedTeam, type ShiftStore, normalizeTeams, withOnlineTeams } from "@/utils/teams";
 import type { GameMode } from "@/utils/game-modes";
@@ -252,6 +253,8 @@ export interface IConfig {
   };
   enhancedScoringDisplay: {
     enabled: boolean;
+    /** How large the score bar draws the darts' points and the total, in percent: 100 is the standard size (utils/enhanced-scoring-display.ts). */
+    size: number;
   };
   instantReplay: {
     enabled: boolean;
@@ -676,6 +679,7 @@ export const defaultConfig: IConfig = {
   },
   enhancedScoringDisplay: {
     enabled: false,
+    size: ENHANCED_SCORING_DISPLAY_SIZE,
   },
   instantReplay: defaultInstantReplay(),
   animations: {
@@ -905,7 +909,7 @@ export const defaultConfig: IConfig = {
  * Migrations run once, as soon as this item is defined, and `getValue` waits
  * for them, so no caller has to know about them.
  */
-const CONFIG_VERSION = 18;
+const CONFIG_VERSION = 19;
 
 export const AutodartsToolsConfig: WxtStorageItem<IConfig, any> = storage.defineItem(
   "local:config-2-0-0",
@@ -919,6 +923,19 @@ export const AutodartsToolsConfig: WxtStorageItem<IConfig, any> = storage.define
      * current type at all — so these are typed loosely on purpose.
      */
     migrations: {
+      /**
+       * Enhanced Scoring Display has a size now. Saved configs start at the
+       * standard size, which is how it has looked until now.
+       */
+      19: (config: any) => ({
+        ...config,
+        enhancedScoringDisplay: {
+          ...defaultConfig.enhancedScoringDisplay,
+          ...config.enhancedScoringDisplay,
+          size: config.enhancedScoringDisplay?.size ?? defaultConfig.enhancedScoringDisplay.size,
+        },
+      }),
+
       /**
        * WLED's Boards list is gone, and its saved board IDs with it. WLED tells
        * for itself who throws in your room now (utils/own-board.ts).

@@ -64,7 +64,7 @@ async function migrateConfig(currentConfigVersion: number) {
         config.version = 8;
         if (!config.enhancedScoringDisplay) {
           config.enhancedScoringDisplay = {
-            enabled: false,
+            ...defaultConfig.enhancedScoringDisplay,
           };
         }
         break;

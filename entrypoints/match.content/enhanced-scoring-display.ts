@@ -2,8 +2,10 @@ import type { IGameData } from "@/utils/game-data-storage";
 import type { IThrow } from "@/utils/websocket-helpers";
 
 import { addStyles, removeStyles } from "@/utils";
+import { SIZE_DEFAULT, SIZE_STEP, largestFitting, sizeOf } from "@/utils/enhanced-scoring-display";
 import { AutodartsToolsGameData } from "@/utils/game-data-storage";
 import { SELECTORS } from "@/utils/selectors";
+import { AutodartsToolsConfig } from "@/utils/storage";
 
 /**
  * Enhanced Scoring Display — show what each dart was worth, not just where it landed.
@@ -21,13 +23,76 @@ import { SELECTORS } from "@/utils/selectors";
  * Keyed on position means keyed on the slots that have a dart in them: the
  * remaining slots carry the site's checkout suggestion for the darts still to
  * come, and those are left exactly as the site draws them.
+ *
+ * Size draws all of it larger: every font by the same factor, and the bar
+ * taller to hold it, as the cells are 72 px tall and the bar cuts off what
+ * leaves them. The total's cell widens by as much, which the slots' box gives
+ * up. At 100 % the sheet is the one drawn before there was a size, and
+ * nothing is measured.
+ *
+ * Above 100 % the bar may have no room for the size asked for: a smaller
+ * window, or Darts Zoom's strip above the board, which narrows the bar the
+ * taller the bar is. So the largest size up to it that the bar has room for is
+ * drawn (roomFor), and the bar is measured again whenever its slots' box
+ * changes size. The size only shrinks that way. It grows back only on a window
+ * resize: grown on room alone, it see-saws against Darts Zoom, which gives the
+ * bar room back as soon as it shrinks.
  */
 const STYLE_ID = "enhanced-scoring-display";
 
+/** The turn total's font at 100 %, in rem. */
+const TOTAL_REM = 2.6;
+/** The notation's font at 100 %, as a caption under the value, in rem. */
+const NOTATION_REM = 0.8;
+/** A dart's value's font at 100 %, in rem. */
+const VALUE_REM = 1.9;
+/** How much a scored slot is scaled, value and caption together. */
+const CELL_SCALE = 1.5;
+/** The site's cells: `h-18` tall, and the total's `max-w-25` wide, in rem. */
+const CELL_HEIGHT_REM = 4.5;
+const CELL_WIDTH_REM = 6.25;
+
+/**
+ * The widest a dart's value is, in em: "20", in the site's number face at the
+ * value's weight (measured on 2 December 2026). Every value is one or two
+ * digits, and the bar is judged by the widest one, so that the size doesn't
+ * change from visit to visit.
+ */
+const VALUE_WIDTH_EM = 1.18;
+/**
+ * The least room between two values: a word's space, a quarter of their type.
+ * Less, and three values read as one number from the oche.
+ */
+const GAP_EM = 0.25;
+/** The least room between a value and the edge of the slots' box, in px. */
+const EDGE_PX = 4;
+/** How long a window resize has to have stopped before the size is given back. */
+const RESIZE_SETTLE_MS = 200;
+
+interface Scored { nth: number; points: number }
+
 let gameDataWatcherUnwatch: (() => void) | undefined;
+/** The size the settings ask for, in percent. */
+let wanted = SIZE_DEFAULT;
+/** The size drawn: `wanted`, or less where the bar has no room for it. */
+let size = SIZE_DEFAULT;
+/** The darts of the turn last drawn. */
+let scored: Scored[] = [];
+let barObserver: ResizeObserver | undefined;
+let observedBox: Element | undefined;
+let fitFrame: number | undefined;
+let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
 export async function enhancedScoringDisplay() {
   console.log("Autodarts Tools: Enhanced Scoring Display");
+
+  stopFitting();
+  wanted = sizeOf((await AutodartsToolsConfig.getValue())?.enhancedScoringDisplay?.size);
+  size = wanted;
+  if (wanted > SIZE_DEFAULT) {
+    barObserver = new ResizeObserver(scheduleFit);
+    window.addEventListener("resize", onResize);
+  }
 
   render(await AutodartsToolsGameData.getValue());
 
@@ -39,28 +104,53 @@ export async function enhancedScoringDisplayOnRemove() {
   console.log("Autodarts Tools: Enhanced Scoring Display removed!");
   gameDataWatcherUnwatch?.();
   gameDataWatcherUnwatch = undefined;
+  stopFitting();
   removeStyles(STYLE_ID);
 }
 
 function render(gameData: IGameData): void {
   const turn = gameData?.match?.turns?.[0];
-  const slot = SELECTORS.match.dartSlots[0];
-  const total = SELECTORS.match.turnTotal[0];
 
   // Only the slots holding a dart that has been thrown. The slots after those
   // hold the site's checkout suggestion for the darts still to come — same
   // elements, different meaning — and restyling them shrank the site's own
   // suggestion to caption size.
-  const scored = ((turn?.throws ?? []) as IThrow[])
+  scored = ((turn?.throws ?? []) as IThrow[])
     .map((thrown, index) => ({ nth: index + 1, points: pointsOf(thrown.segment?.name ?? "") }))
-    .filter((entry): entry is { nth: number; points: number } => entry.points !== null);
+    .filter((entry): entry is Scored => entry.points !== null);
+
+  draw(size);
+  if (wanted > SIZE_DEFAULT) {
+    observeBar();
+    fit();
+  }
+}
+
+/** Writes the stylesheet for the turn last rendered, at `at` percent. */
+function draw(at: number): void {
+  const scale = at / 100;
+  const rem = (value: number) => `${+(value * scale).toFixed(4)}rem`;
+  const slot = SELECTORS.match.dartSlots[0];
+  const total = SELECTORS.match.turnTotal[0];
 
   const rules = [ `
     ${total} > span {
-      font-size: 2.6rem !important;
+      font-size: ${rem(TOTAL_REM)} !important;
       font-weight: 800 !important;
     }
   ` ];
+
+  if (at > SIZE_DEFAULT) {
+    rules.push(`
+      /* taller, all of the bar's cells at once, and the bar with them */
+      ${slot}, ${total} {
+        height: ${rem(CELL_HEIGHT_REM)} !important;
+      }
+      ${total} {
+        max-width: ${rem(CELL_WIDTH_REM)} !important;
+      }
+    `);
+  }
 
   if (scored.length) {
     // Each of these has to carry its own suffix. `a, b::before` attaches the
@@ -83,15 +173,15 @@ function render(gameData: IGameData): void {
         justify-content: center !important;
         gap: 0 !important;
         line-height: 1 !important;
-        transform: scale(1.5);
+        transform: scale(${CELL_SCALE});
       }
       /* the notation the site prints becomes the caption */
       ${notation} {
-        font-size: 0.8rem !important;
+        font-size: ${rem(NOTATION_REM)} !important;
         opacity: 0.65;
       }
       ${values} {
-        font-size: 1.9rem;
+        font-size: ${rem(VALUE_REM)};
         font-weight: 800;
         line-height: 1;
       }
@@ -103,6 +193,88 @@ function render(gameData: IGameData): void {
   }
 
   addStyles(rules.join("\n"), STYLE_ID);
+}
+
+/**
+ * Draws the largest size, up to the one drawn now, that the bar has room for.
+ * Never a larger one: see {@link onResize}.
+ */
+function fit(): void {
+  if (size <= SIZE_DEFAULT || roomFor(size)) return;
+  size = largestFitting(size - SIZE_STEP, (candidate) => {
+    draw(candidate);
+    return roomFor(candidate);
+  });
+  draw(size);
+}
+
+/**
+ * Whether the bar has room for `at` percent, as drawn now: every value, at the
+ * widest a value is, clear of the next by {@link GAP_EM} and of the slots'
+ * box's edges by {@link EDGE_PX}, beyond which the box cuts it off. A value is
+ * drawn at its slot's centre, which the slot's scale leaves where it is. A bar
+ * not laid out, or not there (the narrow layouts have no such slots), has room.
+ */
+function roomFor(at: number): boolean {
+  const slots = [ ...document.querySelectorAll<HTMLElement>(SELECTORS.match.dartSlots[0]) ];
+  const box = slots[0]?.parentElement?.getBoundingClientRect();
+  if (!box?.width) return true;
+
+  const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const type = VALUE_REM * (at / 100) * rootPx * CELL_SCALE;
+  const value = VALUE_WIDTH_EM * type;
+  const centres = slots.map((slot) => {
+    const { left, right } = slot.getBoundingClientRect();
+    return (left + right) / 2;
+  });
+
+  if (centres[0] - value / 2 < box.left + EDGE_PX) return false;
+  if (centres[centres.length - 1] + value / 2 > box.right - EDGE_PX) return false;
+  return centres.every((centre, index) => index === 0 || centre - centres[index - 1] >= value + GAP_EM * type);
+}
+
+/** Watches the slots' box for a change of size, the one the site draws now. React may replace it. */
+function observeBar(): void {
+  const box = document.querySelector(SELECTORS.match.dartSlots[0])?.parentElement ?? undefined;
+  if (box === observedBox) return;
+  if (observedBox) barObserver?.unobserve(observedBox);
+  observedBox = box;
+  if (box) barObserver?.observe(box);
+}
+
+/** In the next frame rather than in the observer's callback, which a size changed from there would call again. */
+function scheduleFit(): void {
+  if (fitFrame !== undefined) return;
+  fitFrame = requestAnimationFrame(() => {
+    fitFrame = undefined;
+    fit();
+  });
+}
+
+/**
+ * A window resize gives the size asked for back, once it has stopped. This is
+ * the only way the size grows: the bar's own box narrowing shrinks it, and
+ * Darts Zoom widens the box again as soon as the bar is shorter.
+ */
+function onResize(): void {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    resizeTimer = undefined;
+    size = wanted;
+    draw(size);
+    fit();
+  }, RESIZE_SETTLE_MS);
+}
+
+function stopFitting(): void {
+  barObserver?.disconnect();
+  barObserver = undefined;
+  observedBox = undefined;
+  if (fitFrame !== undefined) cancelAnimationFrame(fitFrame);
+  fitFrame = undefined;
+  clearTimeout(resizeTimer);
+  resizeTimer = undefined;
+  window.removeEventListener("resize", onResize);
 }
 
 /**

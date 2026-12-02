@@ -389,6 +389,9 @@ let bullOffWatcherUnwatch: (() => void) | undefined;
 let stopKeepingBoardView: (() => void) | undefined;
 let onReposition: (() => void) | null = null;
 let layoutObserver: MutationObserver | undefined;
+/** The throw display's size, which can change with no mutation at all: see {@link followSize}. */
+let barSizeObserver: ResizeObserver | undefined;
+let followedBar: Element | null = null;
 let pictureObserver: MutationObserver | undefined;
 let boardDataWatcherUnwatch: (() => void) | undefined;
 let settle: ReturnType<typeof setTimeout> | undefined;
@@ -586,6 +589,15 @@ async function start() {
     boardDataWatcherUnwatch = AutodartsToolsBoardData.watch(noteEmptyBoard);
   }
 
+  // The throw display can change size with no mutation under the app root,
+  // which the layout observer below waits for: Enhanced Scoring Display's Size
+  // makes it taller from a stylesheet in <head>, after this has placed the
+  // strip, and the strip sat over the bottom of the bar until the next dart.
+  // So place() also follows its size, from the first time it runs, in render().
+  barSizeObserver?.disconnect();
+  barSizeObserver = new ResizeObserver(placeSoon);
+  followedBar = null;
+
   // Darts already on the board have had their pictures, and get the board as it is.
   const current = await AutodartsToolsGameData.getValue();
   for (const thrown of visitInProgress(current) ?? []) seen.add(thrown.id);
@@ -613,17 +625,20 @@ async function start() {
   // A resize is not the end of it: the site picks its layout from the new width
   // and redraws after the event, so what place() measured then is where the
   // throw display *was*. It moving is a mutation under the app root, as is
-  // anything else that shifts it, so the strip follows it from here — the
-  // callback is one measurement, once the redraw has settled.
+  // anything else of the site's that shifts it, so the strip follows it from
+  // here — the callback is one measurement, once the redraw has settled.
   layoutObserver?.disconnect();
-  layoutObserver = new MutationObserver(() => {
-    if (settle) clearTimeout(settle);
-    settle = setTimeout(() => {
-      settle = undefined;
-      place();
-    }, 100);
-  });
+  layoutObserver = new MutationObserver(placeSoon);
   if (root) layoutObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: [ "class", "style" ] });
+}
+
+/** Places the strip once whatever moved the throw display has settled. */
+function placeSoon(): void {
+  if (settle) clearTimeout(settle);
+  settle = setTimeout(() => {
+    settle = undefined;
+    place();
+  }, 100);
 }
 
 export function zoomOnRemove() {
@@ -640,6 +655,9 @@ export function zoomOnRemove() {
   }
   layoutObserver?.disconnect();
   layoutObserver = undefined;
+  barSizeObserver?.disconnect();
+  barSizeObserver = undefined;
+  followedBar = null;
   pictureObserver?.disconnect();
   pictureObserver = undefined;
   boardDataWatcherUnwatch?.();
@@ -1074,7 +1092,9 @@ function place(): void {
   host.setAttribute("data-position", config.position);
   if (config.position === "board") return;
 
-  const turnBar = qs<HTMLElement>(SELECTORS.match.turnBarPanel)?.getBoundingClientRect();
+  const panel = qs<HTMLElement>(SELECTORS.match.turnBarPanel);
+  followSize(panel);
+  const turnBar = panel?.getBoundingClientRect();
   if (config.position === "top") {
     // Teams' pill sits under the turn bar while a team plays; the strip goes under it.
     const pill = document.querySelector(TEAMS_PILL_TAG)?.getBoundingClientRect();
@@ -1104,6 +1124,14 @@ function place(): void {
   // Every pass, because this is also what pulls a corner saved on a wider
   // window back into a narrower one — place() already runs on a resize.
   if (config.position === "bottom") placeActionBar(turnBar);
+}
+
+/** Watches the size of the throw display the site draws now: React may replace it. */
+function followSize(panel: HTMLElement | null): void {
+  if (panel === followedBar) return;
+  if (followedBar) barSizeObserver?.unobserve(followedBar);
+  followedBar = panel;
+  if (panel) barSizeObserver?.observe(panel);
 }
 
 /**

@@ -233,7 +233,8 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
 - **Enhanced Scoring Display**: Improves dart throw visuals with larger numbers and scoring notation
   - Shows dart notation (S/D/T, BULL) beneath point values, with the whole cell scaled up so a thrown dart reads from the oche
   - Only touches darts you have actually thrown — autodarts' checkout suggestion for the darts still to come is left at its own size
-  - Includes smooth animations when scores update
+  - **Size**: 100 % to 220 % for the points, the notation and the visit's total (100 % is the standard size); the score bar grows taller with them, and Darts Zoom's close-ups move down with it
+  - Where the score bar has no room for the size, in a smaller window or with Darts Zoom's close-ups on the screen, it draws the largest size that keeps a word's space between the values; making the window larger gives the size back
 - **Animations**: Display custom animations for special events like 180s, bulls, busts, and leg wins during gameplay
 - **Quick Correction**: Easily fix misrecognized dart throws with an intuitive interface
   - Grid-based correction panel showing all board segments

@@ -362,11 +362,11 @@ const featureGroups: FeatureGroup[] = [
       { id: "board-view", nameKey: "features.boardView", component: BoardView, hasSettings: true, v2Ready: true },
       { id: "board-skins", nameKey: "features.boardSkins", component: BoardSkins, hasSettings: true, v2Ready: true },
       { id: "quick-correction", nameKey: "features.quickCorrection", component: QuickCorrection, hasSettings: true, v2Ready: true },
-      { id: "enhanced-scoring-display", nameKey: "features.enhancedScoringDisplay", component: EnhancedScoringDisplay, hasSettings: false, v2Ready: true },
+      { id: "enhanced-scoring-display", nameKey: "features.enhancedScoringDisplay", component: EnhancedScoringDisplay, hasSettings: true, v2Ready: true },
       { id: "instant-replay", nameKey: "features.instantReplay", component: InstantReplay, hasSettings: true, v2Ready: true, wideSettings: true },
       { id: "gotcha", nameKey: "features.gotcha", component: Gotcha, hasSettings: false, v2Ready: true },
     ],
-    settingIds: [ "colors", "next-player-on-takeout-stuck", "automatic-next-leg", "streaming-mode", "larger-legs-sets", "larger-player-names", "larger-player-match-data", "automatic-fullscreen", "zoom", "board-view", "board-skins", "quick-correction", "instant-replay" ],
+    settingIds: [ "colors", "next-player-on-takeout-stuck", "automatic-next-leg", "streaming-mode", "larger-legs-sets", "larger-player-names", "larger-player-match-data", "automatic-fullscreen", "zoom", "board-view", "board-skins", "quick-correction", "enhanced-scoring-display", "instant-replay" ],
   },
   // Boards (Tab 2)
   {
