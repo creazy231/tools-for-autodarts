@@ -11,7 +11,7 @@
 import type { PackVariant } from "@/utils/wled-packs";
 import type { Preview } from "@/utils/wled-preview";
 
-import { DIALOG_BOX, ROW_BOX, ledGeometry } from "@/utils/led-canvas";
+import { DIALOG_BOX, type PreviewBox, ROW_BOX, ledGeometry } from "@/utils/led-canvas";
 import { packPreview } from "@/utils/wled-pack-catalog";
 
 const props = withDefaults(defineProps<{
@@ -37,10 +37,10 @@ const { width: cellWidth } = useElementSize(computed(() => (props.size === "cove
 let run = 0;
 
 /** What the preview may take: a cover its column, a row its cell, never more than the box of its kind. */
-const box = computed(() => {
+const box = computed<PreviewBox>(() => {
   const area = props.size === "cover" ? DIALOG_BOX : ROW_BOX;
   const width = Math.floor(props.size === "cover" ? frameWidth.value : cellWidth.value) || area.width;
-  return { width: Math.min(area.width, width), height: area.height };
+  return { ...area, width: Math.min(area.width, width) };
 });
 const placeholder = computed(() => ledGeometry({ width: props.variant.width, height: props.variant.height }, box.value));
 
