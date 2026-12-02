@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import type { PresetRef } from "@/utils/wled-preview";
 
-import { DIALOG_BOX, ROW_BOX } from "@/utils/led-canvas";
+import { DIALOG_BOX, type PreviewBox, ROW_BOX } from "@/utils/led-canvas";
 import { type PreviewState, wledDevices } from "@/utils/wled-device";
 
 const props = withDefaults(defineProps<{
@@ -64,13 +64,13 @@ const { width: lineWidth } = useElementSize(computed(() => (props.variant === "r
  * the width it has now: a first picture at the whole box would overflow a
  * phone's line, and be drawn again a moment later.
  */
-const box = computed(() => {
+const box = computed<PreviewBox>(() => {
   if (props.variant === "dialog") {
     const width = Math.floor(frameWidth.value) || widthNow(frame.value) || DIALOG_BOX.width;
     return { width: Math.min(DIALOG_BOX.width, width), height: DIALOG_BOX.height };
   }
   const room = (Math.floor(lineWidth.value) || widthNow(frame.value?.parentElement)) - ROW_ICON_ROOM;
-  return { width: room > 0 ? Math.min(ROW_BOX.width, room) : ROW_BOX.width, height: ROW_BOX.height };
+  return { ...ROW_BOX, width: room > 0 ? Math.min(ROW_BOX.width, room) : ROW_BOX.width };
 });
 const host = computed(() => (props.target ? new URL(props.target.address).host : ""));
 const label = computed(() => (props.target ? t("wled.preview.alt", { preset: props.target.preset, address: host.value }) : ""));

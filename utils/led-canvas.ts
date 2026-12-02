@@ -30,9 +30,20 @@ const SEAM = 2;
 /** A plate's rounded corners, in CSS pixels. */
 const PLATE_RADIUS = 3;
 
-/** What a preview may take: a row's, in the line under the effect's name, and the effect dialog's, which a pack's cover takes too. */
-export const ROW_BOX = { width: 200, height: 28 };
+/**
+ * What a preview may take: a row's, in the line under the effect's name, and the effect dialog's, which a pack's cover takes too.
+ * A row grows to `tall` for a matrix whose every LED fits that and not its height, one of up to 16 rows such as 16 × 16 or
+ * 48 × 16, which its height would show only every second LED of. Every other matrix's row stays as it is.
+ */
+export const ROW_BOX = { width: 200, height: 28, tall: 34 };
 export const DIALOG_BOX = { width: 520, height: 96 };
+
+/** The room a preview may take, in CSS pixels; with `tall`, the height it may grow to where that shows every LED. */
+export interface PreviewBox {
+  width: number;
+  height: number;
+  tall?: number;
+}
 
 export interface LedGeometry {
   /** LEDs drawn across and down: every `step`-th of the layout's. */
@@ -82,8 +93,19 @@ interface Axis {
   size: number;
 }
 
+/**
+ * The biggest picture of `layout` that fits `area`, at a whole number of pixels per LED. One that would leave out LEDs
+ * takes the height `area.tall` allows instead, where every LED fits that.
+ */
+export function ledGeometry(layout: Layout, area: PreviewBox): LedGeometry {
+  const fitted = geometryIn(layout, area);
+  if (fitted.step === 1 || !area.tall || area.tall <= area.height) return fitted;
+  const tall = geometryIn(layout, { width: area.width, height: area.tall });
+  return tall.step === 1 ? tall : fitted;
+}
+
 /** The biggest picture of `layout` that fits `area`, at a whole number of pixels per LED. */
-export function ledGeometry(layout: Layout, area: { width: number; height: number }): LedGeometry {
+function geometryIn(layout: Layout, area: { width: number; height: number }): LedGeometry {
   // At least one LED at the least pitch with its margin, however little the line measured.
   const box = { width: Math.max(2 * PITCH.min, area.width), height: Math.max(2 * PITCH.min, area.height) };
   const panels = layout.panels?.length ? layout.panels : [ { x: 0, y: 0, w: layout.width, h: layout.height } ];

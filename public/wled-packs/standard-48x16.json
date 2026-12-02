@@ -1,0 +1,1868 @@
+{
+  "format": 1,
+  "pack": "standard",
+  "size": "48x16",
+  "width": 48,
+  "height": 16,
+  "version": "399bd79d074c",
+  "fx": {
+    "53": "Image"
+  },
+  "presets": {
+    "49": {
+      "n": "AD XL T19",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_t19.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "50": {
+      "n": "AD XL Opponent",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_opponent.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "51": {
+      "n": "AD XL Game on",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_gameon.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "52": {
+      "n": "AD XL Idle",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_idle.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "53": {
+      "n": "AD XL 180",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_180.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "54": {
+      "n": "AD XL 140+",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_140.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "55": {
+      "n": "AD XL 100+",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_100.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "56": {
+      "n": "AD XL 26",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_26.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "57": {
+      "n": "AD XL No score",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_noscore.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "58": {
+      "n": "AD XL Bull",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_bull.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "60": {
+      "n": "AD XL Bust",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_bust.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "61": {
+      "n": "AD XL Leg won",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_legwon.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ],
+      "playlist": {
+        "ps": [
+          200
+        ],
+        "dur": [
+          21
+        ],
+        "transition": [
+          0
+        ],
+        "repeat": 1,
+        "end": 91
+      }
+    },
+    "62": {
+      "n": "AD XL Match won",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_matchwon.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "63": {
+      "n": "AD XL Bull-off",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_bulloff.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "64": {
+      "n": "AD XL Player joined",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_joined.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "65": {
+      "n": "AD XL Board on",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_boardon.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "66": {
+      "n": "AD XL Miss",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_miss.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "67": {
+      "n": "AD XL Triple",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_triple.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "68": {
+      "n": "AD XL Double",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_double.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "91": {
+      "n": "AD XL Leg won afterglow",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_legwon_after.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "111": {
+      "n": "AD XL 25",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_25.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "118": {
+      "n": "AD XL Board off",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_boardoff.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ],
+      "playlist": {
+        "ps": [
+          200
+        ],
+        "dur": [
+          22
+        ],
+        "transition": [
+          0
+        ],
+        "repeat": 1,
+        "end": 192
+      }
+    },
+    "120": {
+      "n": "AD XL Tournament ready",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_tournament.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "127": {
+      "n": "AD XL Three in a bed",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_threebed.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "128": {
+      "n": "AD XL Triple bull",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_triplebull.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "129": {
+      "n": "AD XL Bot",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_bot.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "130": {
+      "n": "AD XL Player left",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_left.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "131": {
+      "n": "AD XL Board starting",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_starting.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "132": {
+      "n": "AD XL Board stopping",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_stopping.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "133": {
+      "n": "AD XL Calibrating",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_calibrating.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "134": {
+      "n": "AD XL Calibrated",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_calibrated.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "136": {
+      "n": "AD XL T20 Oh yes",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_t20.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "138": {
+      "n": "AD XL Double top",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_doubletop.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "139": {
+      "n": "AD XL Madhouse",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_madhouse.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "192": {
+      "n": "AD XL Board off afterglow",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_boardoff_after.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "200": {
+      "n": "AD hold"
+    },
+    "222": {
+      "n": "AD XL Bag of nails",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_nails.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "223": {
+      "n": "AD XL 1-1-1 Minimum",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_minimum.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "224": {
+      "n": "AD XL Fish",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_fish.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "225": {
+      "n": "AD XL Bag of nuts",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_nuts.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "226": {
+      "n": "AD XL Route 66",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_route66.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "227": {
+      "n": "AD XL Baby ton",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_babyton.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "228": {
+      "n": "AD XL So close",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_soclose.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "229": {
+      "n": "AD XL Nelson",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_nelson.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "230": {
+      "n": "AD XL Shanghai",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_shanghai.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    },
+    "231": {
+      "n": "AD XL Champagne breakfast",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "start": 0,
+          "stop": 48,
+          "startY": 0,
+          "stopY": 16,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xl_champagne.gif"
+        },
+        {
+          "id": 1,
+          "stop": 0
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "name": "AD XL T19",
+      "preset": 49,
+      "triggers": [
+        "t19"
+      ],
+      "length": 2.2
+    },
+    {
+      "name": "AD XL Opponent",
+      "preset": 50,
+      "triggers": [
+        "other"
+      ]
+    },
+    {
+      "name": "AD XL Game on",
+      "preset": 51,
+      "triggers": [
+        "gameon"
+      ]
+    },
+    {
+      "name": "AD XL Idle",
+      "preset": 52,
+      "triggers": [
+        "idle"
+      ]
+    },
+    {
+      "name": "AD XL 180",
+      "preset": 53,
+      "triggers": [
+        "180",
+        "t20_t20_t20"
+      ],
+      "length": 2.9
+    },
+    {
+      "name": "AD XL 140+",
+      "preset": 54,
+      "triggers": [
+        "140-179"
+      ],
+      "length": 1.9
+    },
+    {
+      "name": "AD XL 100+",
+      "preset": 55,
+      "triggers": [
+        "100-139"
+      ],
+      "length": 2
+    },
+    {
+      "name": "AD XL 26",
+      "preset": 56,
+      "triggers": [
+        "26"
+      ],
+      "length": 2.5
+    },
+    {
+      "name": "AD XL No score",
+      "preset": 57,
+      "triggers": [
+        "0"
+      ],
+      "length": 2.2
+    },
+    {
+      "name": "AD XL Bull",
+      "preset": 58,
+      "triggers": [
+        "bull"
+      ],
+      "length": 1.9
+    },
+    {
+      "name": "AD XL Bust",
+      "preset": 60,
+      "triggers": [
+        "busted"
+      ],
+      "length": 2.1
+    },
+    {
+      "name": "AD XL Leg won",
+      "preset": 61,
+      "triggers": [
+        "gameshot"
+      ],
+      "length": 2.3
+    },
+    {
+      "name": "AD XL Match won",
+      "preset": 62,
+      "triggers": [
+        "matchshot"
+      ],
+      "length": 4
+    },
+    {
+      "name": "AD XL Bull-off",
+      "preset": 63,
+      "triggers": [
+        "bulloff"
+      ],
+      "length": 2.3
+    },
+    {
+      "name": "AD XL Player joined",
+      "preset": 64,
+      "triggers": [
+        "lobby_in"
+      ],
+      "length": 2.1
+    },
+    {
+      "name": "AD XL Board on",
+      "preset": 65,
+      "triggers": [
+        "board_started"
+      ],
+      "length": 2
+    },
+    {
+      "name": "AD XL Miss",
+      "preset": 66,
+      "triggers": [
+        "outside",
+        "miss"
+      ],
+      "length": 1.4
+    },
+    {
+      "name": "AD XL Triple",
+      "preset": 67,
+      "triggers": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8",
+        "t9",
+        "t10",
+        "t11",
+        "t12",
+        "t13",
+        "t14",
+        "t15",
+        "t16",
+        "t17",
+        "t18"
+      ],
+      "length": 1.5
+    },
+    {
+      "name": "AD XL Double",
+      "preset": 68,
+      "triggers": [
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "d6",
+        "d7",
+        "d8",
+        "d9",
+        "d10",
+        "d11",
+        "d12",
+        "d13",
+        "d14",
+        "d15",
+        "d16",
+        "d17",
+        "d18",
+        "d19",
+        "d20"
+      ],
+      "length": 1.4
+    },
+    {
+      "name": "AD XL 25",
+      "preset": 111,
+      "triggers": [
+        "s25"
+      ],
+      "length": 1.8
+    },
+    {
+      "name": "AD XL Board off",
+      "preset": 118,
+      "triggers": [
+        "board_stopped"
+      ],
+      "length": 2.5
+    },
+    {
+      "name": "AD XL Tournament ready",
+      "preset": 120,
+      "triggers": [
+        "tournament_ready"
+      ],
+      "length": 2.7
+    },
+    {
+      "name": "AD XL Three in a bed",
+      "preset": 127,
+      "triggers": [
+        "t1_t1_t1",
+        "t2_t2_t2",
+        "t3_t3_t3",
+        "t4_t4_t4",
+        "t5_t5_t5",
+        "t6_t6_t6",
+        "t7_t7_t7",
+        "t8_t8_t8",
+        "t9_t9_t9",
+        "t10_t10_t10",
+        "t11_t11_t11",
+        "t12_t12_t12",
+        "t13_t13_t13",
+        "t14_t14_t14",
+        "t15_t15_t15",
+        "t16_t16_t16",
+        "t17_t17_t17",
+        "t18_t18_t18",
+        "t19_t19_t19",
+        "d1_d1_d1",
+        "d2_d2_d2",
+        "d3_d3_d3",
+        "d4_d4_d4",
+        "d5_d5_d5",
+        "d6_d6_d6",
+        "d7_d7_d7",
+        "d8_d8_d8",
+        "d9_d9_d9",
+        "d10_d10_d10",
+        "d11_d11_d11",
+        "d12_d12_d12",
+        "d13_d13_d13",
+        "d14_d14_d14",
+        "d15_d15_d15",
+        "d16_d16_d16",
+        "d17_d17_d17",
+        "d18_d18_d18",
+        "d19_d19_d19",
+        "d20_d20_d20"
+      ],
+      "length": 2.9
+    },
+    {
+      "name": "AD XL Triple bull",
+      "preset": 128,
+      "triggers": [
+        "bull_bull_bull"
+      ],
+      "length": 3
+    },
+    {
+      "name": "AD XL Bot",
+      "preset": 129,
+      "triggers": [
+        "bot_throw"
+      ]
+    },
+    {
+      "name": "AD XL Player left",
+      "preset": 130,
+      "triggers": [
+        "lobby_out"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD XL Board starting",
+      "preset": 131,
+      "triggers": [
+        "board_starting"
+      ]
+    },
+    {
+      "name": "AD XL Board stopping",
+      "preset": 132,
+      "triggers": [
+        "board_stopping"
+      ]
+    },
+    {
+      "name": "AD XL Calibrating",
+      "preset": 133,
+      "triggers": [
+        "calibration_started"
+      ]
+    },
+    {
+      "name": "AD XL Calibrated",
+      "preset": 134,
+      "triggers": [
+        "calibration_finished"
+      ],
+      "length": 1.8
+    },
+    {
+      "name": "AD XL T20 Oh yes",
+      "preset": 136,
+      "triggers": [
+        "t20"
+      ],
+      "length": 3.4
+    },
+    {
+      "name": "AD XL Double top",
+      "preset": 138,
+      "triggers": [
+        "d20"
+      ],
+      "length": 2.2
+    },
+    {
+      "name": "AD XL Madhouse",
+      "preset": 139,
+      "triggers": [
+        "d1"
+      ],
+      "length": 2.7
+    },
+    {
+      "name": "AD XL Bag of nails",
+      "preset": 222,
+      "triggers": [
+        "s1_s1_s1",
+        "s1_s1_d1",
+        "s1_s1_t1",
+        "s1_d1_s1",
+        "s1_d1_d1",
+        "s1_d1_t1",
+        "s1_t1_s1",
+        "s1_t1_d1",
+        "s1_t1_t1",
+        "d1_s1_s1",
+        "d1_s1_d1",
+        "d1_s1_t1",
+        "d1_d1_s1",
+        "d1_d1_t1",
+        "d1_t1_s1",
+        "d1_t1_d1",
+        "d1_t1_t1",
+        "t1_s1_s1",
+        "t1_s1_d1",
+        "t1_s1_t1",
+        "t1_d1_s1",
+        "t1_d1_d1",
+        "t1_d1_t1",
+        "t1_t1_s1",
+        "t1_t1_d1"
+      ],
+      "length": 3.5
+    },
+    {
+      "name": "AD XL 1-1-1 Minimum",
+      "preset": 223,
+      "triggers": [
+        "s1_s1_s1"
+      ],
+      "length": 3.3
+    },
+    {
+      "name": "AD XL Fish",
+      "preset": 224,
+      "triggers": [
+        "1-9"
+      ],
+      "length": 2.6
+    },
+    {
+      "name": "AD XL Bag of nuts",
+      "preset": 225,
+      "triggers": [
+        "45"
+      ],
+      "length": 3.3
+    },
+    {
+      "name": "AD XL Route 66",
+      "preset": 226,
+      "triggers": [
+        "66"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD XL Baby ton",
+      "preset": 227,
+      "triggers": [
+        "95"
+      ],
+      "length": 3.3
+    },
+    {
+      "name": "AD XL So close",
+      "preset": 228,
+      "triggers": [
+        "99",
+        "177"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD XL Nelson",
+      "preset": 229,
+      "triggers": [
+        "111"
+      ],
+      "length": 3
+    },
+    {
+      "name": "AD XL Shanghai",
+      "preset": 230,
+      "triggers": [
+        "s1_d1_t1",
+        "s1_t1_d1",
+        "d1_s1_t1",
+        "d1_t1_s1",
+        "t1_s1_d1",
+        "t1_d1_s1",
+        "s2_d2_t2",
+        "s2_t2_d2",
+        "d2_s2_t2",
+        "d2_t2_s2",
+        "t2_s2_d2",
+        "t2_d2_s2",
+        "s3_d3_t3",
+        "s3_t3_d3",
+        "d3_s3_t3",
+        "d3_t3_s3",
+        "t3_s3_d3",
+        "t3_d3_s3",
+        "s4_d4_t4",
+        "s4_t4_d4",
+        "d4_s4_t4",
+        "d4_t4_s4",
+        "t4_s4_d4",
+        "t4_d4_s4",
+        "s5_d5_t5",
+        "s5_t5_d5",
+        "d5_s5_t5",
+        "d5_t5_s5",
+        "t5_s5_d5",
+        "t5_d5_s5",
+        "s6_d6_t6",
+        "s6_t6_d6",
+        "d6_s6_t6",
+        "d6_t6_s6",
+        "t6_s6_d6",
+        "t6_d6_s6",
+        "s7_d7_t7",
+        "s7_t7_d7",
+        "d7_s7_t7",
+        "d7_t7_s7",
+        "t7_s7_d7",
+        "t7_d7_s7",
+        "s8_d8_t8",
+        "s8_t8_d8",
+        "d8_s8_t8",
+        "d8_t8_s8",
+        "t8_s8_d8",
+        "t8_d8_s8",
+        "s9_d9_t9",
+        "s9_t9_d9",
+        "d9_s9_t9",
+        "d9_t9_s9",
+        "t9_s9_d9",
+        "t9_d9_s9",
+        "s10_d10_t10",
+        "s10_t10_d10",
+        "d10_s10_t10",
+        "d10_t10_s10",
+        "t10_s10_d10",
+        "t10_d10_s10",
+        "s11_d11_t11",
+        "s11_t11_d11",
+        "d11_s11_t11",
+        "d11_t11_s11",
+        "t11_s11_d11",
+        "t11_d11_s11",
+        "s12_d12_t12",
+        "s12_t12_d12",
+        "d12_s12_t12",
+        "d12_t12_s12",
+        "t12_s12_d12",
+        "t12_d12_s12",
+        "s13_d13_t13",
+        "s13_t13_d13",
+        "d13_s13_t13",
+        "d13_t13_s13",
+        "t13_s13_d13",
+        "t13_d13_s13",
+        "s14_d14_t14",
+        "s14_t14_d14",
+        "d14_s14_t14",
+        "d14_t14_s14",
+        "t14_s14_d14",
+        "t14_d14_s14",
+        "s15_d15_t15",
+        "s15_t15_d15",
+        "d15_s15_t15",
+        "d15_t15_s15",
+        "t15_s15_d15",
+        "t15_d15_s15",
+        "s16_d16_t16",
+        "s16_t16_d16",
+        "d16_s16_t16",
+        "d16_t16_s16",
+        "t16_s16_d16",
+        "t16_d16_s16",
+        "s17_d17_t17",
+        "s17_t17_d17",
+        "d17_s17_t17",
+        "d17_t17_s17",
+        "t17_s17_d17",
+        "t17_d17_s17",
+        "s18_d18_t18",
+        "s18_t18_d18",
+        "d18_s18_t18",
+        "d18_t18_s18",
+        "t18_s18_d18",
+        "t18_d18_s18",
+        "s19_d19_t19",
+        "s19_t19_d19",
+        "d19_s19_t19",
+        "d19_t19_s19",
+        "t19_s19_d19",
+        "t19_d19_s19",
+        "s20_d20_t20",
+        "s20_t20_d20",
+        "d20_s20_t20",
+        "d20_t20_s20",
+        "t20_s20_d20",
+        "t20_d20_s20"
+      ],
+      "length": 3.1
+    },
+    {
+      "name": "AD XL Champagne breakfast",
+      "preset": 231,
+      "triggers": [
+        "t20_t5_t1",
+        "t20_t1_t5",
+        "t5_t20_t1",
+        "t5_t1_t20",
+        "t1_t20_t5",
+        "t1_t5_t20"
+      ],
+      "length": 3.3
+    }
+  ],
+  "gifs": [
+    {
+      "name": "ad_xl_100.gif",
+      "bytes": 3544
+    },
+    {
+      "name": "ad_xl_140.gif",
+      "bytes": 4074
+    },
+    {
+      "name": "ad_xl_180.gif",
+      "bytes": 9513
+    },
+    {
+      "name": "ad_xl_25.gif",
+      "bytes": 3351
+    },
+    {
+      "name": "ad_xl_26.gif",
+      "bytes": 4729
+    },
+    {
+      "name": "ad_xl_babyton.gif",
+      "bytes": 5055
+    },
+    {
+      "name": "ad_xl_boardoff.gif",
+      "bytes": 2625
+    },
+    {
+      "name": "ad_xl_boardoff_after.gif",
+      "bytes": 1839
+    },
+    {
+      "name": "ad_xl_boardon.gif",
+      "bytes": 2541
+    },
+    {
+      "name": "ad_xl_bot.gif",
+      "bytes": 4780
+    },
+    {
+      "name": "ad_xl_bull.gif",
+      "bytes": 5629
+    },
+    {
+      "name": "ad_xl_bulloff.gif",
+      "bytes": 4733
+    },
+    {
+      "name": "ad_xl_bust.gif",
+      "bytes": 3588
+    },
+    {
+      "name": "ad_xl_calibrated.gif",
+      "bytes": 3239
+    },
+    {
+      "name": "ad_xl_calibrating.gif",
+      "bytes": 5150
+    },
+    {
+      "name": "ad_xl_champagne.gif",
+      "bytes": 5649
+    },
+    {
+      "name": "ad_xl_double.gif",
+      "bytes": 1996
+    },
+    {
+      "name": "ad_xl_doubletop.gif",
+      "bytes": 4373
+    },
+    {
+      "name": "ad_xl_fish.gif",
+      "bytes": 6498
+    },
+    {
+      "name": "ad_xl_gameon.gif",
+      "bytes": 6153
+    },
+    {
+      "name": "ad_xl_idle.gif",
+      "bytes": 8263
+    },
+    {
+      "name": "ad_xl_joined.gif",
+      "bytes": 3879
+    },
+    {
+      "name": "ad_xl_left.gif",
+      "bytes": 4054
+    },
+    {
+      "name": "ad_xl_legwon.gif",
+      "bytes": 5293
+    },
+    {
+      "name": "ad_xl_legwon_after.gif",
+      "bytes": 5009
+    },
+    {
+      "name": "ad_xl_madhouse.gif",
+      "bytes": 4693
+    },
+    {
+      "name": "ad_xl_matchwon.gif",
+      "bytes": 7835
+    },
+    {
+      "name": "ad_xl_minimum.gif",
+      "bytes": 6186
+    },
+    {
+      "name": "ad_xl_miss.gif",
+      "bytes": 2437
+    },
+    {
+      "name": "ad_xl_nails.gif",
+      "bytes": 6158
+    },
+    {
+      "name": "ad_xl_nelson.gif",
+      "bytes": 3342
+    },
+    {
+      "name": "ad_xl_noscore.gif",
+      "bytes": 3897
+    },
+    {
+      "name": "ad_xl_nuts.gif",
+      "bytes": 5091
+    },
+    {
+      "name": "ad_xl_opponent.gif",
+      "bytes": 6974
+    },
+    {
+      "name": "ad_xl_route66.gif",
+      "bytes": 7150
+    },
+    {
+      "name": "ad_xl_shanghai.gif",
+      "bytes": 5577
+    },
+    {
+      "name": "ad_xl_soclose.gif",
+      "bytes": 4392
+    },
+    {
+      "name": "ad_xl_starting.gif",
+      "bytes": 6323
+    },
+    {
+      "name": "ad_xl_stopping.gif",
+      "bytes": 2928
+    },
+    {
+      "name": "ad_xl_t19.gif",
+      "bytes": 4158
+    },
+    {
+      "name": "ad_xl_t20.gif",
+      "bytes": 5837
+    },
+    {
+      "name": "ad_xl_threebed.gif",
+      "bytes": 4847
+    },
+    {
+      "name": "ad_xl_tournament.gif",
+      "bytes": 6610
+    },
+    {
+      "name": "ad_xl_triple.gif",
+      "bytes": 2234
+    },
+    {
+      "name": "ad_xl_triplebull.gif",
+      "bytes": 5848
+    }
+  ]
+}

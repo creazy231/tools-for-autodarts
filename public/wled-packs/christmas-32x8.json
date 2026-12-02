@@ -1,0 +1,1578 @@
+{
+  "format": 1,
+  "pack": "christmas",
+  "size": "32x8",
+  "width": 32,
+  "height": 8,
+  "version": "696a9edd4f90",
+  "fx": {
+    "53": "Image"
+  },
+  "presets": {
+    "1": {
+      "n": "AD XMAS Game on",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_gameon.gif"
+        }
+      ]
+    },
+    "2": {
+      "n": "AD XMAS Idle",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_idle.gif"
+        }
+      ]
+    },
+    "3": {
+      "n": "AD XMAS Fireplace",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_fireplace.gif"
+        }
+      ]
+    },
+    "4": {
+      "n": "AD XMAS Match won",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_matchwon.gif"
+        }
+      ]
+    },
+    "5": {
+      "n": "AD XMAS Bot",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_bot.gif"
+        }
+      ]
+    },
+    "6": {
+      "n": "AD XMAS 180",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_180.gif"
+        }
+      ]
+    },
+    "7": {
+      "n": "AD XMAS Ton",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_ton.gif"
+        }
+      ]
+    },
+    "8": {
+      "n": "AD XMAS 140+",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_140.gif"
+        }
+      ]
+    },
+    "9": {
+      "n": "AD XMAS Bust",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_bust.gif"
+        }
+      ]
+    },
+    "10": {
+      "n": "AD XMAS Leg won",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_legwon.gif"
+        }
+      ],
+      "playlist": {
+        "ps": [
+          200
+        ],
+        "dur": [
+          33
+        ],
+        "transition": [
+          0
+        ],
+        "repeat": 1,
+        "end": 31
+      }
+    },
+    "11": {
+      "n": "AD XMAS No score",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_noscore.gif"
+        }
+      ]
+    },
+    "12": {
+      "n": "AD XMAS Miss",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_miss.gif"
+        }
+      ]
+    },
+    "13": {
+      "n": "AD XMAS Bull",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_bull.gif"
+        }
+      ]
+    },
+    "14": {
+      "n": "AD XMAS Triple",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_triple.gif"
+        }
+      ]
+    },
+    "15": {
+      "n": "AD XMAS Double",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_double.gif"
+        }
+      ]
+    },
+    "16": {
+      "n": "AD XMAS 26",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_26.gif"
+        }
+      ]
+    },
+    "17": {
+      "n": "AD XMAS Player joined",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_joined.gif"
+        }
+      ]
+    },
+    "22": {
+      "n": "AD XMAS T20 Oh yes",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_t20.gif"
+        }
+      ]
+    },
+    "23": {
+      "n": "AD XMAS 25",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_25.gif"
+        }
+      ]
+    },
+    "24": {
+      "n": "AD XMAS Bull-off",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_bulloff.gif"
+        }
+      ]
+    },
+    "25": {
+      "n": "AD XMAS Board on",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_boardon.gif"
+        }
+      ]
+    },
+    "26": {
+      "n": "AD XMAS Player left",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_left.gif"
+        }
+      ]
+    },
+    "27": {
+      "n": "AD XMAS 24",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_24.gif"
+        }
+      ]
+    },
+    "28": {
+      "n": "AD XMAS Nutcracker",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_nuts.gif"
+        }
+      ]
+    },
+    "29": {
+      "n": "AD XMAS Carp",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_carp.gif"
+        }
+      ]
+    },
+    "30": {
+      "n": "AD XMAS T19",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_t19.gif"
+        }
+      ]
+    },
+    "31": {
+      "n": "AD XMAS Leg won afterglow",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_xm_legwon_after.gif"
+        }
+      ]
+    },
+    "103": {
+      "n": "AD Takeout (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_takeout.gif"
+        }
+      ]
+    },
+    "118": {
+      "n": "AD Board off (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_boardoff.gif"
+        }
+      ],
+      "playlist": {
+        "ps": [
+          200
+        ],
+        "dur": [
+          16
+        ],
+        "transition": [
+          0
+        ],
+        "repeat": 1,
+        "end": 2
+      }
+    },
+    "120": {
+      "n": "AD Tournament ready (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_tournament.gif"
+        }
+      ]
+    },
+    "127": {
+      "n": "AD Three in a bed (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_threebed.gif"
+        }
+      ]
+    },
+    "128": {
+      "n": "AD Triple bull (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_triplebull.gif"
+        }
+      ]
+    },
+    "131": {
+      "n": "AD Board starting (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_starting.gif"
+        }
+      ]
+    },
+    "132": {
+      "n": "AD Board stopping (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_stopping.gif"
+        }
+      ]
+    },
+    "133": {
+      "n": "AD Calibrating (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_calibrating.gif"
+        }
+      ]
+    },
+    "134": {
+      "n": "AD Calibrated (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_calibrated.gif"
+        }
+      ]
+    },
+    "135": {
+      "n": "AD Reset (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_reset.gif"
+        }
+      ]
+    },
+    "200": {
+      "n": "AD hold"
+    },
+    "221": {
+      "n": "AD Three in a bed Sleep (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_threebed_sleep.gif"
+        }
+      ]
+    },
+    "222": {
+      "n": "AD Bag of nails (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_nails.gif"
+        }
+      ]
+    },
+    "223": {
+      "n": "AD 1-1-1 Minimum (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_minimum.gif"
+        }
+      ]
+    },
+    "226": {
+      "n": "AD Route 66 (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_route66.gif"
+        }
+      ]
+    },
+    "227": {
+      "n": "AD Baby ton (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_babyton.gif"
+        }
+      ]
+    },
+    "228": {
+      "n": "AD So close (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_soclose.gif"
+        }
+      ]
+    },
+    "229": {
+      "n": "AD Nelson (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_nelson.gif"
+        }
+      ]
+    },
+    "230": {
+      "n": "AD Shanghai (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_shanghai.gif"
+        }
+      ]
+    },
+    "231": {
+      "n": "AD Champagne breakfast (XMAS)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_champagne.gif"
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "name": "AD XMAS Game on",
+      "preset": 1,
+      "triggers": [
+        "gameon"
+      ]
+    },
+    {
+      "name": "AD XMAS Idle",
+      "preset": 2,
+      "triggers": [
+        "idle"
+      ]
+    },
+    {
+      "name": "AD XMAS Fireplace",
+      "preset": 3,
+      "triggers": [
+        "idle"
+      ]
+    },
+    {
+      "name": "AD XMAS Match won",
+      "preset": 4,
+      "triggers": [
+        "matchshot"
+      ],
+      "length": 6
+    },
+    {
+      "name": "AD XMAS Bot",
+      "preset": 5,
+      "triggers": [
+        "bot_throw"
+      ]
+    },
+    {
+      "name": "AD XMAS 180",
+      "preset": 6,
+      "triggers": [
+        "180",
+        "t20_t20_t20"
+      ],
+      "length": 3.3
+    },
+    {
+      "name": "AD XMAS Ton",
+      "preset": 7,
+      "triggers": [
+        "100-139"
+      ],
+      "length": 3
+    },
+    {
+      "name": "AD XMAS 140+",
+      "preset": 8,
+      "triggers": [
+        "140-179"
+      ],
+      "length": 2.6
+    },
+    {
+      "name": "AD XMAS Bust",
+      "preset": 9,
+      "triggers": [
+        "busted"
+      ],
+      "length": 3
+    },
+    {
+      "name": "AD XMAS Leg won",
+      "preset": 10,
+      "triggers": [
+        "gameshot"
+      ],
+      "length": 3.5
+    },
+    {
+      "name": "AD XMAS No score",
+      "preset": 11,
+      "triggers": [
+        "0"
+      ],
+      "length": 3.1
+    },
+    {
+      "name": "AD XMAS Miss",
+      "preset": 12,
+      "triggers": [
+        "outside",
+        "miss"
+      ],
+      "length": 2.1
+    },
+    {
+      "name": "AD XMAS Bull",
+      "preset": 13,
+      "triggers": [
+        "bull"
+      ],
+      "length": 2.3
+    },
+    {
+      "name": "AD XMAS Triple",
+      "preset": 14,
+      "triggers": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8",
+        "t9",
+        "t10",
+        "t11",
+        "t12",
+        "t13",
+        "t14",
+        "t15",
+        "t16",
+        "t17",
+        "t18"
+      ],
+      "length": 1.8
+    },
+    {
+      "name": "AD XMAS Double",
+      "preset": 15,
+      "triggers": [
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "d6",
+        "d7",
+        "d8",
+        "d9",
+        "d10",
+        "d11",
+        "d12",
+        "d13",
+        "d14",
+        "d15",
+        "d16",
+        "d17",
+        "d18",
+        "d19",
+        "d20"
+      ],
+      "length": 1.9
+    },
+    {
+      "name": "AD XMAS 26",
+      "preset": 16,
+      "triggers": [
+        "26"
+      ],
+      "length": 3
+    },
+    {
+      "name": "AD XMAS Player joined",
+      "preset": 17,
+      "triggers": [
+        "lobby_in"
+      ],
+      "length": 2.7
+    },
+    {
+      "name": "AD XMAS T20 Oh yes",
+      "preset": 22,
+      "triggers": [
+        "t20"
+      ],
+      "length": 3.4
+    },
+    {
+      "name": "AD XMAS 25",
+      "preset": 23,
+      "triggers": [
+        "s25"
+      ],
+      "length": 2.4
+    },
+    {
+      "name": "AD XMAS Bull-off",
+      "preset": 24,
+      "triggers": [
+        "bulloff"
+      ],
+      "length": 2.4
+    },
+    {
+      "name": "AD XMAS Board on",
+      "preset": 25,
+      "triggers": [
+        "board_started"
+      ],
+      "length": 2.4
+    },
+    {
+      "name": "AD XMAS Player left",
+      "preset": 26,
+      "triggers": [
+        "lobby_out"
+      ],
+      "length": 2.2
+    },
+    {
+      "name": "AD XMAS 24",
+      "preset": 27,
+      "triggers": [
+        "24"
+      ],
+      "length": 3.5
+    },
+    {
+      "name": "AD XMAS Nutcracker",
+      "preset": 28,
+      "triggers": [
+        "45"
+      ],
+      "length": 3.1
+    },
+    {
+      "name": "AD XMAS Carp",
+      "preset": 29,
+      "triggers": [
+        "1-9"
+      ],
+      "length": 2.4
+    },
+    {
+      "name": "AD XMAS T19",
+      "preset": 30,
+      "triggers": [
+        "t19"
+      ],
+      "length": 2.5
+    },
+    {
+      "name": "AD Takeout (XMAS)",
+      "preset": 103,
+      "triggers": [],
+      "length": 2.1
+    },
+    {
+      "name": "AD Board off (XMAS)",
+      "preset": 118,
+      "triggers": [
+        "board_stopped"
+      ],
+      "length": 1.9
+    },
+    {
+      "name": "AD Tournament ready (XMAS)",
+      "preset": 120,
+      "triggers": [
+        "tournament_ready"
+      ],
+      "length": 1.8
+    },
+    {
+      "name": "AD Three in a bed (XMAS)",
+      "preset": 127,
+      "triggers": [
+        "t1_t1_t1",
+        "t2_t2_t2",
+        "t3_t3_t3",
+        "t4_t4_t4",
+        "t5_t5_t5",
+        "t6_t6_t6",
+        "t7_t7_t7",
+        "t8_t8_t8",
+        "t9_t9_t9",
+        "t10_t10_t10",
+        "t11_t11_t11",
+        "t12_t12_t12",
+        "t13_t13_t13",
+        "t14_t14_t14",
+        "t15_t15_t15",
+        "t16_t16_t16",
+        "t17_t17_t17",
+        "t18_t18_t18",
+        "t19_t19_t19",
+        "d1_d1_d1",
+        "d2_d2_d2",
+        "d3_d3_d3",
+        "d4_d4_d4",
+        "d5_d5_d5",
+        "d6_d6_d6",
+        "d7_d7_d7",
+        "d8_d8_d8",
+        "d9_d9_d9",
+        "d10_d10_d10",
+        "d11_d11_d11",
+        "d12_d12_d12",
+        "d13_d13_d13",
+        "d14_d14_d14",
+        "d15_d15_d15",
+        "d16_d16_d16",
+        "d17_d17_d17",
+        "d18_d18_d18",
+        "d19_d19_d19",
+        "d20_d20_d20"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD Triple bull (XMAS)",
+      "preset": 128,
+      "triggers": [
+        "bull_bull_bull"
+      ],
+      "length": 2.9
+    },
+    {
+      "name": "AD Board starting (XMAS)",
+      "preset": 131,
+      "triggers": [
+        "board_starting"
+      ]
+    },
+    {
+      "name": "AD Board stopping (XMAS)",
+      "preset": 132,
+      "triggers": [
+        "board_stopping"
+      ]
+    },
+    {
+      "name": "AD Calibrating (XMAS)",
+      "preset": 133,
+      "triggers": [
+        "calibration_started"
+      ]
+    },
+    {
+      "name": "AD Calibrated (XMAS)",
+      "preset": 134,
+      "triggers": [
+        "calibration_finished"
+      ],
+      "length": 1.5
+    },
+    {
+      "name": "AD Reset (XMAS)",
+      "preset": 135,
+      "triggers": [],
+      "length": 1.6
+    },
+    {
+      "name": "AD Three in a bed Sleep (XMAS)",
+      "preset": 221,
+      "triggers": [
+        "t1_t1_t1",
+        "t2_t2_t2",
+        "t3_t3_t3",
+        "t4_t4_t4",
+        "t5_t5_t5",
+        "t6_t6_t6",
+        "t7_t7_t7",
+        "t8_t8_t8",
+        "t9_t9_t9",
+        "t10_t10_t10",
+        "t11_t11_t11",
+        "t12_t12_t12",
+        "t13_t13_t13",
+        "t14_t14_t14",
+        "t15_t15_t15",
+        "t16_t16_t16",
+        "t17_t17_t17",
+        "t18_t18_t18",
+        "t19_t19_t19",
+        "d1_d1_d1",
+        "d2_d2_d2",
+        "d3_d3_d3",
+        "d4_d4_d4",
+        "d5_d5_d5",
+        "d6_d6_d6",
+        "d7_d7_d7",
+        "d8_d8_d8",
+        "d9_d9_d9",
+        "d10_d10_d10",
+        "d11_d11_d11",
+        "d12_d12_d12",
+        "d13_d13_d13",
+        "d14_d14_d14",
+        "d15_d15_d15",
+        "d16_d16_d16",
+        "d17_d17_d17",
+        "d18_d18_d18",
+        "d19_d19_d19",
+        "d20_d20_d20"
+      ],
+      "length": 3.4
+    },
+    {
+      "name": "AD Bag of nails (XMAS)",
+      "preset": 222,
+      "triggers": [
+        "s1_s1_s1",
+        "s1_s1_d1",
+        "s1_s1_t1",
+        "s1_d1_s1",
+        "s1_d1_d1",
+        "s1_d1_t1",
+        "s1_t1_s1",
+        "s1_t1_d1",
+        "s1_t1_t1",
+        "d1_s1_s1",
+        "d1_s1_d1",
+        "d1_s1_t1",
+        "d1_d1_s1",
+        "d1_d1_t1",
+        "d1_t1_s1",
+        "d1_t1_d1",
+        "d1_t1_t1",
+        "t1_s1_s1",
+        "t1_s1_d1",
+        "t1_s1_t1",
+        "t1_d1_s1",
+        "t1_d1_d1",
+        "t1_d1_t1",
+        "t1_t1_s1",
+        "t1_t1_d1"
+      ],
+      "length": 3.4
+    },
+    {
+      "name": "AD 1-1-1 Minimum (XMAS)",
+      "preset": 223,
+      "triggers": [
+        "s1_s1_s1"
+      ],
+      "length": 3.5
+    },
+    {
+      "name": "AD Route 66 (XMAS)",
+      "preset": 226,
+      "triggers": [
+        "66"
+      ],
+      "length": 2.5
+    },
+    {
+      "name": "AD Baby ton (XMAS)",
+      "preset": 227,
+      "triggers": [
+        "95"
+      ],
+      "length": 3.1
+    },
+    {
+      "name": "AD So close (XMAS)",
+      "preset": 228,
+      "triggers": [
+        "99",
+        "177"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD Nelson (XMAS)",
+      "preset": 229,
+      "triggers": [
+        "111"
+      ],
+      "length": 2.9
+    },
+    {
+      "name": "AD Shanghai (XMAS)",
+      "preset": 230,
+      "triggers": [
+        "s1_d1_t1",
+        "s1_t1_d1",
+        "d1_s1_t1",
+        "d1_t1_s1",
+        "t1_s1_d1",
+        "t1_d1_s1",
+        "s2_d2_t2",
+        "s2_t2_d2",
+        "d2_s2_t2",
+        "d2_t2_s2",
+        "t2_s2_d2",
+        "t2_d2_s2",
+        "s3_d3_t3",
+        "s3_t3_d3",
+        "d3_s3_t3",
+        "d3_t3_s3",
+        "t3_s3_d3",
+        "t3_d3_s3",
+        "s4_d4_t4",
+        "s4_t4_d4",
+        "d4_s4_t4",
+        "d4_t4_s4",
+        "t4_s4_d4",
+        "t4_d4_s4",
+        "s5_d5_t5",
+        "s5_t5_d5",
+        "d5_s5_t5",
+        "d5_t5_s5",
+        "t5_s5_d5",
+        "t5_d5_s5",
+        "s6_d6_t6",
+        "s6_t6_d6",
+        "d6_s6_t6",
+        "d6_t6_s6",
+        "t6_s6_d6",
+        "t6_d6_s6",
+        "s7_d7_t7",
+        "s7_t7_d7",
+        "d7_s7_t7",
+        "d7_t7_s7",
+        "t7_s7_d7",
+        "t7_d7_s7",
+        "s8_d8_t8",
+        "s8_t8_d8",
+        "d8_s8_t8",
+        "d8_t8_s8",
+        "t8_s8_d8",
+        "t8_d8_s8",
+        "s9_d9_t9",
+        "s9_t9_d9",
+        "d9_s9_t9",
+        "d9_t9_s9",
+        "t9_s9_d9",
+        "t9_d9_s9",
+        "s10_d10_t10",
+        "s10_t10_d10",
+        "d10_s10_t10",
+        "d10_t10_s10",
+        "t10_s10_d10",
+        "t10_d10_s10",
+        "s11_d11_t11",
+        "s11_t11_d11",
+        "d11_s11_t11",
+        "d11_t11_s11",
+        "t11_s11_d11",
+        "t11_d11_s11",
+        "s12_d12_t12",
+        "s12_t12_d12",
+        "d12_s12_t12",
+        "d12_t12_s12",
+        "t12_s12_d12",
+        "t12_d12_s12",
+        "s13_d13_t13",
+        "s13_t13_d13",
+        "d13_s13_t13",
+        "d13_t13_s13",
+        "t13_s13_d13",
+        "t13_d13_s13",
+        "s14_d14_t14",
+        "s14_t14_d14",
+        "d14_s14_t14",
+        "d14_t14_s14",
+        "t14_s14_d14",
+        "t14_d14_s14",
+        "s15_d15_t15",
+        "s15_t15_d15",
+        "d15_s15_t15",
+        "d15_t15_s15",
+        "t15_s15_d15",
+        "t15_d15_s15",
+        "s16_d16_t16",
+        "s16_t16_d16",
+        "d16_s16_t16",
+        "d16_t16_s16",
+        "t16_s16_d16",
+        "t16_d16_s16",
+        "s17_d17_t17",
+        "s17_t17_d17",
+        "d17_s17_t17",
+        "d17_t17_s17",
+        "t17_s17_d17",
+        "t17_d17_s17",
+        "s18_d18_t18",
+        "s18_t18_d18",
+        "d18_s18_t18",
+        "d18_t18_s18",
+        "t18_s18_d18",
+        "t18_d18_s18",
+        "s19_d19_t19",
+        "s19_t19_d19",
+        "d19_s19_t19",
+        "d19_t19_s19",
+        "t19_s19_d19",
+        "t19_d19_s19",
+        "s20_d20_t20",
+        "s20_t20_d20",
+        "d20_s20_t20",
+        "d20_t20_s20",
+        "t20_s20_d20",
+        "t20_d20_s20"
+      ],
+      "length": 3.1
+    },
+    {
+      "name": "AD Champagne breakfast (XMAS)",
+      "preset": 231,
+      "triggers": [
+        "t20_t5_t1",
+        "t20_t1_t5",
+        "t5_t20_t1",
+        "t5_t1_t20",
+        "t1_t20_t5",
+        "t1_t5_t20"
+      ],
+      "length": 3.6
+    }
+  ],
+  "gifs": [
+    {
+      "name": "ad_babyton.gif",
+      "bytes": 2348
+    },
+    {
+      "name": "ad_boardoff.gif",
+      "bytes": 699
+    },
+    {
+      "name": "ad_calibrated.gif",
+      "bytes": 909
+    },
+    {
+      "name": "ad_calibrating.gif",
+      "bytes": 2243
+    },
+    {
+      "name": "ad_champagne.gif",
+      "bytes": 3557
+    },
+    {
+      "name": "ad_minimum.gif",
+      "bytes": 3687
+    },
+    {
+      "name": "ad_nails.gif",
+      "bytes": 2804
+    },
+    {
+      "name": "ad_nelson.gif",
+      "bytes": 1689
+    },
+    {
+      "name": "ad_reset.gif",
+      "bytes": 782
+    },
+    {
+      "name": "ad_route66.gif",
+      "bytes": 1867
+    },
+    {
+      "name": "ad_shanghai.gif",
+      "bytes": 3902
+    },
+    {
+      "name": "ad_soclose.gif",
+      "bytes": 2020
+    },
+    {
+      "name": "ad_starting.gif",
+      "bytes": 1051
+    },
+    {
+      "name": "ad_stopping.gif",
+      "bytes": 1106
+    },
+    {
+      "name": "ad_takeout.gif",
+      "bytes": 1713
+    },
+    {
+      "name": "ad_threebed.gif",
+      "bytes": 1983
+    },
+    {
+      "name": "ad_threebed_sleep.gif",
+      "bytes": 2166
+    },
+    {
+      "name": "ad_tournament.gif",
+      "bytes": 759
+    },
+    {
+      "name": "ad_triplebull.gif",
+      "bytes": 2138
+    },
+    {
+      "name": "ad_xm_140.gif",
+      "bytes": 2586
+    },
+    {
+      "name": "ad_xm_180.gif",
+      "bytes": 4055
+    },
+    {
+      "name": "ad_xm_24.gif",
+      "bytes": 3619
+    },
+    {
+      "name": "ad_xm_25.gif",
+      "bytes": 3316
+    },
+    {
+      "name": "ad_xm_26.gif",
+      "bytes": 3358
+    },
+    {
+      "name": "ad_xm_boardon.gif",
+      "bytes": 2671
+    },
+    {
+      "name": "ad_xm_bot.gif",
+      "bytes": 2254
+    },
+    {
+      "name": "ad_xm_bull.gif",
+      "bytes": 3061
+    },
+    {
+      "name": "ad_xm_bulloff.gif",
+      "bytes": 2455
+    },
+    {
+      "name": "ad_xm_bust.gif",
+      "bytes": 2543
+    },
+    {
+      "name": "ad_xm_carp.gif",
+      "bytes": 2920
+    },
+    {
+      "name": "ad_xm_double.gif",
+      "bytes": 1653
+    },
+    {
+      "name": "ad_xm_fireplace.gif",
+      "bytes": 5623
+    },
+    {
+      "name": "ad_xm_gameon.gif",
+      "bytes": 2400
+    },
+    {
+      "name": "ad_xm_idle.gif",
+      "bytes": 4932
+    },
+    {
+      "name": "ad_xm_joined.gif",
+      "bytes": 2329
+    },
+    {
+      "name": "ad_xm_left.gif",
+      "bytes": 1549
+    },
+    {
+      "name": "ad_xm_legwon.gif",
+      "bytes": 3344
+    },
+    {
+      "name": "ad_xm_legwon_after.gif",
+      "bytes": 2494
+    },
+    {
+      "name": "ad_xm_matchwon.gif",
+      "bytes": 3411
+    },
+    {
+      "name": "ad_xm_miss.gif",
+      "bytes": 2207
+    },
+    {
+      "name": "ad_xm_noscore.gif",
+      "bytes": 2381
+    },
+    {
+      "name": "ad_xm_nuts.gif",
+      "bytes": 3203
+    },
+    {
+      "name": "ad_xm_t19.gif",
+      "bytes": 3825
+    },
+    {
+      "name": "ad_xm_t20.gif",
+      "bytes": 4627
+    },
+    {
+      "name": "ad_xm_ton.gif",
+      "bytes": 3008
+    },
+    {
+      "name": "ad_xm_triple.gif",
+      "bytes": 2083
+    }
+  ]
+}

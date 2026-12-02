@@ -3,7 +3,7 @@ import { tryOnScopeDispose, useIntersectionObserver, useMediaQuery } from "@vueu
 
 import type { Preview } from "@/utils/wled-preview";
 
-import { type LedPainter, everyFrame, ledGeometry, ledPainter } from "@/utils/led-canvas";
+import { type LedPainter, type PreviewBox, everyFrame, ledGeometry, ledPainter } from "@/utils/led-canvas";
 
 /**
  * Draws `preview` onto `canvas` as LEDs (utils/led-canvas.ts), at the biggest
@@ -13,7 +13,7 @@ import { type LedPainter, everyFrame, ledGeometry, ledPainter } from "@/utils/le
  * WLED's previews of a device's presets (PresetPreview.vue) and of a pack's
  * (PackPreview.vue) both draw through it.
  */
-export function useLedCanvas(canvas: Ref<HTMLCanvasElement | undefined>, preview: Ref<Preview | undefined>, box: Ref<{ width: number; height: number }>, still: Ref<boolean> = ref(false)): void {
+export function useLedCanvas(canvas: Ref<HTMLCanvasElement | undefined>, preview: Ref<Preview | undefined>, box: Ref<PreviewBox>, still: Ref<boolean> = ref(false)): void {
   const visible = ref(false);
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   let painter: LedPainter | undefined;
