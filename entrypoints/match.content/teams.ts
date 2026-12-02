@@ -30,7 +30,8 @@ import { createApp, reactive } from "vue";
 import TeamsPill from "./TeamsPill.vue";
 
 import type { IMatch } from "@/utils/websocket-helpers";
-import type { Breach, CardInfo, Lineup, LineupStore, LineupTeam, PillNote, SavedTeam, ShiftStore } from "@/utils/teams";
+import type { CardInfo } from "@/utils/player-cards";
+import type { Breach, Lineup, LineupStore, LineupTeam, PillNote, SavedTeam, ShiftStore } from "@/utils/teams";
 import type { PillView } from "@/utils/teams-pill";
 import type { Connection, RoomStore, ScreenTeams } from "@/utils/team-room";
 
@@ -41,8 +42,9 @@ import { AutodartsToolsConfig, AutodartsToolsTeamLineups, AutodartsToolsTeamRoom
 import { AutodartsToolsGameData, type IGameData } from "@/utils/game-data-storage";
 import { getUserIdFromToken } from "@/utils/helpers";
 import { language, onLanguageChange, t } from "@/utils/i18n";
-import { TEAMS_PILL_TAG, assignCards, cardTeams, decidedTeam, lineupOf, lineupPartnerRule, lineupTeams, normalizeName, normalizeTeams, playerUp, shiftFor, shiftsOf, teamLegs, withShift } from "@/utils/teams";
+import { TEAMS_PILL_TAG, cardTeams, decidedTeam, lineupOf, lineupPartnerRule, lineupTeams, normalizeName, normalizeTeams, playerUp, shiftFor, shiftsOf, teamLegs, withShift } from "@/utils/teams";
 import { ownPill, sharedPill } from "@/utils/teams-pill";
+import { assignCards } from "@/utils/player-cards";
 import { ruleBustNote, ruleNextNote, ruleNotAskedNote, ruleRefusedNote } from "@/utils/teams-text";
 import { myRoomJoins, myRoomTeams, roomOf, screenTeams, shouldJoin, takesPart, undoActor, undoKey, undoOutcome } from "@/utils/team-room";
 import { RoomClient, tokenIdentity } from "@/utils/team-room-client";

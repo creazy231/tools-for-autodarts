@@ -1,9 +1,11 @@
 import type { IGameData } from "@/utils/game-data-storage";
+import type { CardInfo, CardSeat } from "@/utils/player-cards";
 
 import { addStyles, removeStyles } from "@/utils";
 import { AutodartsToolsGameData } from "@/utils/game-data-storage";
-import { SELECTORS, qs, qsaCount } from "@/utils/selectors";
+import { SELECTORS, anyOf } from "@/utils/selectors";
 import { dartFor } from "@/utils/checkout";
+import { assignCards } from "@/utils/player-cards";
 
 /**
  * Gotcha Helper — name the dart that resets the player who is ahead.
@@ -55,12 +57,20 @@ const STYLES = `
   }
 `;
 
+/** Every player's score card, full or small, in whichever layout the site draws. */
+const CARDS = anyOf(SELECTORS.match.scoreCard);
+const SMALL_CARD = anyOf(SELECTORS.match.smallScoreCard);
+
 let gameDataWatcherUnwatch: (() => void) | undefined;
 let reapplyObserver: MutationObserver | null = null;
 let frame = 0;
 
-/** Hint per player index, in card order. `null` means "nothing to show". */
-let hints: Array<string | null> = [];
+/**
+ * What the cards are written from, kept so that a change of the page alone can
+ * write them again: the players in this leg's throwing order, each one's hint
+ * (`null` for nothing to show), and whoever is up.
+ */
+let shown: { players: readonly CardSeat[]; hints: Array<string | null>; up: number } | null = null;
 
 export async function gotcha() {
   console.log("Autodarts Tools: Gotcha Helper");
@@ -78,7 +88,7 @@ export function gotchaOnRemove() {
   gameDataWatcherUnwatch = undefined;
   reapplyObserver?.disconnect();
   reapplyObserver = null;
-  hints = [];
+  shown = null;
   clear();
   removeStyles(STYLE_ID);
 }
@@ -89,55 +99,86 @@ function render(gameData: IGameData): void {
 
   // Every other variant, and the moment a leg is won, has nothing to catch.
   if (!match || match.variant !== "Gotcha" || !scores || (match.gameWinner ?? -1) >= 0) {
-    hints = [];
+    shown = null;
     clear();
     return;
   }
 
   const throwing = scores[match.player] ?? 0;
-  hints = scores.map(score => (score - throwing > 0 ? dartFor(score - throwing) : null));
+  shown = {
+    players: match.players ?? [],
+    hints: scores.map(score => (score - throwing > 0 ? dartFor(score - throwing) : null)),
+    up: match.player,
+  };
 
   apply();
   watchDom();
 }
 
 /**
- * Write the current hints onto the cards, and only where they changed.
+ * Write each player's hint on the cards that show them, and only where it
+ * changed.
  *
- * `qsaCount` rather than `qsa`: a hint names one player's gap, and the widest
- * layout stacks several players into each of its two columns, so a set that is
- * not one element per player is not a set these indices mean anything against.
+ * The hints follow `match.players`, which the site puts in throwing order every
+ * leg. The cards don't: the wide and sidebar layouts keep them in seat order,
+ * and the stacked one puts a big card for whoever is up after its top bar. So a
+ * card is matched to its player by the name it shows (utils/player-cards.ts),
+ * never by where it is. By position, every hint sat one card further along from
+ * the second leg on (#274), and the sidebar, one big card among small ones,
+ * showed none at all.
+ *
+ * A phone's top bar gets none. It is a carousel with one cell more than there
+ * are players, whoever threw before the player up shown at both ends, and its
+ * cells are too narrow for a chip beside the score: at 430 px wide each is
+ * 129 px, and the chip sat on the digits. 3.4.0 drew nothing there either.
  */
 function apply(): void {
-  qsaCount<HTMLElement>(SELECTORS.match.playerCard, hints.length).forEach((card, index) => {
-    const target = qs<HTMLElement>(SELECTORS.match.playerCardFace, card) ?? card;
-    const hint = hints[index] ?? null;
+  if (!shown) return;
+  const { players, hints, up } = shown;
+  const cards = [ ...document.querySelectorAll<HTMLElement>(CARDS) ];
+  const infos = cards.map(cardInfo);
+  const seats = assignCards(infos, players, up);
+  const carousel = infos.filter(card => card.small).length > players.length;
 
-    if (hint === null) target.removeAttribute(HINT_ATTR);
-    else if (target.getAttribute(HINT_ATTR) !== hint) target.setAttribute(HINT_ATTR, hint);
+  cards.forEach((card, index) => {
+    const hint = carousel && infos[index].small ? null : (hints[seats[index]] ?? null);
+
+    if (hint === null) card.removeAttribute(HINT_ATTR);
+    else if (card.getAttribute(HINT_ATTR) !== hint) card.setAttribute(HINT_ATTR, hint);
   });
 }
 
+/** What {@link assignCards} reads off a card: the name it shows, and whether it is a small one. */
+function cardInfo(card: HTMLElement): CardInfo {
+  return {
+    name: card.querySelector(SELECTORS.match.playerName[0])?.textContent ?? "",
+    small: card.matches(SMALL_CARD),
+  };
+}
+
 /**
- * React rebuilds the cards between game-data updates — a dart landing, the
- * timer, the viewer count — and takes our attribute with them. Watching for
- * added nodes puts it back; setting an attribute is not a childList mutation,
- * so this cannot retrigger itself.
+ * Put the hints back whenever the page changes under them. React rebuilds the
+ * cards between game-data updates (a dart landing, the timer, the viewer
+ * count) and takes our attribute with them. The layout changes when the window
+ * is resized or a tablet turned, with no dart thrown. And the stacked top bar
+ * keeps its cells and writes other names into them, which changes text and
+ * nothing else. So the whole body is watched, text included. Setting an
+ * attribute is neither, so this cannot retrigger itself.
  */
 function watchDom(): void {
   if (reapplyObserver) return;
 
-  const host = qs<HTMLElement>(SELECTORS.match.playerCard)?.closest("main");
-  if (!host) return;
+  reapplyObserver = new MutationObserver(schedule);
+  reapplyObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 
-  reapplyObserver = new MutationObserver(() => {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      apply();
-    });
+/** {@link apply}, once a frame at most. */
+function schedule(): void {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    apply();
   });
-  reapplyObserver.observe(host, { childList: true, subtree: true });
 }
 
 function clear(): void {

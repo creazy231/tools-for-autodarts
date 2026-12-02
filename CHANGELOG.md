@@ -55,6 +55,10 @@ All notable changes to this project will be documented in this file.
   - A whole pack, and a single animation from a pack's page, are put on the WLED behind a dialog that can't be closed while it runs, and no other tab can be picked meanwhile. A single animation's dialog closes by itself. Where the old presets couldn't be put back, their file stays on offer at the top of the tab until the settings close
   - The effect sets sit under the key moments, with *This is the set that plays* or **Use this set** beside the pills, and the list's heading sticks under the tabs
 
+### Fixed
+
+- **Gotcha Helper** puts each hint on the card of the player it is for, in every leg. autodarts puts the players in a new throwing order each leg, and the hints followed that order, while the cards on a wide screen keep the lobby's order. So from the second leg on, each hint sat on another player's card. With three players or more, a screen under 1280 px wide and wider than it is tall showed no hints at all. Each card is now matched to its player by the name it shows, two bots of one level included, and the hints follow when the screen is resized or turned. The phone layout's top bar shows none, as before: its cells are too narrow for a hint beside the score. Checked headless, with Node and tsx and no browser, in 26 cases on the real match script, of which 13 fail with the script before this change, and live in Chrome in a match of four over two legs, at five widths from 1920 to 430 px. Thanks to [@ThoWoKi](https://github.com/ThoWoKi) for the report ([#274](https://github.com/creazy231/tools-for-autodarts/issues/274))
+
 ## [3.4.0] - 2026-10-20
 
 ### Added
