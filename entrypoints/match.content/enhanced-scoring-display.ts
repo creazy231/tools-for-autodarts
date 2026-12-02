@@ -31,12 +31,15 @@ import { AutodartsToolsConfig } from "@/utils/storage";
  * nothing is measured.
  *
  * Above 100 % the bar may have no room for the size asked for: a smaller
- * window, or Darts Zoom's strip above the board, which narrows the bar the
- * taller the bar is. So the largest size up to it that the bar has room for is
- * drawn (roomFor), and the bar is measured again whenever its slots' box
- * changes size. The size only shrinks that way. It grows back only on a window
- * resize: grown on room alone, it see-saws against Darts Zoom, which gives the
- * bar room back as soon as it shrinks.
+ * window, Darts Zoom's strip above the board, or the board itself, which the
+ * site shrinks as the bar grows taller, narrowing the bar with it. So the
+ * largest size up to it that the bar, as it stands, has room for is drawn
+ * (roomFor). The bar is measured once its slots' box has held its size for a
+ * moment, after every change: the site lays it out anew a little after one,
+ * and a size given up for a box measured in between would be gone for the rest
+ * of the match. The size only shrinks that way. It grows back only on a window
+ * resize: grown on room alone, it see-saws, since a shorter bar gets its room
+ * back as soon as it shrinks.
  */
 const STYLE_ID = "enhanced-scoring-display";
 
@@ -66,8 +69,11 @@ const VALUE_WIDTH_EM = 1.18;
 const GAP_EM = 0.25;
 /** The least room between a value and the edge of the slots' box, in px. */
 const EDGE_PX = 4;
-/** How long a window resize has to have stopped before the size is given back. */
-const RESIZE_SETTLE_MS = 200;
+/**
+ * How long the slots' box has to hold its size before it is measured, and a
+ * window resize to have stopped before the size asked for is drawn again, in ms.
+ */
+const SETTLE_MS = 200;
 
 interface Scored { nth: number; points: number }
 
@@ -80,7 +86,7 @@ let size = SIZE_DEFAULT;
 let scored: Scored[] = [];
 let barObserver: ResizeObserver | undefined;
 let observedBox: Element | undefined;
-let fitFrame: number | undefined;
+let fitTimer: ReturnType<typeof setTimeout> | undefined;
 let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
 export async function enhancedScoringDisplay() {
@@ -90,7 +96,7 @@ export async function enhancedScoringDisplay() {
   wanted = sizeOf((await AutodartsToolsConfig.getValue())?.enhancedScoringDisplay?.size);
   size = wanted;
   if (wanted > SIZE_DEFAULT) {
-    barObserver = new ResizeObserver(scheduleFit);
+    barObserver = new ResizeObserver(fitSoon);
     window.addEventListener("resize", onResize);
   }
 
@@ -119,11 +125,10 @@ function render(gameData: IGameData): void {
     .map((thrown, index) => ({ nth: index + 1, points: pointsOf(thrown.segment?.name ?? "") }))
     .filter((entry): entry is Scored => entry.points !== null);
 
+  // A dart doesn't change the bar's room, so it measures nothing: the box, if
+  // new, is measured once it has held its size (fitSoon, through the observer).
   draw(size);
-  if (wanted > SIZE_DEFAULT) {
-    observeBar();
-    fit();
-  }
+  if (wanted > SIZE_DEFAULT) observeBar();
 }
 
 /** Writes the stylesheet for the turn last rendered, at `at` percent. */
@@ -201,11 +206,13 @@ function draw(at: number): void {
  */
 function fit(): void {
   if (size <= SIZE_DEFAULT || roomFor(size)) return;
+  const from = size;
   size = largestFitting(size - SIZE_STEP, (candidate) => {
     draw(candidate);
     return roomFor(candidate);
   });
   draw(size);
+  console.log(`Autodarts Tools: Enhanced Scoring Display has no room for ${from} %, draws ${size} %`);
 }
 
 /**
@@ -242,19 +249,27 @@ function observeBar(): void {
   if (box) barObserver?.observe(box);
 }
 
-/** In the next frame rather than in the observer's callback, which a size changed from there would call again. */
-function scheduleFit(): void {
-  if (fitFrame !== undefined) return;
-  fitFrame = requestAnimationFrame(() => {
-    fitFrame = undefined;
+/**
+ * Fits once the slots' box has held its size for {@link SETTLE_MS}, a moment's
+ * narrower bar costing nothing, and watches the box drawn by then: React may
+ * have replaced the one watched so far. Never in the observer's own callback,
+ * which a size changed from there would call again.
+ */
+function fitSoon(): void {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => {
+    fitTimer = undefined;
+    observeBar();
     fit();
-  });
+  }, SETTLE_MS);
 }
 
 /**
  * A window resize gives the size asked for back, once it has stopped. This is
- * the only way the size grows: the bar's own box narrowing shrinks it, and
- * Darts Zoom widens the box again as soon as the bar is shorter.
+ * the only way the size grows: the bar's own box narrowing shrinks it, and a
+ * shorter bar widens the box again (the site's board and Darts Zoom's strip
+ * both give it back room). The bar may be a new one, the wide layout's after a
+ * narrow one's, which fitSoon watches from then on.
  */
 function onResize(): void {
   clearTimeout(resizeTimer);
@@ -262,16 +277,16 @@ function onResize(): void {
     resizeTimer = undefined;
     size = wanted;
     draw(size);
-    fit();
-  }, RESIZE_SETTLE_MS);
+    fitSoon();
+  }, SETTLE_MS);
 }
 
 function stopFitting(): void {
   barObserver?.disconnect();
   barObserver = undefined;
   observedBox = undefined;
-  if (fitFrame !== undefined) cancelAnimationFrame(fitFrame);
-  fitFrame = undefined;
+  clearTimeout(fitTimer);
+  fitTimer = undefined;
   clearTimeout(resizeTimer);
   resizeTimer = undefined;
   window.removeEventListener("resize", onResize);
