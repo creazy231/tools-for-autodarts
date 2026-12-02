@@ -615,10 +615,10 @@ Effects come in sets, and one set plays at a time. Your effects are the set *Def
 Ready-made animations for LED matrices: Tools puts them on your WLED as presets and adds their effects, triggers and all: a whole pack as an effect set of its own, or single animations into the effect set you're editing. The packs have a tab of their own in the WLED settings, **Animation packs**, marked with a star and the number of packs, with a card for each pack. **Add › Animation packs**, and the empty list's **Animation packs**, open it at the list of packs.
 
 - **The packs**:
-  - *Standard*: 180s, bull, busts, leg and match wins, Shanghai to Nelson, the lobby and your board, many of them in two looks picked at random.
+  - *Standard*: 180s, bull, busts, leg and match wins, Shanghai to Nelson, the lobby and your board, many of them in two looks picked at random. In 48 × 16, one look each, and every animation loops until the next moment, its effects carrying **Plays at least**.
   - *Halloween*: plays the Standard animations for the moments it has none of its own.
-  - *Christmas*: snow, fairy lights, presents and Santa, for a 64 × 8 matrix only. Every animation spans both panels and loops until the next moment, and its effects carry **Plays at least**. Moments without a Christmas animation of their own play standard ones across both panels.
-  - *Standard* and *Halloween* come for a 32 × 8 matrix (one panel) and a 64 × 8 one (two panels side by side, with animations across both, drawn for panels edge to edge). Sizes are width × height, as WLED's 2D settings put them
+  - *Christmas*: snow, fairy lights, presents and Santa. Every animation fills the whole matrix and loops until the next moment, and its effects carry **Plays at least**. Moments without a Christmas animation of their own play standard ones of the same size.
+  - The sizes: 32 × 8 (one panel), 64 × 8 (two panels side by side, with animations across both, drawn for panels edge to edge) and 48 × 16 (three 16 × 16 panels side by side, every animation drawn for 16 rows across all three). *Standard* and *Christmas* come in all three, *Halloween* in 32 × 8 and 64 × 8. Sizes are width × height, as WLED's 2D settings put them
 - **Where they go**: A line at the top of the tab, and of a pack's page, says which WLED the packs go to and what answered there: its address, its name, its WLED version, its matrix and its free space, or that nothing answered, that something did but not as a WLED, or that it drives a strip, which the packs aren't for. It starts from the address of *Your WLED* and follows it, until you type one of your own here
   - **Change** opens the address field, labelled *WLED address*, for a WLED other than *Your WLED*, such as a matrix beside the strip your effects go to. This address is the packs' own: it is never stored, and it never changes *Your WLED*
   - With no address to use, the field is already open, with a hint to type one
@@ -640,8 +640,8 @@ Ready-made animations for LED matrices: Tools puts them on your WLED as presets 
 - **Update**: A pack you added before shows **Update**, which opens the same dialog. It puts the pack on your WLED again and brings its set up to date: each effect keeps its on/off, and effects you added to the set stay. A newer version of a pack is pointed out on its card
 - **Plays at least**: Where a pack's animations come with their length, its effects carry it as **Plays at least**, so the next effect waits until an animation has run once, and a **Duration** where the pack gives one. A pack without them adds its effects without them, as before
 - **What it needs**:
-  - WLED 16 or newer on an ESP32, set up as a 2D matrix: the *Image* effect plays the GIFs, and a 64 × 8 pack uses *Copy Segment*. WLED 0.15 has neither.
-  - Room on its file system: about 125 to 260 kB of GIFs, and room for presets.json to grow.
+  - WLED 16 or newer on an ESP32, set up as a 2D matrix: the *Image* effect plays the GIFs, and a 64 × 8 pack uses *Copy Segment*. WLED 0.15 has neither. Three 16 × 16 panels side by side are one matrix of 48 × 16 in WLED's 2D settings: three panels across, one down.
+  - Room on its file system: about 120 to 255 kB of GIFs, and room for presets.json to grow.
   - A settings PIN has to be unlocked first.
   - A size other than your matrix's can be added, with a warning
 - **Other sizes**: Need a pack for a 64 × 64 matrix, or another size? Ask on [Discord](https://discord.gg/autodarts), on [GitHub](https://github.com/creazy231/tools-for-autodarts/issues/new) or by [email](mailto:info@tobias-thiele.de)

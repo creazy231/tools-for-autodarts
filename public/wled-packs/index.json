@@ -9,9 +9,9 @@
         "nl": "Standaard"
       },
       "description": {
-        "en": "The big moments and the small ones: 180s, bull, busts, leg and match wins, Shanghai to Nelson, and the lobby and your board. Many moments come in two looks, picked at random.",
-        "de": "Die großen Momente und die kleinen: 180er, Bull, Busts, gewonnene Legs und Matches, von Shanghai bis Nelson, dazu die Lobby und dein Board. Viele Momente gibt es in zwei Varianten, die zufällig wechseln.",
-        "nl": "De grote momenten en de kleine: 180's, bull, busts, gewonnen legs en wedstrijden, van Shanghai tot Nelson, plus de lobby en je bord. Veel momenten hebben twee varianten, willekeurig gekozen."
+        "en": "The big moments and the small ones: 180s, bull, busts, leg and match wins, Shanghai to Nelson, and the lobby and your board. On one panel and on two side by side, many moments come in two looks, picked at random; on three 16 × 16 panels, every animation fills all three and loops until the next moment.",
+        "de": "Die großen Momente und die kleinen: 180er, Bull, Busts, gewonnene Legs und Matches, von Shanghai bis Nelson, dazu die Lobby und dein Board. Auf einem Panel und auf zweien nebeneinander gibt es viele Momente in zwei Varianten, die zufällig wechseln; auf drei 16 × 16-Panels füllt jede Animation alle drei und läuft in Schleife bis zum nächsten Moment.",
+        "nl": "De grote momenten en de kleine: 180's, bull, busts, gewonnen legs en wedstrijden, van Shanghai tot Nelson, plus de lobby en je bord. Op één paneel en op twee naast elkaar hebben veel momenten twee varianten, willekeurig gekozen; op drie panelen van 16 × 16 vult elke animatie alle drie en herhaalt zich tot het volgende moment."
       },
       "sizes": [
         {
@@ -36,6 +36,18 @@
           "presets": 94,
           "gifs": 93,
           "bytes": 254248,
+          "cover": 53
+        },
+        {
+          "size": "48x16",
+          "width": 48,
+          "height": 16,
+          "file": "standard-48x16.json",
+          "version": "399bd79d074c",
+          "effects": 43,
+          "presets": 46,
+          "gifs": 45,
+          "bytes": 218074,
           "cover": 53
         }
       ]
@@ -87,11 +99,23 @@
         "nl": "Kerst"
       },
       "description": {
-        "en": "Snow, fairy lights, presents and Santa for December, made for two panels side by side: every animation spans both and loops until the next moment. A nutcracker for 45, the Christmas carp for a fish, Christmas Eve for a 24. Moments without a Christmas animation of their own play standard ones across both panels, so nothing goes dark.",
-        "de": "Schnee, Lichterketten, Geschenke und der Weihnachtsmann für den Dezember, gemacht für zwei Panels nebeneinander: Jede Animation läuft über beide und in Schleife bis zum nächsten Moment. Ein Nussknacker für 45, der Weihnachtskarpfen für einen Fish, Heiligabend für eine 24. Momente ohne eigene Weihnachtsanimation zeigen Standard-Animationen über beide Panels, damit nichts dunkel bleibt.",
-        "nl": "Sneeuw, lichtjes, cadeaus en de kerstman voor december, gemaakt voor twee panelen naast elkaar: elke animatie loopt over beide en herhaalt zich tot het volgende moment. Een notenkraker voor 45, de kerstkarper voor een fish, kerstavond voor een 24. Momenten zonder eigen kerstanimatie tonen standaardanimaties over beide panelen, zodat er niets donker blijft."
+        "en": "Snow, fairy lights, presents and Santa for December. Every animation fills the whole matrix and loops until the next moment. A nutcracker for 45, the Christmas carp for a fish, Christmas Eve for a 24. Moments without a Christmas animation of their own play standard ones, so nothing goes dark.",
+        "de": "Schnee, Lichterketten, Geschenke und der Weihnachtsmann für den Dezember. Jede Animation füllt die ganze Matrix und läuft in Schleife bis zum nächsten Moment. Ein Nussknacker für 45, der Weihnachtskarpfen für einen Fish, Heiligabend für eine 24. Momente ohne eigene Weihnachtsanimation zeigen Standard-Animationen, damit nichts dunkel bleibt.",
+        "nl": "Sneeuw, lichtjes, cadeaus en de kerstman voor december. Elke animatie vult de hele matrix en herhaalt zich tot het volgende moment. Een notenkraker voor 45, de kerstkarper voor een fish, kerstavond voor een 24. Momenten zonder eigen kerstanimatie tonen standaardanimaties, zodat er niets donker blijft."
       },
       "sizes": [
+        {
+          "size": "32x8",
+          "width": 32,
+          "height": 8,
+          "file": "christmas-32x8.json",
+          "version": "696a9edd4f90",
+          "effects": 45,
+          "presets": 47,
+          "gifs": 46,
+          "bytes": 119330,
+          "cover": 2
+        },
         {
           "size": "64x8",
           "width": 64,
@@ -102,6 +126,18 @@
           "presets": 46,
           "gifs": 45,
           "bytes": 165827,
+          "cover": 2
+        },
+        {
+          "size": "48x16",
+          "width": 48,
+          "height": 16,
+          "file": "christmas-48x16.json",
+          "version": "a721e1b753f2",
+          "effects": 43,
+          "presets": 46,
+          "gifs": 45,
+          "bytes": 248334,
           "cover": 2
         }
       ]
