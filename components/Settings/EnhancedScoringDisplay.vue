@@ -57,7 +57,7 @@
         </div>
       </div>
       <div class="gradient-mask-left absolute inset-y-0 right-0 w-2/3">
-        <img :src="imageUrl" :alt="t('features.externalBoards')" class="size-full object-cover">
+        <img :src="imageUrl" :alt="t('features.enhancedScoringDisplay')" class="size-full object-cover">
       </div>
     </div>
   </template>
