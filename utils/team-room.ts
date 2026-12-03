@@ -19,6 +19,7 @@ import type { Lineup, LineupTeam, SavedTeam, SeatLike, TeamFormat, TeamShifts } 
 
 import { MAX_NAME_LENGTH, MAX_PLAYERS, findTeam, isHostedGuest, normalizeColour, normalizeName, sharedTeams, teamSeats } from "@/utils/teams";
 import { GameMode, gameModeLabelKey } from "@/utils/game-modes";
+import { jwtClaims } from "@/utils/jwt";
 
 /** Keep in step with socket/rooms.ts: 2 added joins. */
 export const PROTOCOL_VERSION = 2;
@@ -566,16 +567,12 @@ export function undoKey(matchId: string, dartIds: readonly string[]): string {
 
 /**
  * The account an autodarts token names: its `sub` and username, read here so
- * the token itself never has to go anywhere. Decoded, not verified: it is only
- * ever this browser's own token.
+ * the token itself never has to go anywhere. Decoded, not verified, by
+ * {@link jwtClaims}: it is only ever this browser's own token.
  */
 export function tokenAccount(token: string | null | undefined): { userId: string; name: string } | null {
-  try {
-    const part = (token ?? "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const payload = JSON.parse(atob(part.padEnd(part.length + ((4 - (part.length % 4)) % 4), "=")));
-    const name = String(payload.preferred_username ?? payload.name ?? "").trim().slice(0, 64);
-    return typeof payload.sub === "string" && name ? { userId: payload.sub, name } : null;
-  } catch {
-    return null;
-  }
+  const claims = jwtClaims(token);
+  const userId = claims?.sub;
+  const name = String(claims?.preferred_username ?? claims?.name ?? "").trim().slice(0, 64);
+  return typeof userId === "string" && name ? { userId, name } : null;
 }

@@ -3,6 +3,7 @@ import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import type { IConfig, ISound } from "@/utils/storage";
 
 import { GameMode } from "@/utils/game-modes";
+import { jwtClaims } from "@/utils/jwt";
 
 export const isX01 = () => document.getElementById("ad-ext-game-variant")?.textContent === GameMode.X01;
 export const isBullOff = () => document.getElementById("ad-ext-game-variant")?.textContent === "Bull-off";
@@ -67,25 +68,18 @@ export async function getAuthToken() {
 }
 
 /**
- * Decodes a JWT token and extracts the user ID from the 'sub' claim
- * @returns The user ID from the JWT token or null if not found
+ * The signed-in account's user id: the `sub` claim of the autodarts token the
+ * extension holds, or `null` with no token, or none in it. Decoded by
+ * {@link jwtClaims}, which reads the token's base64url: `atob` alone threw on
+ * some accounts' tokens, and every feature that asks whose player is whose
+ * took those accounts for nobody's.
  */
 export async function getUserIdFromToken(): Promise<string | null> {
   try {
-    const token = await getAuthToken();
-    if (!token) return null;
-
-    // JWT token consists of three parts: header.payload.signature
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-
-    // Decode the payload (middle part)
-    const payload = JSON.parse(atob(parts[1]));
-
-    // Extract and return the 'sub' claim which contains the user ID
-    return payload.sub || null;
+    const sub = jwtClaims(await getAuthToken())?.sub;
+    return typeof sub === "string" && sub ? sub : null;
   } catch (error) {
-    console.error("Error decoding JWT token:", error);
+    console.error("Error reading the auth token:", error);
     return null;
   }
 }
