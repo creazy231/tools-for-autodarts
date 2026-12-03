@@ -22,10 +22,10 @@ export interface CardSeat {
 
 /**
  * A name the way the site stores a guest's: trimmed, single-spaced, upper case.
- * The same rule as `normalizeName` in utils/teams.ts, kept here so the match
- * screen's features need not load Teams to read a card.
+ * Teams names everything by it too (utils/teams.ts passes it on), and it lives
+ * here so that the match screen's features need not load Teams to read a card.
  */
-function cardName(raw: unknown): string {
+export function normalizeName(raw: unknown): string {
   return typeof raw === "string" ? raw.trim().replace(/\s+/g, " ").toUpperCase() : "";
 }
 
@@ -44,14 +44,14 @@ function cardName(raw: unknown): string {
 export function assignCards(cards: readonly CardInfo[], players: readonly CardSeat[], up: number): number[] {
   const byName = new Map<string, number[]>();
   players.forEach((player, index) => {
-    const name = cardName(player.name);
+    const name = normalizeName(player.name);
     byName.set(name, [ ...(byName.get(name) ?? []), index ]);
   });
   const upCard = cards.some(card => card.small) && cards.filter(card => !card.small).length === 1;
   const topBar = cards.length > players.length;
   const taken = new Map<string, number>();
   return cards.map((card) => {
-    const name = cardName(card.name);
+    const name = normalizeName(card.name);
     const seats = byName.get(name) ?? [];
     if (seats.length <= 1) return seats[0] ?? -1;
     if (!card.small && upCard) return seats.includes(up) ? up : -1;

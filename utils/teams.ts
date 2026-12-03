@@ -28,8 +28,14 @@ import type { CardInfo } from "@/utils/player-cards";
 import type { ColorScheme } from "@/utils/storage";
 
 import { CARD_PRESETS, type ColorPreset, SITE_CARD } from "@/utils/colors";
-import { assignCards } from "@/utils/player-cards";
+import { assignCards, normalizeName } from "@/utils/player-cards";
 import { bustView, visitKey } from "@/utils/void-checkout";
+
+/**
+ * A name the way the site stores a guest's. It lives with the match screen's
+ * cards, which are matched by it, and Teams names everything by the same rule.
+ */
+export { normalizeName };
 
 /**
  * A sentence for the drawer as a message key and its values, which
@@ -217,11 +223,6 @@ function mod(value: number, by: number): number {
 
 function presetScheme(preset: ColorPreset): ColorScheme {
   return { preset: preset.id, from: preset.from, to: preset.to };
-}
-
-/** A name the way the site stores a guest's: trimmed, single-spaced, upper case. */
-export function normalizeName(raw: unknown): string {
-  return typeof raw === "string" ? raw.trim().replace(/\s+/g, " ").toUpperCase() : "";
 }
 
 /** Names as {@link normalizeName} makes them, the empty ones dropped and each kept once, in order. */
