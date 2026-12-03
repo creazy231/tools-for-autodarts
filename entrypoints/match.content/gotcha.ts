@@ -141,10 +141,13 @@ function render(gameData: IGameData): void {
  * the second leg on (#274), and the sidebar, one big card among small ones,
  * showed none at all.
  *
- * A phone's top bar gets none. It is a carousel with one cell more than there
- * are players, whoever threw before the player up shown at both ends, and its
- * cells are too narrow for a chip beside the score: at 430 px wide each is
- * 129 px, and the chip sat on the digits. 3.4.0 drew nothing there either.
+ * A phone's top bar with four players or more gets none. It is a carousel then,
+ * with one cell more than there are players, whoever threw before the player up
+ * shown at both ends, and its cells are too narrow for a chip beside the score:
+ * at 430 px wide each is 129 px, and the chip sat on the digits. 3.4.0 drew
+ * nothing there either. With three players or fewer a phone draws one cell or
+ * card per player, no carousel, and each gets its chip as in 3.4.0, though
+ * there too the chip covers part of the score (measured on 3 December 2026).
  */
 function apply(): void {
   if (!shown) return;
