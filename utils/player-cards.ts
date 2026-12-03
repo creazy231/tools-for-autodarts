@@ -22,8 +22,8 @@ export interface CardSeat {
 
 /**
  * A name the way the site stores a guest's: trimmed, single-spaced, upper case.
- * Teams names everything by it too (utils/teams.ts passes it on), and it lives
- * here so that the match screen's features need not load Teams to read a card.
+ * Teams names everything by it too, and it lives here so that the match
+ * screen's features need not load Teams to read a card.
  */
 export function normalizeName(raw: unknown): string {
   return typeof raw === "string" ? raw.trim().replace(/\s+/g, " ").toUpperCase() : "";

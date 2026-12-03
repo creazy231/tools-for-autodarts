@@ -42,9 +42,9 @@ import { AutodartsToolsConfig, AutodartsToolsTeamLineups, AutodartsToolsTeamRoom
 import { AutodartsToolsGameData, type IGameData } from "@/utils/game-data-storage";
 import { getUserIdFromToken } from "@/utils/helpers";
 import { language, onLanguageChange, t } from "@/utils/i18n";
-import { TEAMS_PILL_TAG, cardTeams, decidedTeam, lineupOf, lineupPartnerRule, lineupTeams, normalizeName, normalizeTeams, playerUp, shiftFor, shiftsOf, teamLegs, withShift } from "@/utils/teams";
+import { TEAMS_PILL_TAG, cardTeams, decidedTeam, lineupOf, lineupPartnerRule, lineupTeams, normalizeTeams, playerUp, shiftFor, shiftsOf, teamLegs, withShift } from "@/utils/teams";
 import { ownPill, sharedPill } from "@/utils/teams-pill";
-import { assignCards } from "@/utils/player-cards";
+import { assignCards, normalizeName } from "@/utils/player-cards";
 import { ruleBustNote, ruleNextNote, ruleNotAskedNote, ruleRefusedNote } from "@/utils/teams-text";
 import { myRoomJoins, myRoomTeams, roomOf, screenTeams, shouldJoin, takesPart, undoActor, undoKey, undoOutcome } from "@/utils/team-room";
 import { RoomClient, tokenIdentity } from "@/utils/team-room-client";

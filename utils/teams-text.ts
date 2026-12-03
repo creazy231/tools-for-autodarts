@@ -15,7 +15,7 @@
  */
 
 import { list, t } from "./i18n";
-import { normalizeName } from "./teams";
+import { normalizeName } from "./player-cards";
 
 import type { MessageKey, Params } from "./i18n";
 import type { ColorScheme } from "./storage";

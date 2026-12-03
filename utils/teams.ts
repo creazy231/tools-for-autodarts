@@ -32,12 +32,6 @@ import { assignCards, normalizeName } from "@/utils/player-cards";
 import { bustView, visitKey } from "@/utils/void-checkout";
 
 /**
- * A name the way the site stores a guest's. It lives with the match screen's
- * cards, which are matched by it, and Teams names everything by the same rule.
- */
-export { normalizeName };
-
-/**
  * A sentence for the drawer as a message key and its values, which
  * utils/teams-text.ts `problemText` puts in words when it is shown. `lists` are
  * names, joined then as the language joins a list: `Params` holds only strings

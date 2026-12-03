@@ -17,9 +17,10 @@ import type { ColorScheme } from "@/utils/storage";
 import type { MessageKey } from "@/utils/i18n";
 import type { Lineup, LineupTeam, SavedTeam, SeatLike, TeamFormat, TeamShifts } from "@/utils/teams";
 
-import { MAX_NAME_LENGTH, MAX_PLAYERS, findTeam, isHostedGuest, normalizeColour, normalizeName, sharedTeams, teamSeats } from "@/utils/teams";
+import { MAX_NAME_LENGTH, MAX_PLAYERS, findTeam, isHostedGuest, normalizeColour, sharedTeams, teamSeats } from "@/utils/teams";
 import { GameMode, gameModeLabelKey } from "@/utils/game-modes";
 import { jwtClaims } from "@/utils/jwt";
+import { normalizeName } from "@/utils/player-cards";
 
 /** Keep in step with socket/rooms.ts: 2 added joins. */
 export const PROTOCOL_VERSION = 2;

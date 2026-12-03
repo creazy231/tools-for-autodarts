@@ -245,8 +245,9 @@ import SchemePicker from "@/components/Settings/Colors/SchemePicker.vue";
 import ConfirmDeleteButton from "@/components/Settings/Library/ConfirmDeleteButton.vue";
 import { CARD_PRESETS, SITE_CARD, gradient } from "@/utils/colors";
 import { LAYERS } from "@/utils/layers";
-import { BOTS_ONLY, BOT_LEVELS, LEGS_ONLY, MAX_NAME_LENGTH, MAX_PLAYERS, botName, botPpr, nextFreeColour, normalizeName } from "@/utils/teams";
+import { BOTS_ONLY, BOT_LEVELS, LEGS_ONLY, MAX_NAME_LENGTH, MAX_PLAYERS, botName, botPpr, nextFreeColour } from "@/utils/teams";
 import { problemText, suggestName } from "@/utils/teams-text";
+import { normalizeName } from "@/utils/player-cards";
 
 const props = defineProps<{ state: DrawerState }>();
 

@@ -15,8 +15,9 @@
 
 import type { Lineup, PillNote, SavedTeam, TeamMatch } from "@/utils/teams";
 
-import { decidedTeam, lineupTeams, normalizeName, partnerRuleBreach, playerUp, resultText, teamLegs } from "@/utils/teams";
+import { decidedTeam, lineupTeams, partnerRuleBreach, playerUp, resultText, teamLegs } from "@/utils/teams";
 import { decidedText, legWonText, ruleWarningNote, toThrowText } from "@/utils/teams-text";
+import { normalizeName } from "@/utils/player-cards";
 
 /** A team's legs, beside the pill. */
 export interface TallyTeam {
