@@ -64,6 +64,8 @@ const SMALL_CARD = anyOf(SELECTORS.match.smallScoreCard);
 let gameDataWatcherUnwatch: (() => void) | undefined;
 let reapplyObserver: MutationObserver | null = null;
 let frame = 0;
+/** Counts starts and removals, so that a start overtaken by either gives up: see {@link gotcha}. */
+let generation = 0;
 
 /**
  * What the cards are written from, kept so that a change of the page alone can
@@ -72,11 +74,20 @@ let frame = 0;
  */
 let shown: { players: readonly CardSeat[]; hints: Array<string | null>; up: number } | null = null;
 
+/**
+ * Reads the game data, then draws and watches. A start that a removal or
+ * another start overtook while it read gives up: leaving a match as it loaded
+ * ran it on after its removal, watching the whole page for nothing.
+ */
 export async function gotcha() {
   console.log("Autodarts Tools: Gotcha Helper");
 
+  const run = ++generation;
+  const gameData = await AutodartsToolsGameData.getValue();
+  if (run !== generation) return;
+
   addStyles(STYLES, STYLE_ID);
-  render(await AutodartsToolsGameData.getValue());
+  render(gameData);
 
   gameDataWatcherUnwatch?.();
   gameDataWatcherUnwatch = AutodartsToolsGameData.watch(render);
@@ -84,10 +95,13 @@ export async function gotcha() {
 
 export function gotchaOnRemove() {
   console.log("Autodarts Tools: Gotcha Helper removed!");
+  generation++;
   gameDataWatcherUnwatch?.();
   gameDataWatcherUnwatch = undefined;
   reapplyObserver?.disconnect();
   reapplyObserver = null;
+  cancelAnimationFrame(frame);
+  frame = 0;
   shown = null;
   clear();
   removeStyles(STYLE_ID);
@@ -146,6 +160,11 @@ function apply(): void {
     if (hint === null) card.removeAttribute(HINT_ATTR);
     else if (card.getAttribute(HINT_ATTR) !== hint) card.setAttribute(HINT_ATTR, hint);
   });
+
+  // A node that stopped being a card, left in the page, would go on showing its chip.
+  for (const stale of document.querySelectorAll<HTMLElement>(`[${HINT_ATTR}]`)) {
+    if (!cards.includes(stale)) stale.removeAttribute(HINT_ATTR);
+  }
 }
 
 /** What {@link assignCards} reads off a card: the name it shows, and whether it is a small one. */
