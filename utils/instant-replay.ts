@@ -45,6 +45,9 @@ function seconds(value: unknown): number | undefined {
  * least *Duration*. *Duration* read as the run-up to the winning dart, and that
  * is what `before` is now, exactly, so its number carries over. What followed
  * the dart was the start delay, so that is where `after` starts.
+ *
+ * *Only legs won at your board* is a boolean or the default: a hand-edited
+ * `null` would read as off, and any string as on, whatever it says.
  */
 export function normalizeInstantReplay(saved: unknown): InstantReplayConfig {
   const defaults = defaultInstantReplay();
@@ -54,6 +57,7 @@ export function normalizeInstantReplay(saved: unknown): InstantReplayConfig {
   const next: Record<string, any> = {
     ...defaults,
     ...old,
+    onlyOwnBoard: typeof old.onlyOwnBoard === "boolean" ? old.onlyOwnBoard : defaults.onlyOwnBoard,
     before: seconds(old.before) ?? seconds(old.duration) ?? defaults.before,
     after: seconds(old.after) ?? seconds(old.startDelay) ?? defaults.after,
     startDelay: seconds(old.startDelay) ?? defaults.startDelay,
