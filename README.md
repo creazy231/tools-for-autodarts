@@ -234,7 +234,8 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
   - Shows dart notation (S/D/T, BULL) beneath point values, with the whole cell scaled up so a thrown dart reads from the oche
   - Only touches darts you have actually thrown — autodarts' checkout suggestion for the darts still to come is left at its own size
   - **Size**: 100 % to 220 % for the points, the notation and the visit's total (100 % is the standard size); the score bar grows taller with them, and Darts Zoom's close-ups move down with it
-  - Where the score bar has no room for the size, in a smaller window or with Darts Zoom's close-ups on the screen, it draws the largest size that keeps a word's space between the values; making the window larger gives the size back
+  - Where the score bar has no room for the size, in a smaller window or with Darts Zoom's close-ups on the screen, it draws the largest size that keeps a word's space between the values, and 100 % where none does; making the window larger gives the size back
+  - Works in windows at least 1280 px wide, where autodarts draws its wide match screen; in a narrower one, on a phone or on most tablets, the score bar stays as autodarts draws it. At 1280 px wide the bar has no room for more than 100 %, and even at 100 % the values sit close together
 - **Animations**: Display custom animations for special events like 180s, bulls, busts, and leg wins during gameplay
 - **Quick Correction**: Easily fix misrecognized dart throws with an intuitive interface
   - Grid-based correction panel showing all board segments
