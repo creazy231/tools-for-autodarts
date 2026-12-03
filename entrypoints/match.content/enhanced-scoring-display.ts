@@ -88,19 +88,31 @@ let barObserver: ResizeObserver | undefined;
 let observedBox: Element | undefined;
 let fitTimer: ReturnType<typeof setTimeout> | undefined;
 let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+/** Counts starts and removals, so that a start overtaken by either gives up: see {@link enhancedScoringDisplay}. */
+let generation = 0;
 
+/**
+ * Reads the config and the game data, then draws and watches. A start that a
+ * removal or another start overtook while it read gives up: leaving a match as
+ * it loaded ran it on after its removal, and with two starts at once the bar
+ * could end up watched by nobody, its narrowing never followed.
+ */
 export async function enhancedScoringDisplay() {
   console.log("Autodarts Tools: Enhanced Scoring Display");
 
+  const run = ++generation;
+  const [ config, gameData ] = await Promise.all([ AutodartsToolsConfig.getValue(), AutodartsToolsGameData.getValue() ]);
+  if (run !== generation) return;
+
   stopFitting();
-  wanted = sizeOf((await AutodartsToolsConfig.getValue())?.enhancedScoringDisplay?.size);
+  wanted = sizeOf(config?.enhancedScoringDisplay?.size);
   size = wanted;
   if (wanted > SIZE_DEFAULT) {
     barObserver = new ResizeObserver(fitSoon);
     window.addEventListener("resize", onResize);
   }
 
-  render(await AutodartsToolsGameData.getValue());
+  render(gameData);
 
   gameDataWatcherUnwatch?.();
   gameDataWatcherUnwatch = AutodartsToolsGameData.watch(render);
@@ -108,6 +120,7 @@ export async function enhancedScoringDisplay() {
 
 export async function enhancedScoringDisplayOnRemove() {
   console.log("Autodarts Tools: Enhanced Scoring Display removed!");
+  generation++;
   gameDataWatcherUnwatch?.();
   gameDataWatcherUnwatch = undefined;
   stopFitting();
