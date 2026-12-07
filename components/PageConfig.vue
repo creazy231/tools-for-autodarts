@@ -283,7 +283,7 @@ import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import AppNotification from "@/components/AppNotification.vue";
 import SettingsModal from "@/components/SettingsModal.vue";
 import WhatsNew from "@/components/WhatsNew.vue";
-import { useConfirmDialog } from "@/composables/useConfirmDialog";
+import { useConfirmDialogState } from "@/composables/useConfirmDialogState";
 import { useNotification } from "@/composables/useNotification";
 import AppTabs from "@/components/AppTabs.vue";
 
@@ -419,7 +419,7 @@ const importFileInput = ref<HTMLInputElement>();
 const mounted = useMounted();
 
 // Use the composables
-const { confirmDialog, showConfirmDialog, confirmDialogConfirm, confirmDialogCancel } = useConfirmDialog();
+const { confirmDialog, showConfirmDialog, confirmDialogConfirm, confirmDialogCancel } = useConfirmDialogState();
 const { notification, showNotification, hideNotification } = useNotification();
 
 /**

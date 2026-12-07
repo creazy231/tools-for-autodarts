@@ -9,7 +9,12 @@ interface ConfirmDialogState {
   cancelText?: string;
 }
 
-export function useConfirmDialog() {
+/**
+ * What the settings' ConfirmDialog shows, and what its buttons do. Not named
+ * useConfirmDialog: @vueuse/core has one, both are auto-imported, and the
+ * build warned about the clash on every pass.
+ */
+export function useConfirmDialogState() {
   const confirmDialog = ref<ConfirmDialogState>({
     show: false,
     title: "",
