@@ -1,30 +1,39 @@
-# 🎯 Tools for Autodarts v3.4.0 🎯
+# 🎯 Tools for Autodarts v3.5.0 🎯
 
-### 💡 WLED levels up
-🎞️ **Animation packs**: ready-made animations for your LED matrix, *Standard* and *Halloween*, in 32 × 8 and 64 × 8. Type your WLED's address, pick a pack and press **Add all**: Tools puts the animations on your WLED and adds their effects, triggers and all, as an effect set of its own. Or add single ones with **+**. Your own presets stay as they are. The packs need WLED 16 or newer on an ESP32.
+### 💡 WLED made simple
+🏠 **Your WLED**: type your WLED's address once, in a tab of its own. It shows whether your WLED answers, with its name and LEDs, and **Test** flashes your lights. New effects, the starter set and the animation packs all start from it.
 
-👀 **Previews**: every effect that plays a preset shows it the way your lights do, read from your own WLED.
+✨ **Starter set**: one click makes six effects for rings and strips, from a warm resting light to fireworks for a won match. Nothing has to be saved on your WLED first.
 
-🗣️ **Whose turn it is**: the new trigger `next_player`, with `{player}` or `{player_ascii}` in an effect, puts the player's name on your matrix. The README has an effect to import as it is.
+🎨 **Colour & effect**: light your WLED in any colour with any of its own effects, no preset needed.
 
-🎨 **Keep the player's effect between darts**: with this new option, a player's own colour stays on for their whole visit, between their darts' own effects.
+🧩 **Key moments**: tiles at the top of your effects for the resting light, the 180, a bust, a won leg or match, the takeout and after the match. One click adds the effect for that moment, or opens it.
 
-🗂️ **Effect sets**: keep one for Halloween, another for a birthday, and choose which one plays. Animations, the Caller and Sound FX have sets too.
+⏱️ **Duration**: an effect can end by itself, and the resting light comes back.
 
-🏠 **No more board IDs**: WLED works out for itself who throws in your room. An effect on `other` plays while anybody else is up.
+🎬 **Plays at least**: an animation plays to the end before the next effect takes over, so your 180 is no longer cut short by the next player's turn. The Christmas pack and the 48 × 16 packs come with it set.
 
-### 🌐 Online Teams
-🙋 Players on their own board join a team themselves: **Play for TEAM RED** in the invitation, **Leave team** on your own row. Four players on four boards can play two against two. Everyone in the lobby needs 3.4.0.
+🗂️ The WLED settings are four tabs now: *Effects*, *Animation packs*, *Your WLED* and *Options*.
+
+### 🎄 Christmas on your matrix
+🎅 The **Christmas** pack: 26 Christmas animations for 32 × 8, 64 × 8 and 48 × 16 matrices. Snow falls on a village while Santa's sleigh flies over it, three presents pop open for a 180, a snowman ducks a snowball for a miss, a nutcracker cracks walnuts for 45 and the Christmas carp swims by for a fish.
+
+🖼️ New size **48 × 16**, three 16 × 16 panels side by side: the **Standard** pack comes for it too, every animation drawn anew. The 64 × 8 packs now run edge to edge across both panels, so a set added from them offers **Update**.
+
+### 🎮 In the match
+🔠 **Enhanced Scoring Display** has a **Size**, up to 220 %, for the points, the notation and the visit's total, in windows at least 1280 px wide.
+
+🎥 **Instant Replay** replays only legs won at your board, so an online opponent's win no longer plays back footage of nobody throwing. Switch off *Only legs won at your board* to replay every leg again.
 
 ### 🔧 Notable fixes
-🔍 **Darts Zoom**'s camera close-ups show their own dart in Safari, and how long they wait for the picture is a new setting, *Picture wait*.
+🃏 **Gotcha Helper** puts each hint on the right player's card from the second leg on.
 
-🦊 **WLED**'s preset list works in Firefox, and its play button sends the effect on every press.
+👤 **Recent Local Players, Teams, Local Lobby, Quiet Own Darts and Darts Zoom** work for every account. Some accounts weren't recognised, for example some with an emoji or an accent in their name, and for them these features didn't work as they should.
 
-📥 A **settings import** no longer gives a sound another sound's recording.
+🧭 **WLED on Safari** (iPhone, iPad, Mac) sends `http://` effects from the extension's background, where Safari blocked them. It's not tested on a device yet, so please tell us whether your effects arrive now!
 
 ### 🤝 Community
-Thanks to **@vert0r** for keeping the player's effect on through their visit *(#267)*, and to all of you in the bug channels 🎉
+Thanks to **@freezedarter27** *(#214)*, **@krde-source** *(#273)*, **@viperman3** *(#272)*, **@cannasandrea1992-dotcom** *(#275)*, **@ThoWoKi** *(#274)*, **@Jakob0598** and **@cmdk93** *(#218, #231)* for the ideas and reports, and to all of you in the bug channels 🎉
 
 ---
 
