@@ -1,0 +1,52 @@
+{
+  "platforms": "Chrome · Firefox · Safari",
+  "plates": [
+    {
+      "gif": "ad_xm_miss.gif",
+      "frame": 24,
+      "trigger": "miss"
+    },
+    {
+      "gif": "ad_xl_xm_idle.gif",
+      "frame": 9,
+      "trigger": "idle"
+    },
+    {
+      "gif": "ad_w_xm_180.gif",
+      "frame": 47,
+      "trigger": "180"
+    }
+  ],
+  "variants": [
+    {
+      "name": "wled-simple-en",
+      "lang": "en",
+      "pack": "Christmas",
+      "kicker": "New in 3.5",
+      "headline": [ "WLED", "made simple" ],
+      "sub": "One address, one click, and your lights play along",
+      "points": [
+        "Your WLED: its address, typed once",
+        "A starter set for rings and strips",
+        "Colour & effect: no preset needed",
+        "Animations play to the end",
+        "Christmas pack, also for 48 × 16"
+      ]
+    },
+    {
+      "name": "wled-simple-de",
+      "lang": "de",
+      "pack": "Weihnachten",
+      "kicker": "Neu in 3.5",
+      "headline": [ "WLED", "ganz einfach" ],
+      "sub": "Eine Adresse, ein Klick und deine Lichter leuchten mit",
+      "points": [
+        "Dein WLED: Adresse einmal eintippen",
+        "Ein Starter-Set für Ringe und Streifen",
+        "Farbe & Effekt: ganz ohne Preset",
+        "Animationen laufen bis zum Ende",
+        "Weihnachtspaket, auch für 48 × 16"
+      ]
+    }
+  ]
+}

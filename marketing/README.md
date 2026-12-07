@@ -8,8 +8,9 @@ They show the features people use every day rather than the newest ones: the mat
 on autodarts' own board and in its own colours.
 
 The screenshots for the App Store (the iPhone and Mac Safari apps) are in `app-store/`; see
-[App Store](#app-store-iphone-and-mac) below. Pictures announcing Teams and 3.4's WLED changes on
-Discord are in `discord/`; see [Discord: Teams](#discord-teams) and [Discord: WLED](#discord-wled).
+[App Store](#app-store-iphone-and-mac) below. Pictures announcing Teams, 3.4's WLED changes and
+3.5 on Discord are in `discord/`; see [Discord: Teams](#discord-teams), [Discord: WLED](#discord-wled)
+and [Discord: WLED made simple](#discord-wled-made-simple).
 
 ## What goes where
 
@@ -278,3 +279,40 @@ The text and the plates are in `discord/source/wled/copy.json`, the layout in
 `discord/source/wled/template.html`. `render.mjs` renders every page in `<work-dir>`, so the Teams
 and WLED sets each need a work-dir of their own. Rendering needs a network connection for the fonts,
 as it does for Teams.
+
+## Discord: WLED made simple
+
+`discord/` also holds one picture announcing 3.5, in English and German. Like the others, each is a
+1920×1080 PNG with no transparency and an sRGB profile, about 1.3 MB.
+
+| File | Kicker | Headline |
+|---|---|---|
+| `discord/wled-simple-en.png` | New in 3.5 | WLED made simple |
+| `discord/wled-simple-de.png` | Neu in 3.5 | WLED ganz einfach |
+
+Under the headline: "One address, one click, and your lights play along" ("Eine Adresse, ein Klick
+und deine Lichter leuchten mit"), then five points: *Your WLED*, the starter set, *Colour & effect*
+without a preset, animations that play to the end (*Plays at least*), and the Christmas pack in
+48 × 16 too. The German uses the settings' own names: *Dein WLED*, *Starter-Set*, *Farbe & Effekt*.
+
+### How they were made
+
+As for 3.4's WLED picture, there is no screenshot. The right side is three matrices of the Christmas
+pack at one LED pitch, stacked into a tree, each under the trigger it plays on, the pack's name in
+the picture's language (from `public/wled-packs/index.json`) and its size:
+
+- `miss`: frame 24 of `ad_xm_miss.gif` (32 × 8), the snowman and MISS.
+- `idle`: frame 9 of `ad_xl_xm_idle.gif` (48 × 16), Santa's sleigh over the village.
+- `180`: frame 47 of `ad_w_xm_180.gif` (64 × 8), three presents and the 180.
+
+The snow behind them comes from a fixed seed, so the flakes land in the same places on every render.
+
+```bash
+python3 marketing/discord/source/wled-simple/make.py prepare <work-dir>
+node marketing/discord/source/render.mjs <work-dir> marketing/discord
+python3 marketing/discord/source/wled-simple/make.py finish marketing/discord
+```
+
+The text and the plates are in `discord/source/wled-simple/copy.json`, the layout in
+`discord/source/wled-simple/template.html`. It needs a work-dir of its own and a network connection
+for the fonts, as the other two do.

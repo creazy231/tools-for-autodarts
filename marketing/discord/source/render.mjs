@@ -1,5 +1,5 @@
 // Render the pages a `make.py prepare` wrote to 1920 × 1080 PNGs: Teams'
-// (make.py here) or WLED's (wled/make.py).
+// (make.py here), 3.4's WLED ones (wled/make.py) or 3.5's (wled-simple/make.py).
 //
 //   node render.mjs <work-dir> <out-dir>   → <out-dir>/<page>.png, one per page
 //
