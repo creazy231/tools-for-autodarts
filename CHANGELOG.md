@@ -23,13 +23,18 @@ All notable changes to this project will be documented in this file.
 - **The Caller, Sound FX, WLED and Animations** work out what happened in one place, from autodarts' own game events (a dart landing, a visit starting and ending, a leg starting) read together with the match state they come with, instead of each comparing match states on its own. A dart is called as soon as its state arrives, without the wait there was. A state that comes without events (a page load, a correction) is still compared with the one before
   - **`gameon`** plays at the start of every leg, not only when the match page opens on a new match
   - **The single bull is `s25`** everywhere, on its own and in combinations. `25` is only a visit's total now: an effect, sound or GIF on `25` for the single bull no longer plays for it and needs `s25` instead. It went off for both, the bull and any visit of 25
-  - **A win for one player or team** is `gameshot+<name>` and `matchshot+<name>` (Sound FX: `ambient_gameshot+<name>`), since a name with underscores made `gameshot_<name>` ambiguous. Triggers set up the old way are changed over, in imported settings too
+  - **A win for one player or team** is `gameshot+<name>` and `matchshot+<name>` (Sound FX: `ambient_gameshot+<name>`), since a name with underscores made `gameshot_<name>` ambiguous. Triggers set up the old way are changed over, in imported settings too. A Sound FX sound on `gameshot_<name>` played for that player's won match as well, so it gets `matchshot+<name>` beside it and keeps doing that
   - **Animations** show one GIF for each moment, the one its Priority puts first, instead of one after another
   - **WLED**'s *Keep the player's effect between darts* keeps the effect a turn started with for all its darts, and a player alone keeps it for the whole leg
+  - **WLED in a bull-off** lights `bulloff` once and keeps it lit, `bulloff+<name>` for the player called up, and shows `gameon` when there is no `bulloff` effect
+  - **The Caller's stand-in for a double or a triple** is its word and its number (`triple`, then `20`). The number alone (`20`) stands in for a single only now, since it called the wrong score for a treble. A caller pack with numbers but no `double` and `triple` stays quiet on those darts: add the two words, or a sound for the dart itself (`t20`)
   - Contributed by @MeisterBob ([#269](https://github.com/creazy231/tools-for-autodarts/pull/269))
 
 ### Fixed
 
+- **Two tabs on two matches**: the Caller, Sound FX, WLED and Animations in a tab follow only the match that tab shows. A second autodarts tab with another match open used to play that match's calls, sounds and effects as well
+  - Checked in Chrome with two matches of our own, each in a tab of its own: a whole leg in one tab played nothing in the other, which still called its own next dart
+  - Contributed by @MeisterBob ([#269](https://github.com/creazy231/tools-for-autodarts/pull/269))
 - **Automatic Next Leg** starts the next leg even when something else happens at the board during its countdown, and when its countdown was saved as 0
   - Anything a board reported after the takeout called the countdown off, and only another finished takeout started it again. A hand near the board that pulled nothing, a reset of the board or the other board in an online match left *Next Leg* for you to press. Now only a new takeout pauses the countdown. Once that takeout is over, however it ends, the countdown starts again from the top. Anything else leaves it running
   - Settings saved before 3.1.0 could hold a countdown of 0, from a field left empty or set to 0. Since 3.0.4 such a countdown never started, which switched the feature off without a word. It now counts one second, as it did in 2.x, and the settings show it as 1. A value that is not a number counts the default 5 seconds. **Auto Next Player on Takeout** had the same problem with its countdown and gets the same fix, with its default of 10 seconds

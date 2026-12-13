@@ -132,7 +132,7 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
 - **remaining:** `yr_<n>`, `you_require_<n>`, `[you_require, <n>]` (a sequence)
   - The amount comes from `turn_start`/`game_on` (`isCheckout`, `score`), else the state's `checkoutGuide`.
   - Gotcha uses `gotchaCheckout`.
-- **outcome:** `matchshot`, `gameshot`, `busted`, `partner_rule` (+5). A win for one player, team or seat is a `+` item with the context (`gameshot+alice`, `matchshot+player2`); `gameshot_<name>`/`matchshot_<name>` were dropped, since a name may hold underscores, and config migration 19 (`renameTrigger` in `utils/config-renames.ts`) rewrites saved ones, as `renameSettings` does for imported settings
+- **outcome:** `matchshot`, `gameshot`, `busted`, `partner_rule` (+5). A win for one player, team or seat is a `+` item with the context (`gameshot+alice`, `matchshot+player2`); `gameshot_<name>`/`matchshot_<name>` were dropped, since a name may hold underscores, and config migration 20 (`renameTrigger` in `utils/config-renames.ts`) rewrites saved ones, as `renameSettings` does for imported settings
 - **winner:** after a match shot, the winner's names, or `bot` (Caller only)
 - **throw:** the dart, with stand-ins as fallbacks. The single bull is always `s25`, with no stand-in: `25` is only ever a visit's total (the `legacy25` fallback was dropped, as it fired a total's item for the bull):
   - `[single|double|triple, n]` (−1, `word`)
@@ -212,10 +212,21 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
 
 ### Rebased onto main (2026-10-14)
 
-Main had moved on by 130 commits while this was built. Kept from it: the sets of the four libraries (the features still read the list in use; migration 19 rewrites `gameshot_<name>` in every set's list as well, after main's 17 and 18), WLED's room detection instead of the Boards list, `{player}` in effects, `next_player` for WLED, *Keep the player's effect between darts* (#267), the animation packs and the previews. Sound FX's `opponent_throw` takes main's room rule through `derive.ts`.
+Main had moved on by 130 commits while this was built. Kept from it: the sets of the four libraries (the features still read the list in use; migration 20 rewrites `gameshot_<name>` in every set's list as well, after main's 17, 18 and 19), WLED's room detection instead of the Boards list, `{player}` in effects, `next_player` for WLED, *Keep the player's effect between darts* (#267), the animation packs and the previews. Sound FX's `opponent_throw` takes main's room rule through `derive.ts`.
 - **Animations:** its overlay; `play` now takes the picked animation.
 
 Sizes: `caller.ts` went from 1528 to 981 lines, `sound-fx.ts` from 2329 to 1261.
+
+### Merged into main (2026-12-13)
+
+Merged on top of 3.5.0, with migration 20 after main's 19. Six fixes went in on top of the PR, each from a review of the merge against 3.5.0:
+
+- **WLED:** the turn's effect is settled at every visit start again, not only with *Keep the player's effect between darts* on, so an effect whose duration ends goes back to this turn's effect, not the last one's.
+- **WLED:** an effect saved with its triggers as one text (`"t20\nt19"`, as older settings hold them) lights again: `triggersOf` and the config renames split it by line.
+- **`+` items of a won leg** go by its winner, not by whoever is up after it (`contextOf` in the processor). Teams' named wins (`legWinNames`) no longer tie between the team and its player.
+- **Caller and Sound FX:** a win or a bust stands in for the dart that made it even when it has no sound, so the dart is not called in its place. Sound FX plays a game's own sound first (`VARIANT` heads its default order), so the dart that wins a Cricket leg plays its hit and then the win.
+- **Cricket's running score** after a reload mid-visit is not called for the visit already under way (the baseline is only taken at a visit's start), and a `game_on` that comes in late doesn't call the name a second time.
+- **Sound FX:** a list with `gameshot_<name>`, which in 3.5.0 also played for that player's match, gets `matchshot+<name>` beside it from migration 20, so the player's sound keeps playing for their match.
 
 ## Behaviour that changed on purpose
 
@@ -237,10 +248,16 @@ Sizes: `caller.ts` went from 1528 to 981 lines, `sound-fx.ts` from 2329 to 1261.
    - a win for one player is `ambient_gameshot+<name>` now (migrated)
 10. Combinations name the single bull `s25` everywhere
 11. Calls come as soon as a state with events arrives, without the 200 ms settle.
+12. **Caller:** the number alone stands in for a single only (`20` for `s20`). A double or a treble is called with its word and number (`triple`, `20`) or its own sound. 3.5.0 said `20` for a `t20` when there was no `triple`, which called the wrong score.
+13. **WLED:**
+    - In a bull-off, it lights `bulloff` once and keeps it (`bulloff+<name>` for the player called up), and shows `gameon` when there is no `bulloff` effect.
+    - A leg's first visit shows `gameon` rather than `next_player`, and a page that opens mid-visit shows `gameon`.
+14. A tab follows only the match it shows (`onThisPage`). 3.5.0's watchers had no such check, so a second tab on another match played that match's calls, sounds and effects too.
 
 ## Verification
 
 - `yarn compile`: 12 errors, all on `main` already. `main` has 15; two old ones in `wled.ts` went with the rewrite.
+- After the merge (2026-12-13): `yarn compile` has 10 errors, all on `main` already (`main` has 12). `yarn lint` finds nothing new, `yarn i18n:check` passes, and `yarn build` and `yarn build:firefox` pass.
 - `yarn i18n:check` passes, ESLint is clean on the new and rewritten files, and `yarn build` and `yarn build:firefox` pass.
 - `scripts/replay-game-events.ts` replays a captured log through `deriveTriggers` (see `scripts/README.md`). On the three logs at the time:
   - **wins:** `matchshot` and `gameshot` once per win
@@ -252,24 +269,22 @@ Sizes: `caller.ts` went from 1528 to 981 lines, `sound-fx.ts` from 2329 to 1261.
   - **Two bugs found and fixed this way:**
     - the name on every visit of a solo game
     - Cricket calling a score of `0` on the first visit
+- **In a browser (2026-12-13),** with live matches of our own driven through the API, a recorder of every sound played and a stand-in for the WLED device:
+  - **Chrome (`yarn dev`):**
+    - X01 with two players: busts, a miss combination, a checkout call, leg and match wins with names, `gameon` in legs 1 and 2, a corrected dart (called again as it now stands), the correction window (`activated`), a reload mid-visit
+    - Count Up, Cricket (hit, miss, the running score, the winning hit before the win), ATC (`target<N>` for WLED on every dart and visit), the bull-off and the match after it (exactly one `gameon`), a bot match
+    - Lobby join and leave, every board event, *Keep the player's effect between darts*
+    - Two tabs on two matches: neither plays the other's
+    - The Priority editor in all four features, in English, German and Dutch: arrows, dragging, Cancel, Save, *Reset to default*, and what is stored
+  - **Firefox 157 (headless, WebDriver BiDi):** the devtools build in a whole X01 match, all four features. Their sounds were read from the log and the effects from the WLED stand-in.
 
 ## Open
 
-- **Play it in a browser** (`yarn dev`), in Chrome and Firefox:
-  - X01: busts on darts 1–3, a checkout call, leg and match wins with names, gameon in legs 1 and 2
-  - Cricket: hit, miss, closed numbers
-  - WLED: targets in ATC
-  - the bull-off, then the match (exactly one gameon)
-  - a corrected dart
-  - Teams' partner rule
-  - a reload mid-visit
-  - a bot match
-  - lobby join and leave, tournament ready
-  - board start, stop and takeout
-  - a Firefox tab in the background with a quick Next (#249)
-  - two tabs
-  - a `/boards/<id>` page: does the site subscribe to game events there? If not, the state path covers it.
-  - the Priority editor
+- **Not played in a browser yet:**
+  - Teams' partner rule (covered by the review's harness only)
+  - a tournament's ready card
+  - a `/boards/<id>` page with a real board in a match
+  - a Firefox tab in a hidden window with a quick Next (#249)
 - **Unexplained:** the grown main log has 24 `game_shot` events but only 22 states with a winner. Not looked into. Partner-rule checkouts that Teams voided are a guess.
 - **Old branches:** the WLED Cricket logic of the `cricket` branch (`cricketPrefix`, segment URL, `cricket_*_dart`, `cricket_gameon`) is not on `main` and was left out. It is to be moved onto the processor in that branch.
 - **Config is read once.** As before, the features read the config when they start, so a changed order applies from the next match page.
