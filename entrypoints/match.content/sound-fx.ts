@@ -31,8 +31,6 @@ const CATEGORIES: readonly TriggerCategory[] = [
   TriggerCategory.THROWER,
 ];
 
-/** A win or a bust plays instead of the dart that made it, and its total. */
-
 /**
  * Sound FX's sounds are set up on `ambient_<trigger>`, and on the bare
  * trigger as well, so both are looked up, the prefixed one first.

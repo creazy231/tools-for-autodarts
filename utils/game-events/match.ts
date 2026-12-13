@@ -233,7 +233,9 @@ const REPLACED_BY_OUTCOME: ReadonlySet<TriggerCategory> = new Set([ TriggerCateg
 /**
  * What the Caller and Sound FX play: the best of each category — one name, one
  * dart, one total — in the order of their scores, which is the order they play in.
- * A win or a bust is played in place of the dart, the total and the combination.
+ * A win or a bust is played in place of the dart, the total and the combination,
+ * and takes their place in a library with nothing for it as well: the busting
+ * dart is not called as if it had scored.
  */
 export function pickPerCategory<T extends MatchableItem>(items: readonly T[] | undefined, triggers: readonly IRankedTrigger[], options: MatchOptions = {}): TriggerMatch<T>[] {
   const byCategory = new Map<TriggerCategory, TriggerMatch<T>[]>();
@@ -243,7 +245,8 @@ export function pickPerCategory<T extends MatchableItem>(items: readonly T[] | u
   const picks = [ ...byCategory.values() ]
     .map(matches => best(matches)!)
     .sort((a, b) => b.score - a.score);
-  return byCategory.has(TriggerCategory.OUTCOME) ? picks.filter(pick => !REPLACED_BY_OUTCOME.has(pick.category)) : picks;
+  const outcome = triggers.some(trigger => trigger.category === TriggerCategory.OUTCOME && !trigger.partOnly);
+  return outcome ? picks.filter(pick => !REPLACED_BY_OUTCOME.has(pick.category)) : picks;
 }
 
 /** The items on one trigger, as a board or lobby event plays them: exactly, or a range for a number. */

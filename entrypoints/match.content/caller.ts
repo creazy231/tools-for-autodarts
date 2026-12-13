@@ -16,7 +16,6 @@ import { DEFAULT_VOLUME, cappedVolume, isLink, planVolume, soundVolume } from "@
 let unregisterTriggers: (() => void) | null = null;
 let config: IConfig;
 
-/** A win or a bust is called instead of the dart that made it, and its total. */
 /** A sound waiting its turn, and the volume it plays at (utils/sound-volume.ts). */
 interface QueuedSound { url?: string; base64?: string; name?: string; soundId?: string; tts?: ISoundTTS; volume?: number }
 

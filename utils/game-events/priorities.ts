@@ -52,7 +52,9 @@ export const LEVEL_STEP = 10;
  *
  * - The Caller calls a dart before the visit's total and the total before its
  *   combination, and names whoever is up before the checkout.
- * - Sound FX plays Cricket's hit or miss before the dart.
+ * - Sound FX plays a game's own sound first — Cricket's hit or miss, Gotcha,
+ *   Killer —, before the dart and before a win: the dart that wins a Cricket
+ *   leg is its hit and then the fanfare.
  * - WLED shows the target of a practice game rather than the dart that hit it,
  *   and a combination rather than its total.
  * - Animations show a win or a bust over the dart, a game's own moment (a
@@ -74,13 +76,13 @@ export const DEFAULT_ORDER: Record<PriorityFeature, readonly TriggerLevel[]> = {
     "COMBINED_THROWS",
   ],
   soundFx: [
+    "VARIANT",
     "MATCHSHOT",
     "GAMESHOT",
     "BUSTED",
     "PLAYER_NAME",
     "PLAYER_NAME_COMMON",
     "GAMEON",
-    "VARIANT",
     "INDIVIDUAL_THROW",
     "POINT_TOTAL",
     "COMBINED_THROWS",

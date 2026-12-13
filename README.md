@@ -410,7 +410,7 @@ The Caller, Sound FX, WLED and Animations hear about the game from one place, wh
 | Single dart              | `s20`, `t19`, `bull`, `m17`, `miss`, and the stand-ins for a dart without a sound of its own                 |
 | Bot's or opponent's dart | `bot_throw`, `opponent_throw`                                                                                |
 
-- **Caller and Sound FX** play one sound of each kind, from the top of the list down: their order is the order of the calls. By default the Caller names whoever is up before the checkout, and calls a dart before the visit's total and the total before its combination. A match shot or a bust is called instead of the dart that made it.
+- **Caller and Sound FX** play one sound of each kind, from the top of the list down: their order is the order of the calls. By default the Caller names whoever is up before the checkout, and calls a dart before the visit's total and the total before its combination. Sound FX plays a game's own sound first: the dart that wins a Cricket leg plays its hit and then the win. A match shot or a bust is called instead of the dart that made it, even when there is no sound for it.
 - **WLED and Animations** show one effect or GIF: the one on the highest trigger there is one for. By default a win or a bust beats everything, and a visit's three darts beat its total.
 - **A sound for a combined trigger** like `matchshot+t20` ranks just above its strongest part, so it beats a plain `matchshot`, while `gameshot+t20` stays below `matchshot`.
 - **Stand-ins** count less than the trigger they stand in for, see [Darts](#darts).
