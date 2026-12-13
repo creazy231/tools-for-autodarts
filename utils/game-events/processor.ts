@@ -17,7 +17,7 @@ import { getUserIdFromToken } from "@/utils/helpers";
 import { selectedBoard } from "@/utils/lobby-guests";
 import { AutodartsToolsLobbyData } from "@/utils/lobby-data-storage";
 import { settleGameData } from "@/utils/settle-game-data";
-import { loadTeamCalls, matchWinNames, turnNames } from "@/utils/team-calls";
+import { legWinNames, loadTeamCalls, matchWinNames, turnNames } from "@/utils/team-calls";
 
 /**
  * The one place game data turns into triggers, for the Caller, Sound FX, WLED
@@ -160,7 +160,7 @@ async function initFor(registration: TriggerRegistration): Promise<void> {
   forgetIfNew(match);
   const names = namesOf(match);
   const triggers = deriveTriggers({ events: [], state: match, source: "init", names, localUserId, here: here() });
-  deliver(registration, triggers, contextTokens(match, names.turn), match, "init");
+  deliver(registration, triggers, contextOf(match, names), match, "init");
 }
 
 function onGameData(gameData: IGameData | undefined, oldGameData: IGameData | undefined): void {
@@ -196,7 +196,7 @@ function act(match: IMatch, events: readonly IGameEvent[], source: TriggerSource
   // The access token can land after the match does: ask again for the next update.
   if (!localUserId) getUserIdFromToken().then(id => (localUserId = id)).catch(() => undefined);
   const triggers = deriveTriggers({ events, state: match, prev, source, names, localUserId, here: here(), turnStartScore });
-  const context = contextTokens(match, names.turn);
+  const context = contextOf(match, names);
   lastActed = match;
   if (!match.turns?.[0]?.throws?.length) turnStartScore = match.gameScores?.[match.player];
 
@@ -300,4 +300,20 @@ function here(): Here {
 
 function namesOf(match: IMatch): { turn: string[]; matchWin: string[] } {
   return { turn: turnNames(match), matchWin: matchWinNames(match) };
+}
+
+/**
+ * What a `+` item may name besides the triggers (derive.ts `contextTokens`):
+ * whoever is up, and once a leg is won its winner instead, by their seat and
+ * by their names as a win calls them: with Teams the player before the team
+ * for a leg and the team before the player for a match, so that
+ * `gameshot+<player>` and `matchshot+<team>` win over the other, as they did
+ * before. The winner has not always thrown last: a game that ends on its
+ * round limit (Count Up, Shanghai, Cricket) is won on points.
+ */
+function contextOf(match: IMatch, names: { turn: string[]; matchWin: string[] }): string[] {
+  const seat = (match.gameWinner ?? -1) >= 0 ? match.gameWinner : match.winner ?? -1;
+  const winners = seat < 0 ? [] : (match.winner ?? -1) >= 0 ? names.matchWin : legWinNames(match);
+  if (!winners.length) return contextTokens(match, names.turn);
+  return contextTokens({ ...match, player: seat }, winners);
 }

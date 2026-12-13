@@ -29,6 +29,13 @@ import type { FallbackKind, IRankedTrigger } from "./types";
 /** What a context part adds to a `+` item (utils/game-events/priorities.ts `LEVEL_STEP`). */
 const CONTEXT_BONUS = 1;
 /**
+ * How much less each later context part adds, so two items naming as much
+ * never tie: the context lists whoever is up before their team, and a won
+ * match's team before its player (utils/game-events/processor.ts), and the
+ * names before the seat and the game. Far too little to outweigh anything else.
+ */
+const CONTEXT_ORDER_STEP = 1 / 1000;
+/**
  * What another trigger part adds to a `+` item: more than a context part, and
  * a little more still the higher its own priority, so `gameshot+t20_t15_d20`
  * and `gameshot+d20` go by the feature's order. A priority stays below 200.
@@ -175,7 +182,7 @@ export function rankItems<T extends MatchableItem>(all: readonly T[] | undefined
   // Of the fallbacks, only the other spellings of a visit's darts take part
   // (`t20_miss_d20+alice`): the rest stand in for a dart
   // with nothing of its own, and `gameshot+outside` would fit any miss.
-  const context = new Set(options.context ?? []);
+  const context = new Map((options.context ?? []).map((token, index) => [ token, index ] as const));
   const own = new Map<string, IRankedTrigger>();
   for (const trigger of triggers) {
     if (typeof trigger.trigger !== "string" || (trigger.fallback && !SPELLINGS.has(trigger.fallback))) continue;
@@ -192,14 +199,16 @@ export function rankItems<T extends MatchableItem>(all: readonly T[] | undefined
     // match. Beside a trigger that is not a name it only says whose that
     // is, and counts as context: `gameshot+alice` is a gameshot, not a name.
     const events = parts.filter(part => own.has(part) && !context.has(part));
-    const hits = (events.length ? events : parts.filter(part => own.has(part))).map(part => own.get(part)!);
-    const named = parts.length - hits.length;
+    const hitParts = events.length ? events : parts.filter(part => own.has(part));
+    const hits = hitParts.map(part => own.get(part)!);
+    const named = parts.filter(part => !hitParts.includes(part));
     // At least one part must be of a kind the feature takes, and the item plays as that one.
     const taken = hits.filter(hit => !hit.partOnly);
     if (!taken.length) continue;
     const strongest = taken.reduce((best, hit) => (hit.priority > best.priority ? hit : best));
     const others = hits.filter(hit => hit !== strongest);
-    const bonus = others.reduce((sum, hit) => sum + PART_BONUS + hit.priority * PART_PRIORITY_SHARE, 0) + named * CONTEXT_BONUS;
+    const bonus = others.reduce((sum, hit) => sum + PART_BONUS + hit.priority * PART_PRIORITY_SHARE, 0)
+      + named.reduce((sum, part) => sum + CONTEXT_BONUS - (context.get(part) ?? 0) * CONTEXT_ORDER_STEP, 0);
     const score = strongest.priority + Math.min(bonus, MAX_JOINED_BONUS);
     found.push({ trigger: strongest, items: [ item ], score, category: strongest.category, matched: joined });
   }

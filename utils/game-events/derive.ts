@@ -172,7 +172,7 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
     }
 
     // A win for one player, team or slot is `gameshot+alice`, `matchshot+player1`:
-    // the winner is whoever threw the winning dart, so the context names them.
+    // once a leg is won the context names its winner (processor.ts `contextOf`).
     out.push({ trigger: "gameshot", category: TriggerCategory.OUTCOME, level: "GAMESHOT", bonus: 0, ...once });
   }
 
@@ -273,9 +273,10 @@ function targetTrigger(match: IMatch): IGameTrigger | undefined {
  * (utils/game-events/match.ts): whoever is up — with Teams the player and then
  * the team —, their seat in the match (`player1`, `player2`, … by the seat's
  * `index`, which stays the same from leg to leg), and the game, as the site
- * names the variant (`x01`, `cricket`, `bob's_27`). The winner of a leg is the
- * one who threw its last dart, so `gameshot+alice` and `gameshot+player2` work
- * the same way.
+ * names the variant (`x01`, `cricket`, `bob's_27`). Once a leg is won, the
+ * processor passes its winner's names and a copy of the state with the
+ * winner's seat up, so `gameshot+alice` and `gameshot+player2` work the same
+ * way in a game won on points as in one won with a checkout.
  */
 export function contextTokens(match: IMatch, turnNames: readonly string[]): string[] {
   const tokens = turnNames.flatMap(spellings);
