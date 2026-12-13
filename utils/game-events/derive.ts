@@ -100,8 +100,10 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   } else {
     // The site sends `game_on` from the second leg on; the first is a state
     // at round one with nothing thrown, of a leg (or a game, after the
-    // bull-off) that was not the one before.
-    gameStart = has("game_on") || (throws.length === 0 && match.round === 1 && legChanged);
+    // bull-off) that was not the one before. A `game_on` that came in after
+    // its state is stored with the first dart's (utils/websocket-helpers.ts),
+    // when the leg has begun already and its player has been called.
+    gameStart = throws.length === 0 && (has("game_on") || (match.round === 1 && legChanged));
     const visitChanged = !!prev && !sameVisit && (prev.player !== match.player || prev.round !== match.round || legChanged);
     newVisit = gameStart || has("turn_start") || visitChanged;
     playerUp = gameStart || (newVisit && (!prev || prev.player !== match.player || legChanged));
@@ -208,8 +210,10 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   } else if (throws.length >= 3) {
     if (match.variant === GameMode.CRICKET) {
       // Cricket's points count only on closed numbers, so its visit totals mean
-      // little; the Caller calls the running score instead, when it moved.
-      if ((match.players?.length ?? 0) > 1 && turn.score !== (input.turnStartScore ?? 0)) {
+      // little; the Caller calls the running score instead, when it moved, which
+      // it cannot tell for a visit it did not see begin (a page loaded mid-visit).
+      const startScore = input.turnStartScore;
+      if ((match.players?.length ?? 0) > 1 && startScore !== undefined && turn.score !== startScore) {
         out.push({ trigger: `${turn.score}`, category: TriggerCategory.TOTAL, level: "POINT_TOTAL", bonus: 0, tag: "cricketScore" });
       }
     } else {

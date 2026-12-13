@@ -129,6 +129,10 @@ function start(): Promise<void> {
     if (stored && onThisPage(stored)) {
       forgetIfNew(stored);
       lastActed = stored;
+      // Cricket's running score is called when it moved during the visit: a
+      // page loaded between visits knows what it started at, one loaded in the
+      // middle of a visit does not, and calls nothing for that visit.
+      if (!stored.turns?.[0]?.throws?.length) turnStartScore = stored.gameScores?.[stored.player];
     }
 
     unwatchers = [
