@@ -31,6 +31,29 @@ export function renameTrigger(trigger: string): string {
   return trigger.replace(NAMED_WIN, (_, ambient = "", event, name) => `${ambient}${event}+${name}`);
 }
 
+/**
+ * Sound FX played a player's `ambient_gameshot_<name>` for their match as well
+ * when there was no `ambient_matchshot_<name>`, before a plain
+ * `ambient_matchshot`. Now a plain `matchshot` beats `gameshot+<name>`
+ * (utils/game-events/match.ts), so such a sound is carried over with the
+ * player's `matchshot+<name>` beside it, and still plays for their match.
+ */
+const OLD_NAMED_GAMESHOT = /^(ambient_)?gameshot_(.+)$/i;
+const NAMED_MATCHSHOT = /^(ambient_)?matchshot[_+](.+)$/i;
+
+function withNamedMatchWins(items: unknown): unknown {
+  if (!Array.isArray(items)) return items;
+  const triggersOf = (item: any): string[] => (Array.isArray(item?.triggers) ? item.triggers.filter((trigger: unknown) => typeof trigger === "string") : []);
+  const hasMatchWin = new Set(items.flatMap(item => triggersOf(item).flatMap(trigger => trigger.match(NAMED_MATCHSHOT)?.[2]?.toLowerCase() ?? [])));
+  return items.map((item: any) => {
+    const added = triggersOf(item).flatMap((trigger) => {
+      const [ , ambient = "", name ] = trigger.match(OLD_NAMED_GAMESHOT) ?? [];
+      return name && !hasMatchWin.has(name.toLowerCase()) ? [ `${ambient}matchshot+${name}` ] : [];
+    });
+    return added.length ? { ...item, triggers: [ ...item.triggers, ...added ] } : item;
+  });
+}
+
 function renameItems(items: unknown): unknown {
   if (!Array.isArray(items)) return items;
   return items.map((item: any) => {
@@ -48,10 +71,11 @@ function renameTriggers<T>(config: T): T {
   for (const [ feature, list ] of lists) {
     const section = next[feature];
     if (!section || typeof section !== "object") continue;
+    const carry = (items: unknown) => renameItems(feature === "soundFx" ? withNamedMatchWins(items) : items);
     next[feature] = {
       ...section,
-      ...(Array.isArray(section[list]) && { [list]: renameItems(section[list]) }),
-      ...(Array.isArray(section.sets) && { sets: section.sets.map((set: any) => (set && Array.isArray(set[list]) ? { ...set, [list]: renameItems(set[list]) } : set)) }),
+      ...(Array.isArray(section[list]) && { [list]: carry(section[list]) }),
+      ...(Array.isArray(section.sets) && { sets: section.sets.map((set: any) => (set && Array.isArray(set[list]) ? { ...set, [list]: carry(set[list]) } : set)) }),
     };
   }
   return next as T;
