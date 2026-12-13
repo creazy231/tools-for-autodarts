@@ -344,6 +344,14 @@ function showEffect({ triggers, context, match }: TriggerUpdate): void {
 
   const visitStarted = !match.turns?.[0]?.throws?.length;
 
+  // The turn's effect is settled as the visit starts, and with *Keep the
+  // player's effect between darts* looked at again on every dart, whatever
+  // the update lights itself: an effect whose duration ends goes back to it
+  // (returnToRest), so it has to be this turn's, not the one before it.
+  if (match.variant !== GameMode.BULL_OFF && (visitStarted || config.wledFx.keepTurnEffect)) {
+    effectOfTheTurn(match, names, context);
+  }
+
   // Somebody elsewhere is up, an online opponent say: an effect on `other`
   // stands in for theirs. Without one, everybody's effects play. It stands in
   // for a fallback as a fallback, and for an event as an event.
