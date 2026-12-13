@@ -93,6 +93,10 @@ export default {
     },
     noRest: "Zonder basislicht blijft elk effect aan tot het volgende.",
   },
+  priority: {
+    description: "Welk effect wint als er meerdere passen.",
+    intro: "WLED toont het effect van de hoogste trigger in deze lijst waarvoor er een is.",
+  },
   list: {
     title: "Effecten",
     searchPlaceholder: "Effecten zoeken op naam, trigger of adres",

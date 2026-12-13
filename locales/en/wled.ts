@@ -132,6 +132,11 @@ export default {
     /** In the warning under the tiles while the set has effects and none of them is a resting light that is switched on. */
     noRest: "Without a resting light, every effect stays on until the next one.",
   },
+  /** The row is headed triggerPriorities.title. */
+  priority: {
+    description: "Which effect wins when several fit.",
+    intro: "WLED lights the effect of the highest trigger in this list that has one.",
+  },
   list: {
     title: "Effects",
     searchPlaceholder: "Search effects by name, trigger or address",

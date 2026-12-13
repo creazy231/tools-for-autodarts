@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Priority** for the Caller, Sound FX, WLED and Animations, under each one's Options: the kinds of trigger in the order they count, to drag into another one. The Caller and Sound FX play one sound of each kind in that order, WLED and Animations show the effect or GIF on the highest trigger there is one for. Each keeps its own order until you change it, and *Reset to default* puts it back. See [Trigger Priority](README.md#️-trigger-priority)
+  - Contributed by @MeisterBob ([#269](https://github.com/creazy231/tools-for-autodarts/pull/269))
+- **More triggers** for the Caller, Sound FX, WLED and Animations, all in one table in the README: see [Triggers](README.md#-triggers)
+  - **For one player, seat or game**: a `+` trigger may name whoever is up, their seat and the game besides the moment's triggers, as in `t20+alice`, `180+player2`, `t20+x01`, `t20+alice+cricket` or `gameshot+max_mustermann`. The more it names, the more it wins by. Thanks to [@kobra180](https://github.com/kobra180) for the idea ([#241](https://github.com/creazy231/tools-for-autodarts/pull/241))
+  - **A GIF for each winner**: Animations take `gameshot+<name>` and `matchshot+<name>`, so every player can have a GIF of their own for a won leg or match ([#224](https://github.com/creazy231/tools-for-autodarts/issues/224))
+  - **`bulloff+<name>`** calls that player to the oche in the bull-off, each time it is their turn to throw. For the first player it is the bull-off's opening call, in place of a plain `bulloff`, which still plays once at the start when the first player has no `bulloff+<name>` of their own
+  - **Winning visits**: `gameshot+t20_t15_d20` for a win with those darts, `gameshot+d20` for its winning dart
+  - **`luckynumber`** goes off when a visit that scored leaves a lucky number in X01 or Random Checkout, one digit repeated (`22`, `111`, `333`). Animations also take `cricket_hit`, `cricket_miss`, `gotcha` and the Killer triggers now
+  - **`miss` in combinations** stands for any missed dart in its place: `s20_miss_d20`
+  - **New for some features**: `matchshot` for the Caller and Animations, `partner_rule` for Animations, the whole board set (`board_starting`, `board_stopping`, `throw`, `last_throw`, `takeout`) for the Caller and Sound FX, `cricket_hit` and `cricket_miss` for the Caller and WLED, and `gotcha`, `killer_became_killer` and `killer_killed` for the Caller, Sound FX and WLED
+  - Contributed by @MeisterBob ([#269](https://github.com/creazy231/tools-for-autodarts/pull/269))
+
+### Changed
+
+- **The Caller, Sound FX, WLED and Animations** work out what happened in one place, from autodarts' own game events (a dart landing, a visit starting and ending, a leg starting) read together with the match state they come with, instead of each comparing match states on its own. A dart is called as soon as its state arrives, without the wait there was. A state that comes without events (a page load, a correction) is still compared with the one before
+  - **`gameon`** plays at the start of every leg, not only when the match page opens on a new match
+  - **The single bull is `s25`** everywhere, on its own and in combinations. `25` is only a visit's total now: an effect, sound or GIF on `25` for the single bull no longer plays for it and needs `s25` instead. It went off for both, the bull and any visit of 25
+  - **A win for one player or team** is `gameshot+<name>` and `matchshot+<name>` (Sound FX: `ambient_gameshot+<name>`), since a name with underscores made `gameshot_<name>` ambiguous. Triggers set up the old way are changed over, in imported settings too
+  - **Animations** show one GIF for each moment, the one its Priority puts first, instead of one after another
+  - **WLED**'s *Keep the player's effect between darts* keeps the effect a turn started with for all its darts, and a player alone keeps it for the whole leg
+  - Contributed by @MeisterBob ([#269](https://github.com/creazy231/tools-for-autodarts/pull/269))
+
 ### Fixed
 
 - **Automatic Next Leg** starts the next leg even when something else happens at the board during its countdown, and when its countdown was saved as 0

@@ -94,6 +94,10 @@ export default {
     },
     noRest: "Ohne Grundlicht bleibt jeder Effekt an, bis der nächste kommt.",
   },
+  priority: {
+    description: "Welcher Effekt gewinnt, wenn mehrere passen.",
+    intro: "WLED zeigt den Effekt des höchsten Triggers in dieser Liste, für den es einen gibt.",
+  },
   list: {
     title: "Effekte",
     searchPlaceholder: "Effekte nach Name, Trigger oder Adresse suchen",
