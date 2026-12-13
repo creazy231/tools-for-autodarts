@@ -35,7 +35,8 @@ function renameItems(items: unknown): unknown {
   if (!Array.isArray(items)) return items;
   return items.map((item: any) => {
     if (Array.isArray(item?.triggers)) return { ...item, triggers: item.triggers.map((trigger: unknown) => (typeof trigger === "string" ? renameTrigger(trigger) : trigger)) };
-    if (typeof item?.triggers === "string") return { ...item, triggers: renameTrigger(item.triggers) };
+    // A WLED effect saved before its triggers became a list: one text, a trigger a line.
+    if (typeof item?.triggers === "string") return { ...item, triggers: item.triggers.split("\n").map(renameTrigger).join("\n") };
     return item;
   });
 }

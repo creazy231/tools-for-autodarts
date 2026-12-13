@@ -43,7 +43,7 @@ const SPELLINGS: ReadonlySet<FallbackKind> = new Set([ "missWildcard" ]);
 
 export interface MatchableItem {
   enabled?: boolean;
-  /** A WLED effect saved long ago may hold a single trigger as a string. */
+  /** A WLED effect saved before 2026-06 may hold its triggers as one text, a trigger a line. */
   triggers?: string[] | string;
 }
 
@@ -119,7 +119,9 @@ function buildIndex<T extends MatchableItem>(all: readonly T[]): ItemIndex<T> {
 
 function triggersOf(item: MatchableItem): string[] {
   if (Array.isArray(item.triggers)) return item.triggers;
-  return typeof item.triggers === "string" ? [ item.triggers ] : [];
+  // One text, a trigger a line, as a WLED effect saved before they became a
+  // list still has them (utils/wled-moments.ts `triggerList`).
+  return typeof item.triggers === "string" ? item.triggers.split("\n").map(trigger => trigger.trim()).filter(Boolean) : [];
 }
 
 function randomOf<T>(list: readonly T[]): T {
