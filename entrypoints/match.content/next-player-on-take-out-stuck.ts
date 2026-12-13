@@ -3,7 +3,8 @@ import type { IBoard } from "@/utils/board-data-storage";
 import { createButtonCountdown } from "./button-countdown";
 import { AutodartsToolsBoardData } from "@/utils/board-data-storage";
 import { AutodartsToolsGameData } from "@/utils/game-data-storage";
-import { AutodartsToolsConfig } from "@/utils/storage";
+import { countdownSeconds } from "@/utils/number-step";
+import { AutodartsToolsConfig, defaultConfig } from "@/utils/storage";
 import { SELECTORS, qs, qsText } from "@/utils/selectors";
 
 /**
@@ -41,7 +42,7 @@ export async function nextPlayerOnTakeOutStuck() {
   console.log("Autodarts Tools: Auto Next Player on Takeout");
 
   const config = await AutodartsToolsConfig.getValue();
-  seconds = config.nextPlayerOnTakeOutStuck.sec;
+  seconds = countdownSeconds(config.nextPlayerOnTakeOutStuck?.sec, defaultConfig.nextPlayerOnTakeOutStuck.sec);
 
   countdown.install();
 

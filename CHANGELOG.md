@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **Automatic Next Leg** starts the next leg even when something else happens at the board during its countdown, and when its countdown was saved as 0
+  - Anything a board reported after the takeout called the countdown off, and only another finished takeout started it again. A hand near the board that pulled nothing, a reset of the board or the other board in an online match left *Next Leg* for you to press. Now only a new takeout pauses the countdown. Once that takeout is over, however it ends, the countdown starts again from the top. Anything else leaves it running
+  - Settings saved before 3.1.0 could hold a countdown of 0, from a field left empty or set to 0. Since 3.0.4 such a countdown never started, which switched the feature off without a word. It now counts one second, as it did in 2.x, and the settings show it as 1. A value that is not a number counts the default 5 seconds. **Auto Next Player on Takeout** had the same problem with its countdown and gets the same fix, with its default of 10 seconds
+  - Checked in Chrome, in X01 matches of our own against a bot, with the board's takeout simulated. *Next Leg* was pressed 5.0 seconds after the takeout with a reset of the board 0.3 seconds into the countdown, and a saved 0 pressed it 1.0 second after the takeout. Before the fix, neither ever pressed it. With a hand at the board 1 second in that pulled nothing, *Next Leg* was pressed 5.0 seconds after the hand was gone. The real code also ran headless against simulated board messages, in 20 checks, 8 of which the code before the fix failed
+  - Thanks to a user in the community chat for the report and to [@vesperwatcher](https://github.com/vesperwatcher) for filing it ([#276](https://github.com/creazy231/tools-for-autodarts/issues/276))
+
 ## [3.5.0] - 2026-12-07
 
 ### Added

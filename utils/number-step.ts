@@ -30,3 +30,22 @@ export function snapNumber(value: number, { min, max, step = 1 }: NumberLimits):
 export function onStep(value: number, limits: NumberLimits): boolean {
   return Number.isFinite(value) && Math.abs(snapNumber(value, limits) - value) < 1e-9;
 }
+
+/**
+ * A countdown's length in seconds, as its settings field allows it: one at
+ * least.
+ *
+ * Automatic Next Leg and Auto Next Player on Takeout took their seconds from a
+ * free text field until 3.1.0, which stored an emptied field as 0, and 2.x
+ * counted such a countdown down as a second all the same. Since 3.0.4 a
+ * countdown of 0 is never started (see
+ * entrypoints/match.content/button-countdown.ts), and since 3.1.0 the field
+ * starts at 1 — but a 0 saved before then came through as it was and switched
+ * the feature off without a word (#276). It is the second it always meant. A
+ * value that is not a number at all is the feature's default.
+ */
+export function countdownSeconds(value: unknown, fallback: number): number {
+  const numeric = typeof value === "number" || (typeof value === "string" && value.trim() !== "");
+  const seconds = numeric ? Number(value) : Number.NaN;
+  return Number.isFinite(seconds) ? Math.max(1, seconds) : fallback;
+}

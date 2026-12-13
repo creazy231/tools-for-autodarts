@@ -7,6 +7,7 @@ import { normalizeColors } from "@/utils/colors";
 import { normalizeInstantReplay } from "@/utils/instant-replay";
 import { AutodartsToolsConfig, defaultConfig } from "@/utils/storage";
 import { normalizeLibrarySets } from "@/utils/library-sets";
+import { countdownSeconds } from "@/utils/number-step";
 
 /**
  * The settings page's config, as one object that everything shares.
@@ -58,7 +59,9 @@ function adopt(value: IConfig): void {
  * import, or the old settings the migration dialog writes back as they were.
  * Every library's sets (WLED, Animations, the Caller, Sound FX) go through
  * normalizeLibrarySets, so a panel always edits a list that is stored
- * (utils/library-sets.ts).
+ * (utils/library-sets.ts). The two takeout countdowns show the seconds the
+ * match screen counts, which for a 0 saved before 3.1.0 is one
+ * (countdownSeconds in utils/number-step.ts).
  *
  * Applied before the ref is filled, so backfilling does not itself count as an
  * edit. It reaches storage with the first real change, exactly as it did when
@@ -72,6 +75,16 @@ function withDefaults(stored: IConfig): IConfig {
   merged.animations = normalizeLibrarySets(merged.animations, "data");
   merged.caller = normalizeLibrarySets(merged.caller, "sounds");
   merged.soundFx = normalizeLibrarySets(merged.soundFx, "sounds");
+  merged.automaticNextLeg = {
+    ...defaultConfig.automaticNextLeg,
+    ...merged.automaticNextLeg,
+    sec: countdownSeconds(merged.automaticNextLeg?.sec, defaultConfig.automaticNextLeg.sec),
+  };
+  merged.nextPlayerOnTakeOutStuck = {
+    ...defaultConfig.nextPlayerOnTakeOutStuck,
+    ...merged.nextPlayerOnTakeOutStuck,
+    sec: countdownSeconds(merged.nextPlayerOnTakeOutStuck?.sec, defaultConfig.nextPlayerOnTakeOutStuck.sec),
+  };
   merged.discord = { ...merged.discord };
   merged.discord.autoStartAfterTimer ??= { ...defaultConfig.discord.autoStartAfterTimer! };
   return merged;

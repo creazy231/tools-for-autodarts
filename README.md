@@ -209,12 +209,14 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
   - Clicking it also resets the board, for a takeout the board never sees finish — through the match screen's own `R` shortcut, so it works whatever language the site is shown in
   - Only ever shown for a takeout happening right now, on a board this page is about — the board you are watching when you follow one, otherwise a board playing in this match. A board elsewhere no longer puts it on your screen, and neither does one left mid-takeout by an earlier game
 - **Automatic Next Player**: Presses *Next* for you when a takeout never finishes
-  - A countdown appears on the site's own *Next* button as soon as takeout starts — configurable, 10 seconds by default
+  - A countdown appears on the site's own *Next* button as soon as takeout starts — configurable, 10 seconds by default and at least one: a 0 saved by an older version counts one second
   - Clicking anywhere calls it off; so does the board coming back before it runs out
   - Skipped during the bull-off, which has no next player to move to
 - **Automatic Next Leg/Set**: Starts the next leg once the darts are out of the board
   - Counts down on the site's own *Next Leg* button — configurable, 5 seconds by default — and presses it
   - Waits for the board to report the takeout finished, not just for the leg to be won, so the countdown does not run while you are still pulling darts
+  - Someone at the board again pauses the countdown, and it starts again from the top once they are done, however that takeout ends. Anything else the boards report, such as a reset or the other board in an online match, leaves it running
+  - The countdown is at least a second: one saved as 0 by an older version counts one second, as it did in 2.x
   - The time counts from the takeout, even when the darts are out before autodarts has finished its GAME SHOT animation and drawn *Next Leg*: the countdown appears on the button with what is left, and a button drawn after the time is up is pressed straight away
   - Works in games played without legs or sets, such as Count Up, where *Next Leg* starts the next game. Once a match played to legs or sets is won, there is no next leg and nothing is pressed
 - **Smaller Font for Inactive Players**: Reduces the font size of scores for players not currently throwing
