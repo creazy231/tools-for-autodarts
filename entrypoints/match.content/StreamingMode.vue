@@ -1,5 +1,6 @@
 <template>
   <div
+    @click.capture="swallowDragClick"
     v-if="enabled && config"
     class="fixed inset-0 font-sans"
     :style="{ zIndex: LAYERS.streamingMode }"
@@ -23,17 +24,34 @@
         } : undefined"
       >
         <div class="space-y-8">
-          <div v-if="config.streamingMode.board" class="space-y-2">
+          <!--
+            Where the layout is arranged is where it is locked, so the switch is here as well as on
+            the settings page. Locked, the two sliders and Reset below stand still with it.
+          -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-4">
+              <p class="font-semibold">
+                {{ t("streamingMode.lock.title") }}
+              </p>
+              <AppToggle @update:model-value="setLocked" :model-value="locked" :aria-label="t('streamingMode.lock.title')" size="sm" />
+            </div>
+            <p class="text-sm opacity-70">
+              {{ t("streamingMode.overlay.lockHint") }}
+            </p>
+          </div>
+          <div v-if="config.streamingMode.board" :class="twMerge('space-y-2', locked && 'opacity-50')">
             <p class="font-semibold">
               {{ t("streamingMode.overlay.boardScale", { percent: 100 / 5 * coordsElementScale }) }}
             </p>
             <SliderRoot
               @update:model-value="handleSliderUpdate('coords', $event || [coordsElementScale])"
+              @value-commit="savePlacement"
               class="relative flex h-5 w-full touch-none select-none items-center"
+              :disabled="locked"
               :max="5"
               :min="0.5"
               :step="0.1"
-              :default-value="[coordsElementScale]"
+              :model-value="[coordsElementScale]"
             >
               <SliderTrack class="relative h-[3px] grow rounded-full bg-white/30">
                 <SliderRange :class="twMerge('absolute h-full rounded-full', !isV2 && 'bg-white')" :style="isV2 ? { backgroundColor: 'var(--ad-action-primary)' } : undefined" />
@@ -45,17 +63,19 @@
               />
             </SliderRoot>
           </div>
-          <div class="space-y-2">
+          <div :class="twMerge('space-y-2', locked && 'opacity-50')">
             <p class="font-semibold">
               {{ t("streamingMode.overlay.scoreScale", { percent: 100 / 5 * scoreBoardScale }) }}
             </p>
             <SliderRoot
               @update:model-value="handleSliderUpdate('score', $event || [scoreBoardScale])"
+              @value-commit="savePlacement"
               class="relative flex h-5 w-full touch-none select-none items-center"
+              :disabled="locked"
               :max="5"
               :min="0.5"
               :step="0.1"
-              :default-value="[scoreBoardScale]"
+              :model-value="[scoreBoardScale]"
             >
               <SliderTrack class="relative h-[3px] grow rounded-full bg-white/30">
                 <SliderRange :class="twMerge('absolute h-full rounded-full', !isV2 && 'bg-white')" :style="isV2 ? { backgroundColor: 'var(--ad-action-primary)' } : undefined" />
@@ -76,6 +96,7 @@
             <AppButton
               @click="handleResetSettings"
               class="rounded-md border border-white/10 bg-transparent p-2 hover:bg-white/10"
+              :disabled="locked"
             >
               {{ t("common.reset") }}
             </AppButton>
@@ -107,16 +128,24 @@
         backgroundPosition: 'center',
       }"
     />
+    <!--
+      35 % of the window wide, unless the layout is locked: then the width it had
+      when it was locked, so a window of another size changes nothing.
+    -->
     <div
+      @pointerdown="startDrag('board', $event)"
       v-if="config.streamingMode.board"
       :key="`coords-${coordsElementScale}`"
       ref="coordsElement"
-      class="absolute size-[35vw] origin-bottom-right overflow-hidden rounded-full"
+      class="absolute origin-bottom-right overflow-hidden rounded-full"
       :style="{
+        width: boardSize,
+        height: boardSize,
         transform: `scale(${coordsElementScale})`,
         left: `${coordsElementX}px`,
         top: `${coordsElementY}px`,
-        cursor: isCoordsDragging ? 'grabbing' : 'grab',
+        cursor: dragCursor(isCoordsDragging),
+        touchAction: locked ? undefined : 'none',
         zIndex: isCoordsDragging ? 100 : 10,
       }"
     >
@@ -128,19 +157,25 @@
       <img v-if="liveFrame" :alt="t('streamingMode.overlay.dartboard')" :src="liveFrame" class="pointer-events-none size-full">
       <div v-else ref="boardMount" class="pointer-events-none relative size-full" />
     </div>
+    <!--
+      Until it is first moved, CSS keeps it in the bottom-right corner (`x` and `y`
+      both 0). Placed, `y` is the top of a two-player scoreboard, lifted a row for
+      every player past the second so that its bottom edge stays put.
+    -->
     <div
+      @pointerdown="startDrag('score', $event)"
       v-if="gameData?.match?.players?.length"
       ref="scoreBoardElement"
       :class="twMerge(
         'fixed origin-bottom-right',
-        (scoreBoardElementX === 0 && scoreBoardElementY === 0) && 'bottom-8 right-24',
+        scoreBoardInCorner && 'bottom-8 right-24',
       )"
       :style="{
-        transform: `scale(${scoreBoardScale * fitScale})`,
-        left: (scoreBoardElementX === 0 && scoreBoardElementY === 0) ? undefined : `${scoreBoardElementX}px`,
-        top: (scoreBoardElementX === 0 && scoreBoardElementY === 0) ? undefined
-          : `${scoreBoardElementY - Math.max(0, (gameData?.match?.players?.length - 2) * metrics.rowPx)}px`,
-        cursor: isScoreBoardDragging ? 'grabbing' : 'grab',
+        transform: `scale(${scoreBoardScale * appliedFit})`,
+        left: scoreBoardInCorner ? undefined : `${scoreBoardElementX}px`,
+        top: scoreBoardInCorner ? undefined : `${scoreBoardElementY - rowLift(rows.length, metrics.rowPx)}px`,
+        cursor: dragCursor(isScoreBoardDragging),
+        touchAction: locked ? undefined : 'none',
         zIndex: isScoreBoardDragging ? 100 : 10,
       }"
     >
@@ -193,16 +228,18 @@ import {
   AutodartsToolsStreamingModeStatus,
 } from "@/utils/storage";
 import AppButton from "@/components/AppButton.vue";
+import AppToggle from "@/components/AppToggle.vue";
 import { AutodartsToolsGameData } from "@/utils/game-data-storage";
 import { AutodartsToolsBoardImages } from "@/utils/board-image-storage";
 import { GameMode } from "@/utils/game-modes";
 import { onLanguageChange } from "@/utils/i18n";
+import { canonicalJson } from "@/utils/canonical-json";
 import { SELECTORS, qs } from "@/utils/selectors";
 import { setBoardView, viewOwner } from "./board-view";
 import { dressBoardCopy } from "./board-skins";
 import StreamingBoardClassic from "./StreamingBoardClassic.vue";
 import StreamingBoardV2 from "./StreamingBoardV2.vue";
-import { metricsFor } from "./streaming-board";
+import { DRAG_THRESHOLD_PX, layoutOrigin, metricsFor, rowLift } from "./streaming-board";
 import { LAYERS } from "@/utils/layers";
 
 /** The header button, so it can be found again to restyle or remove. */
@@ -219,6 +256,16 @@ const SCOREBOARD_GUTTER_PX = 24 * 4 + 8;
  * so a tall scoreboard does not run flush into the top of the window.
  */
 const SCOREBOARD_GUTTER_Y_PX = 8 * 4 + 8;
+
+/** The board's width while the window decides it: 35 % of the window's. */
+const BOARD_WINDOW_SHARE = 0.35;
+
+/**
+ * How many of this overlay's own writes are remembered until storage hands them
+ * back. Only a handful are ever in flight at once — one a drag, one a slider
+ * released — so this is a bound for the case where one never comes back.
+ */
+const OWN_WRITES_KEPT = 20;
 
 /**
  * The games' names in the title, by the variant autodarts sends. English keeps
@@ -294,6 +341,46 @@ let building = false;
  * find that out afterwards, before it registers anything.
  */
 let unmounted = false;
+
+/**
+ * A press on the board or the scoreboard, from `pointerdown` until it is let go.
+ * It only moves anything once it has travelled {@link DRAG_THRESHOLD_PX}.
+ */
+let drag: {
+  target: "board" | "score";
+  pointerId: number;
+  startX: number;
+  startY: number;
+  /** The `x`, `y` the element is placed at, where the press started. */
+  fromX: number;
+  fromY: number;
+  moving: boolean;
+} | null = null;
+
+/**
+ * Set as a drag ends, so that the click it ends with does not press what it was
+ * let go over. The scoreboard carries the gear and the ✕ and moves with the
+ * pointer, so a drag started on the ✕ ends over it, and its click left Streaming
+ * Mode. Only that click: it is cleared again once the release has been handled.
+ */
+let swallowClick = false;
+
+/**
+ * The placements this overlay has written that storage has not handed back yet,
+ * as {@link placementKey}s, oldest first.
+ *
+ * Every write comes back through the config watcher, and taking one back as news
+ * is what kept a scoreboard moving after it was dropped: each mouse move used to
+ * be saved, the writes of a large config (a background image is part of it)
+ * came back after the drag had ended, and each one put the scoreboard back where
+ * it had been a moment before — and was saved again, round and round. Measured
+ * at 316 writes of a 3 MB config in 15 s after one fast drag, cycling through 14
+ * old positions until the tab left the match.
+ */
+const ownWrites: string[] = [];
+
+/** Saves run one at a time, so a later one is always the later write. */
+let saving: Promise<void> = Promise.resolve();
 
 const showAvg = computed(() => config.value?.streamingMode.avg);
 
@@ -476,6 +563,35 @@ const fitScale = computed(() => {
   return Math.min(1, across, down);
 });
 
+/** Lock layout: nothing can be dragged or scaled, and the window decides nothing. */
+const locked = computed(() => !!config.value?.streamingMode.locked);
+
+/**
+ * What the window had decided when the layout was locked: the scoreboard's fit
+ * and the board's width. Nothing while unlocked, and nothing in the moment
+ * between locking from the settings page and this overlay working it out — see
+ * {@link freezeLayout}. A value that cannot be a size is no value.
+ */
+const lockedFit = computed(() => {
+  const fit = locked.value ? config.value?.streamingMode.lockedFit : undefined;
+  if (!fit || !(fit.scoreBoard > 0) || !(fit.boardPx > 0)) return undefined;
+  return fit;
+});
+
+/**
+ * The scoreboard's fit to the window: {@link fitScale} as the window has it now,
+ * or, locked, as it had it then. Locking is meant to keep a crop in the streaming
+ * software valid, which a scoreboard that shrinks for a narrower window, a sets
+ * match or more players than fit would not.
+ */
+const appliedFit = computed(() => lockedFit.value?.scoreBoard ?? fitScale.value);
+
+/** The board's width and height. */
+const boardSize = computed(() => lockedFit.value ? `${lockedFit.value.boardPx}px` : `${BOARD_WINDOW_SHARE * 100}vw`);
+
+/** Whether the scoreboard is still in the corner CSS keeps it in until it is first moved. */
+const scoreBoardInCorner = computed(() => scoreBoardElementX.value === 0 && scoreBoardElementY.value === 0);
+
 // Helper to get number of throws in current turn
 const currentThrowCount = computed(() => visitThrows.value.length);
 
@@ -525,93 +641,6 @@ const possibleCheckout = computed(() => {
   return result;
 });
 
-// Custom drag handlers
-function initDraggable() {
-  let startX = 0;
-  let startY = 0;
-  let startElementX = 0;
-  let startElementY = 0;
-
-  // Function declarations
-  const onCoordsMouseMove = (e: MouseEvent) => {
-    if (isCoordsDragging.value) {
-      const dx = (e.clientX - startX) / coordsElementScale.value;
-      const dy = (e.clientY - startY) / coordsElementScale.value;
-      coordsElementX.value = startElementX + dx;
-      coordsElementY.value = startElementY + dy;
-    }
-  };
-
-  const onCoordsMouseUp = () => {
-    isCoordsDragging.value = false;
-    document.removeEventListener("mousemove", onCoordsMouseMove);
-    document.removeEventListener("mouseup", onCoordsMouseUp);
-  };
-
-  const onScoreBoardMouseMove = (e: MouseEvent) => {
-    if (isScoreBoardDragging.value) {
-      const dx = (e.clientX - startX) / scoreBoardScale.value;
-      const dy = (e.clientY - startY) / scoreBoardScale.value;
-      scoreBoardElementX.value = startElementX + dx;
-      scoreBoardElementY.value = startElementY + dy;
-    }
-  };
-
-  const onScoreBoardMouseUp = () => {
-    isScoreBoardDragging.value = false;
-    document.removeEventListener("mousemove", onScoreBoardMouseMove);
-    document.removeEventListener("mouseup", onScoreBoardMouseUp);
-  };
-
-  // Coords element drag handlers
-  const onCoordsMouseDown = (e: MouseEvent) => {
-    isCoordsDragging.value = true;
-    startX = e.clientX;
-    startY = e.clientY;
-    startElementX = coordsElementX.value;
-    startElementY = coordsElementY.value;
-    document.addEventListener("mousemove", onCoordsMouseMove);
-    document.addEventListener("mouseup", onCoordsMouseUp);
-  };
-
-  // Scoreboard element drag handlers
-  const onScoreBoardMouseDown = (e: MouseEvent) => {
-    isScoreBoardDragging.value = true;
-    startX = e.clientX;
-    startY = e.clientY;
-    startElementX = scoreBoardElementX.value;
-    startElementY = scoreBoardElementY.value;
-    document.addEventListener("mousemove", onScoreBoardMouseMove);
-    document.addEventListener("mouseup", onScoreBoardMouseUp);
-  };
-
-  // Add event listeners
-  if (coordsElement.value) {
-    coordsElement.value.addEventListener("mousedown", onCoordsMouseDown);
-  }
-
-  if (scoreBoardElement.value) {
-    scoreBoardElement.value.addEventListener("mousedown", onScoreBoardMouseDown);
-  }
-
-  // Return cleanup function
-  return () => {
-    if (coordsElement.value) {
-      coordsElement.value.removeEventListener("mousedown", onCoordsMouseDown);
-    }
-
-    if (scoreBoardElement.value) {
-      scoreBoardElement.value.removeEventListener("mousedown", onScoreBoardMouseDown);
-    }
-
-    document.removeEventListener("mousemove", onCoordsMouseMove);
-    document.removeEventListener("mouseup", onCoordsMouseUp);
-    document.removeEventListener("mousemove", onScoreBoardMouseMove);
-    document.removeEventListener("mouseup", onScoreBoardMouseUp);
-  };
-}
-
-// Set up drag functionality when elements are mounted
 onMounted(async () => {
   config.value = await AutodartsToolsConfig.getValue();
   gameData.value = await AutodartsToolsGameData.getValue();
@@ -635,6 +664,17 @@ onMounted(async () => {
   // come back, which is not a thing to ask of anyone mid-broadcast.
   configUnwatch?.();
   configUnwatch = AutodartsToolsConfig.watch((value: IConfig) => {
+    // Our own write, handed back. The placement in it is already on screen, and
+    // one older than the last we wrote is out of date: taking that one would
+    // put the board back where it was a moment ago. See `ownWrites`.
+    const own = ownWrites.indexOf(placementKey(value?.streamingMode));
+    if (own >= 0) {
+      const latest = own === ownWrites.length - 1;
+      ownWrites.splice(0, own + 1);
+      if (latest) config.value = value;
+      return;
+    }
+
     config.value = value;
     adoptPlacement(value);
   });
@@ -675,11 +715,7 @@ onMounted(async () => {
     enabled.value = await AutodartsToolsStreamingModeStatus.getValue() || false;
     syncButton();
 
-    // Initialize draggable elements after the DOM is updated
-    nextTick(() => {
-      initDraggable();
-      paintBoard();
-    });
+    nextTick(paintBoard);
   } catch (e) {
     console.error("Autodarts Tools: Streaming Mode - initialization error", e);
   }
@@ -766,13 +802,6 @@ function paintBoard(): void {
   mount.replaceChildren(copy);
 }
 
-// Watch for reference changes and re-initialize dragging
-watch([ coordsElement, scoreBoardElement ], () => {
-  nextTick(() => {
-    initDraggable();
-  });
-});
-
 // The mount point comes and goes with the overlay and with the board switch, so
 // a copy has to be put into whichever one is on screen now.
 watch(boardMount, () => nextTick(paintBoard));
@@ -805,27 +834,20 @@ watch(scoreBoardElement, (element) => {
   scoreBoardResize.observe(element);
 }, { immediate: true });
 
-watch([ coordsElementScale, scoreBoardScale, coordsElementX, coordsElementY, scoreBoardElementX, scoreBoardElementY ], async () => {
-  if (!config.value) return;
-
-  config.value!.streamingMode.coordsSettings = {
-    scale: coordsElementScale.value,
-    x: coordsElementX.value,
-    y: coordsElementY.value,
-  };
-
-  config.value!.streamingMode.scoreBoardSettings = {
-    scale: scoreBoardScale.value,
-    x: scoreBoardElementX.value,
-    y: scoreBoardElementY.value,
-  };
-
-  await AutodartsToolsConfig.setValue(toRaw(config.value!));
-  console.log("Streaming Mode setting changed");
-}, { deep: true });
+/**
+ * Freeze a layout that was locked somewhere this overlay could not see: on the
+ * settings page, or in another tab. Waits until there is a scoreboard to measure.
+ */
+watch([ enabled, scoreBoardElement, locked, () => config.value?.streamingMode.lockedFit ], () => {
+  if (!enabled.value || !locked.value || lockedFit.value) return;
+  nextTick(() => {
+    if (locked.value && !lockedFit.value && freezeLayout()) savePlacement();
+  });
+});
 
 onUnmounted(() => {
   unmounted = true;
+  endDrag();
 
   gameDataUnwatch?.();
   gameDataUnwatch = null;
@@ -1006,7 +1028,13 @@ async function handleCloseSettings() {
   settings.value = false;
 }
 
+/**
+ * Follow a slider as it moves. It is saved once, when it is let go
+ * (`@value-commit`), not at every step.
+ */
 function handleSliderUpdate(type: "coords" | "score", value: number[]) {
+  if (locked.value) return;
+
   switch (type) {
     case "coords":
       coordsElementScale.value = value[0];
@@ -1017,13 +1045,230 @@ function handleSliderUpdate(type: "coords" | "score", value: number[]) {
   }
 }
 
-async function handleResetSettings() {
+function handleResetSettings() {
+  if (locked.value) return;
+
   coordsElementScale.value = 1;
   coordsElementY.value = 0;
   coordsElementX.value = 0;
   scoreBoardScale.value = 1;
   scoreBoardElementY.value = 0;
   scoreBoardElementX.value = 0;
+  savePlacement();
+}
+
+/** The cursor over the board or the scoreboard: none to grab while locked. */
+function dragCursor(dragging: boolean): string {
+  if (locked.value) return "default";
+  return dragging ? "grabbing" : "grab";
+}
+
+/**
+ * Start a press on the board or the scoreboard, which becomes a drag once it has
+ * moved {@link DRAG_THRESHOLD_PX}. Until then it is a click, so the gear and the
+ * ✕ on the scoreboard go on working, and a click no longer nudges anything.
+ *
+ * The listeners are on the document for the length of the press, so a pointer
+ * that outruns the element is still followed.
+ */
+function startDrag(target: "board" | "score", event: PointerEvent): void {
+  if (locked.value || drag || event.button !== 0 || !event.isPrimary) return;
+
+  const from = target === "board"
+    ? { x: coordsElementX.value, y: coordsElementY.value }
+    : scoreBoardPlacement();
+  if (!from) return;
+
+  drag = {
+    target,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    fromX: from.x,
+    fromY: from.y,
+    moving: false,
+  };
+  document.addEventListener("pointermove", onDragMove);
+  document.addEventListener("pointerup", onDragEnd);
+  document.addEventListener("pointercancel", onDragEnd);
+}
+
+/**
+ * Where the scoreboard is placed, as the `x`, `y` it is stored as.
+ *
+ * A scoreboard still in its default corner is placed by CSS, and its `x`, `y`
+ * are the 0, 0 that say so — a drag that started from those threw it into the
+ * top-left corner, mostly off screen. It is measured where it is drawn instead.
+ */
+function scoreBoardPlacement(): { x: number; y: number } | null {
+  if (!scoreBoardInCorner.value) return { x: scoreBoardElementX.value, y: scoreBoardElementY.value };
+
+  const element = scoreBoardElement.value;
+  if (!element) return null;
+
+  const at = layoutOrigin(element.getBoundingClientRect(), element.offsetWidth, element.offsetHeight);
+  return { x: at.left, y: at.top + rowLift(rows.value.length, metrics.value.rowPx) };
+}
+
+/**
+ * Follow the pointer, one to one. The movement used to be divided by the
+ * element's scale, but `left` and `top` are not scaled, so at any scale but 100 %
+ * the element slid out from under the pointer: at 150 %, a third behind it.
+ */
+function onDragMove(event: PointerEvent): void {
+  if (!drag || event.pointerId !== drag.pointerId) return;
+
+  const dx = event.clientX - drag.startX;
+  const dy = event.clientY - drag.startY;
+
+  if (!drag.moving) {
+    if (Math.abs(dx) < DRAG_THRESHOLD_PX && Math.abs(dy) < DRAG_THRESHOLD_PX) return;
+    drag.moving = true;
+    if (drag.target === "board") isCoordsDragging.value = true;
+    else isScoreBoardDragging.value = true;
+  }
+
+  if (drag.target === "board") {
+    coordsElementX.value = drag.fromX + dx;
+    coordsElementY.value = drag.fromY + dy;
+  } else {
+    scoreBoardElementX.value = drag.fromX + dx;
+    scoreBoardElementY.value = drag.fromY + dy;
+  }
+  event.preventDefault();
+}
+
+/** Let go: saved once, here, where every move used to be. */
+function onDragEnd(event: PointerEvent): void {
+  if (!drag || event.pointerId !== drag.pointerId) return;
+
+  const moved = drag.moving;
+  endDrag();
+  if (!moved) return;
+
+  // The click, if the release makes one, is dispatched with it, before this runs.
+  swallowClick = true;
+  setTimeout(() => {
+    swallowClick = false;
+  }, 0);
+  savePlacement();
+}
+
+/** Drop whatever press is in progress, without saving it. */
+function endDrag(): void {
+  document.removeEventListener("pointermove", onDragMove);
+  document.removeEventListener("pointerup", onDragEnd);
+  document.removeEventListener("pointercancel", onDragEnd);
+  drag = null;
+  isCoordsDragging.value = false;
+  isScoreBoardDragging.value = false;
+}
+
+/** The click that ends a drag, kept from whatever it was let go over. */
+function swallowDragClick(event: MouseEvent): void {
+  if (!swallowClick) return;
+  swallowClick = false;
+  event.stopPropagation();
+  event.preventDefault();
+}
+
+/**
+ * Lock the layout, or unlock it, from the overlay's own dialog.
+ *
+ * Locking keeps what the window has decided so far ({@link freezeLayout}), so it
+ * moves nothing; unlocking hands those decisions back to the window. Both go to
+ * the config on this overlay at once, as well as to storage, so the dialog does
+ * not wait on a write that a background image can make slow.
+ */
+function setLocked(on: boolean): void {
+  const streaming = config.value?.streamingMode;
+  if (!streaming || on === locked.value) return;
+
+  endDrag();
+  streaming.locked = on;
+  if (on) freezeLayout();
+  else delete streaming.lockedFit;
+  savePlacement();
+}
+
+/**
+ * Keep what the window has decided about the layout, on the config this overlay
+ * draws from: the scoreboard's fit, the board's width, and the scoreboard's place
+ * if CSS is still keeping it in its corner. Locking with these kept changes
+ * nothing on screen; locking without them grew a scoreboard that had been shrunk
+ * to fit, which could then only be made smaller by unlocking it — and shrinking
+ * it again.
+ *
+ * @returns whether there was a scoreboard to measure.
+ */
+function freezeLayout(): boolean {
+  const streaming = config.value?.streamingMode;
+  if (!streaming || !scoreBoardElement.value) return false;
+
+  const at = scoreBoardPlacement();
+  if (at) {
+    scoreBoardElementX.value = at.x;
+    scoreBoardElementY.value = at.y;
+  }
+
+  streaming.lockedFit = {
+    scoreBoard: fitScale.value,
+    boardPx: coordsElement.value?.offsetWidth || window.innerWidth * BOARD_WINDOW_SHARE,
+  };
+  return true;
+}
+
+/**
+ * The part of the config this overlay writes, as canonical JSON: the two
+ * placements and the lock. Used to tell its own writes, coming back from storage,
+ * from anyone else's.
+ */
+function placementKey(streaming: Partial<IConfig["streamingMode"]> | undefined): string {
+  return canonicalJson({
+    coordsSettings: streaming?.coordsSettings ?? null,
+    scoreBoardSettings: streaming?.scoreBoardSettings ?? null,
+    locked: !!streaming?.locked,
+    lockedFit: streaming?.lockedFit ?? null,
+  });
+}
+
+/**
+ * Save the board's and the scoreboard's placement and the lock, as they are on
+ * the overlay now. Called when something is let go — a drag, a slider — rather
+ * than as it moves, and queued behind any save still running.
+ */
+function savePlacement(): Promise<void> {
+  saving = saving
+    .then(writePlacement)
+    .catch(e => console.error("Autodarts Tools: Streaming Mode - could not save the layout", e));
+  return saving;
+}
+
+/**
+ * The write itself: storage as it is now, with only this overlay's part of it
+ * replaced, so a setting changed elsewhere meanwhile is not written back over.
+ * The whole config used to be written from the copy this overlay held.
+ */
+async function writePlacement(): Promise<void> {
+  const streaming = config.value?.streamingMode;
+  if (!streaming) return;
+
+  const stored = await AutodartsToolsConfig.getValue();
+  const next: IConfig["streamingMode"] = {
+    ...stored.streamingMode,
+    coordsSettings: { scale: coordsElementScale.value, x: coordsElementX.value, y: coordsElementY.value },
+    scoreBoardSettings: { scale: scoreBoardScale.value, x: scoreBoardElementX.value, y: scoreBoardElementY.value },
+    locked: !!streaming.locked,
+  };
+  if (streaming.locked && streaming.lockedFit) next.lockedFit = { ...streaming.lockedFit };
+  else delete next.lockedFit;
+
+  const key = placementKey(next);
+  if (key === placementKey(stored.streamingMode)) return;
+
+  ownWrites.push(key);
+  if (ownWrites.length > OWN_WRITES_KEPT) ownWrites.shift();
+  await AutodartsToolsConfig.setValue({ ...stored, streamingMode: next });
 }
 </script>
 

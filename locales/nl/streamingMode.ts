@@ -68,6 +68,10 @@ export default {
     upload: "Afbeelding uploaden",
   },
   backgroundImage: "achtergrondafbeelding",
+  lock: {
+    title: "Lay-out vergrendelen",
+    description: "Houdt het bord en het scorebord precies op hun plek en op hun formaat, welk venster of welke wedstrijd het ook is, zodat een uitsnede in je streamingsoftware blijft kloppen. Tot je ontgrendelt, kun je niets verslepen of schalen.",
+  },
   positions: {
     title: "Posities",
     description: "Zet het bord en het scorebord terug op hun beginpositie en beginformaat. Een overlay die al in beeld is, volgt direct.",
@@ -76,6 +80,7 @@ export default {
   overlay: {
     boardScale: "Bordgrootte: ({percent} %)",
     scoreScale: "Scorebordgrootte: ({percent} %)",
+    lockHint: "Niet verslepen of schalen, en het venster verandert de grootte van het scorebord niet meer.",
     volume: "Volume",
     dartboard: "Dartbord",
     settings: "Instellingen voor Streamingmodus",

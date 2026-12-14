@@ -68,6 +68,10 @@ export default {
     upload: "Bild hochladen",
   },
   backgroundImage: "Hintergrundbild",
+  lock: {
+    title: "Layout sperren",
+    description: "Hält Board und Scoreboard genau an ihrem Platz und in ihrer Größe, egal bei welchem Fenster und in welchem Match, damit ein Zuschnitt in deiner Streaming-Software stimmt. Bis du es entsperrst, lässt sich nichts verschieben oder skalieren.",
+  },
   positions: {
     title: "Positionen",
     description: "Setzt Board und Scoreboard auf ihre Ausgangsposition und ihre erste Größe zurück. Ein Overlay, das gerade angezeigt wird, folgt sofort.",
@@ -76,6 +80,7 @@ export default {
   overlay: {
     boardScale: "Board-Größe: ({percent} %)",
     scoreScale: "Scoreboard-Größe: ({percent} %)",
+    lockHint: "Kein Verschieben oder Skalieren, und das Fenster ändert die Größe des Scoreboards nicht mehr.",
     volume: "Lautstärke",
     dartboard: "Dartboard",
     settings: "Einstellungen des Streaming-Modus",

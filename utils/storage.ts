@@ -56,6 +56,23 @@ export interface IConfig {
       x: number;
       y: number;
     };
+    /**
+     * Lock layout (#278): nothing on the overlay can be dragged or scaled, and
+     * the window no longer decides anything. Missing is unlocked, the layout
+     * every config had before this, so it needs no migration.
+     */
+    locked?: boolean;
+    /**
+     * What the window had decided when the layout was locked, kept so that
+     * locking changes nothing on screen: the scoreboard's fit to the window
+     * (`fitScale` in the overlay) and the board's width in px (35 % of the
+     * window's). The overlay writes it the first time it is up while locked;
+     * unlocking, from either place, removes it.
+     */
+    lockedFit?: {
+      scoreBoard: number;
+      boardPx: number;
+    };
   };
   colors: {
     enabled: boolean;
@@ -602,6 +619,7 @@ export const defaultConfig: IConfig = {
       x: 0,
       y: 0,
     },
+    locked: false,
   },
   // autodarts' own colours throughout, so switching Colors on changes nothing
   // until something is picked

@@ -77,6 +77,11 @@ export default {
   },
   /** What the delete button names, which "Delete …" is spoken with. */
   backgroundImage: "background image",
+  /** Lock layout, on the settings page and in the overlay's gear dialog. Its title names the switch in both. */
+  lock: {
+    title: "Lock layout",
+    description: "Keeps the board and the scoreboard exactly where they are and at their size, whatever the window or the match, so a crop in your streaming software stays right. Nothing can be dragged or scaled until you unlock it.",
+  },
   positions: {
     title: "Positions",
     description: "Puts the board and the scoreboard back where they started, at their first size. An overlay that is up follows at once.",
@@ -87,6 +92,8 @@ export default {
     /** `percent` is the slider's position along its range, as the overlay has always shown it. */
     boardScale: "Board Scale: ({percent} %)",
     scoreScale: "Score Scale: ({percent} %)",
+    /** The line under the Lock layout switch in the gear's dialog. */
+    lockHint: "No dragging or scaling, and the window no longer resizes the scoreboard.",
     /** The spoken name of both sliders' thumbs. It has said "Volume" from the start, which is a mistake: it is kept as it is until it is fixed on its own. */
     volume: "Volume",
     /** The stand-in picture of the board, for a screen reader and for a picture that does not load. */

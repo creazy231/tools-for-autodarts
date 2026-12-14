@@ -156,12 +156,15 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
     - While **Board Skins** or **Board View** is on, that feature chooses what the board shows and Streaming Mode leaves it alone. The drawn board wears the skin Board Skins is drawing
   - **Scoreboard**: one row per player with legs, sets and remaining score, the player at the oche marked with a dart in the Classic design and a blue bar in the Autodarts one
     - Rows stay in seating order for the whole match. Autodarts re-orders its player list every leg so whoever throws first comes first, which used to make the rows swap places mid-match
-    - It scales itself down to fit the window — narrow or short, and whichever design and however many players — on top of whatever the *Score Scale* slider asks for
+    - It scales itself down to fit the window — narrow or short, and whichever design and however many players — on top of whatever the *Score Scale* slider asks for. With the layout locked, it keeps the size it had when you locked it
   - **Throws** (optional): the three darts of the visit in progress plus the turn total, or **Bust**. Darts of the previous player's visit are not shown once the throw has passed on
   - **Checkout suggestions** (optional): the remaining route for the player at the oche, shifted along as each dart lands
   - **Averages** (optional): leg / set / match average beside each name; the Autodarts design shows the narrowest one the match has reached
   - **Footer text**: your own line along the bottom, or *Game provided by Autodarts.com*
-  - Drag the board and the scoreboard anywhere; scale each with the sliders behind the gear in the footer. *Reset positions* on the settings page puts them back, and takes effect on an overlay that is already up
+  - Drag the board and the scoreboard anywhere, with the mouse or a finger; scale each with the sliders behind the gear in the footer. A drag can start anywhere on the scoreboard, the gear and the ✕ included, and only a click opens the settings or leaves the overlay. *Reset positions* on the settings page puts them back, and takes effect on an overlay that is already up
+  - **Lock layout**, on the settings page under *Layout* and behind the gear: keeps the board and the scoreboard exactly where they are and at their size, so a crop in OBS or other streaming software stays right from match to match, after a restart too. While it is on, nothing can be dragged or scaled, and the window no longer changes them: the scoreboard stops shrinking to fit a smaller window, and the board keeps the width it had instead of following the window's. A scoreboard still grows upwards for a third player and more, with its bottom edge where it was
+    - Locking a scoreboard still in its first corner fixes it where it is drawn, so it no longer moves with the window's corner
+    - *Reset positions* and the sliders wait until it is unlocked. If the window ever gets too small to reach the gear, unlock it on the settings page
   - Nothing else the extension draws appears over the overlay — takeout notices, replays and corrections all stay behind it, so they cannot darken the chroma key mid-stream
   - Everything on the settings page applies to a match already in progress — no need to leave and come back
 - **Virtual Board Surround**: Adds a customizable surround to the dartboard

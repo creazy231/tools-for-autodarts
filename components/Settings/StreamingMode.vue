@@ -91,11 +91,15 @@
           <h3 class="adt-section-title">
             {{ t("streamingMode.sections.layout") }}
           </h3>
+          <OptionRow :description="t('streamingMode.lock.description')" :title="t('streamingMode.lock.title')">
+            <AppToggle @update:model-value="setLocked" :model-value="config.streamingMode.locked ?? false" :aria-label="t('streamingMode.lock.title')" size="sm" />
+          </OptionRow>
           <OptionRow
             :description="t('streamingMode.positions.description')"
             :title="t('streamingMode.positions.title')"
           >
-            <AppButton @click="handleResetPositions" auto size="sm">
+            <!-- Locked, nothing moves: unlock first. -->
+            <AppButton @click="handleResetPositions" :disabled="!!config.streamingMode.locked" auto size="sm">
               {{ t("streamingMode.positions.reset") }}
             </AppButton>
           </OptionRow>
@@ -197,8 +201,22 @@ function handleStreamingModeBackgroundFileSelected() {
   streamingModeBackgroundFileSelect.value.value = "";
 }
 
-async function handleResetPositions() {
+/**
+ * Lock layout. What the window had decided when it was locked belongs to the
+ * overlay, which works it out from what it shows (see `freezeLayout` in
+ * entrypoints/match.content/StreamingMode.vue): locked here, that is the next
+ * overlay on screen, or the one up already. So it is dropped either way — kept
+ * after unlocking, it would be a stale answer for the next lock.
+ */
+function setLocked(on: boolean) {
   if (!config.value) return;
+
+  config.value.streamingMode.locked = on;
+  delete config.value.streamingMode.lockedFit;
+}
+
+async function handleResetPositions() {
+  if (!config.value || config.value.streamingMode.locked) return;
 
   // Reset coordinates and scoreboard positions and scales to default values
   config.value.streamingMode.coordsSettings = {
