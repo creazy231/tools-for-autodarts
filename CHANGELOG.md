@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **QR Code** seats whoever scans it again. The pinned code held the lobby's own address, `/lobby/<id>`, which opens the lobby and seats nobody. It now holds the link Autodarts' own QR code holds, `/join/<id>?hostId=<you>`: scanning it adds the scanner to the lobby as a player on your board
+  - The longer link makes a denser code, so the pinned code is larger, has a white border around it and uses less error correction. At its old size phones no longer read it
+
 ## [3.5.0] - 2026-12-07
 
 ### Added

@@ -34,8 +34,15 @@ const props = defineProps<{
   dismiss: () => void;
 }>();
 
-/** Small enough to sit in a corner, large enough for a phone across the room. */
-const SIZE = 160;
+/**
+ * Small enough to sit in a corner, large enough for a phone across the room.
+ * The join link is some 110 characters, 45 modules a side at level M, so this
+ * leaves each dot a little over 4px. At 160px and level Q (53 modules) the dots
+ * were 3px, and phones no longer read it.
+ */
+const SIZE = 208;
+/** The white border a scanner needs around the code: the card behind it is dark. */
+const QUIET_ZONE = 8;
 
 const { t } = useI18n();
 
@@ -50,6 +57,8 @@ onMounted(() => {
     ...QR_CODE_OPTIONS,
     width: SIZE,
     height: SIZE,
+    margin: QUIET_ZONE,
+    qrOptions: { ...QR_CODE_OPTIONS.qrOptions, errorCorrectionLevel: "M" },
     data: props.link,
   } as any);
 
