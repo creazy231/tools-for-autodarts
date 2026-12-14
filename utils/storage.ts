@@ -243,6 +243,16 @@ export interface IConfig {
   boardSkins: {
     enabled: boolean;
     skin: "default" | "v1" | "qwellcode" | "opal" | "marble" | "sorbet";
+    /**
+     * Only the visits thrown at your board wear the skin and keep the drawn
+     * board up (utils/own-board.ts says whose those are). Everybody else's are
+     * left to autodarts, which shows their camera — an online opponent's live
+     * board (#256).
+     *
+     * Off by default, which is how the feature has always worked, and missing
+     * from configs saved before it existed, which reads as off.
+     */
+    onlyOwnBoard?: boolean;
   };
   zoom: {
     enabled: boolean;
@@ -692,6 +702,7 @@ export const defaultConfig: IConfig = {
   boardSkins: {
     enabled: false,
     skin: "default",
+    onlyOwnBoard: false,
   },
   zoom: {
     enabled: false,

@@ -7,7 +7,7 @@
           {{ t("boardSkins.intro") }}
         </p>
 
-        <section>
+        <section class="mb-10">
           <h3 class="adt-section-title mb-4">
             {{ t("boardSkins.sections.skin") }}
           </h3>
@@ -56,6 +56,21 @@
           </p>
         </section>
 
+        <section>
+          <h3 class="adt-section-title">
+            {{ t("boardSkins.sections.options") }}
+          </h3>
+          <OptionRow :description="t('boardSkins.onlyOwnBoard.description')" :title="t('boardSkins.onlyOwnBoard.title')">
+            <!-- Missing from configs saved before it existed, which reads as off. -->
+            <AppToggle
+              @update:model-value="config.boardSkins.onlyOwnBoard = $event"
+              :model-value="config.boardSkins.onlyOwnBoard ?? false"
+              :aria-label="t('boardSkins.onlyOwnBoard.title')"
+              size="sm"
+            />
+          </OptionRow>
+        </section>
+
         <p class="mt-8 max-w-3xl border-t border-[var(--ad-border-subtle)] pt-4 text-sm text-[var(--ad-text-muted)]">
           {{ t("boardSkins.note") }}
         </p>
@@ -91,6 +106,8 @@
 <script setup lang="ts">
 import AppToggle from "../AppToggle.vue";
 import AppTrans from "../AppTrans.vue";
+
+import OptionRow from "./Library/OptionRow.vue";
 
 import { BOARD_SKINS, boardSkin } from "@/utils/board-skins";
 

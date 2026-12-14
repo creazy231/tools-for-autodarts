@@ -70,10 +70,24 @@ function satisfies(view: string, target: BoardView): boolean {
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-/** The camera button once it can be pressed, or null when it never came up in time. */
-async function pressableButton(timeout: number): Promise<HTMLButtonElement | null> {
+/**
+ * Whether the board on screen now is one to keep on the view asked for.
+ *
+ * The button only ever switches the board of the player at the oche, so a
+ * keeper that is meant for some visits and not others — Board Skins, keeping
+ * to your own board — has to be asked before every press, not just at the
+ * start: a cycle still going when the turn passes would otherwise go on
+ * pressing the next player's board.
+ */
+export type Covers = () => boolean;
+
+const ALWAYS: Covers = () => true;
+
+/** The camera button once it can be pressed, or null when it never came up in time or stopped being ours to press. */
+async function pressableButton(timeout: number, covers: Covers): Promise<HTMLButtonElement | null> {
   const deadline = Date.now() + timeout;
   for (;;) {
+    if (!covers()) return null;
     const button = cameraButton();
     if (pressable(button)) return button;
     if (Date.now() >= deadline) return null;
@@ -89,10 +103,13 @@ async function pressableButton(timeout: number): Promise<HTMLButtonElement | nul
  * cannot show camera 3, and asking for it should stop after one lap rather than
  * press forever — so every view seen is remembered, and arriving somewhere
  * twice means the target is not on offer.
+ *
+ * Stops, without pressing, as soon as `covers` says the board up is not one to
+ * press.
  */
-export async function setBoardView(target: BoardView, timeout = PRESSABLE_TIMEOUT): Promise<boolean> {
-  if (!await pressableButton(timeout)) {
-    console.log("Autodarts Tools: Board View - no camera button to press right now");
+export async function setBoardView(target: BoardView, timeout = PRESSABLE_TIMEOUT, covers: Covers = ALWAYS): Promise<boolean> {
+  if (!await pressableButton(timeout, covers)) {
+    if (covers()) console.log("Autodarts Tools: Board View - no camera button to press right now");
     return false;
   }
 
@@ -100,7 +117,9 @@ export async function setBoardView(target: BoardView, timeout = PRESSABLE_TIMEOU
   for (let press = 0; press < 12; press++) {
     // Re-read each time: the site may have rebuilt the button, or the turn may
     // have passed to a seat without a board, in which case the next press would
-    // do nothing and the blank label would read as the drawn board.
+    // do nothing and the blank label would read as the drawn board — or to a
+    // board this was never asked to keep.
+    if (!covers()) return false;
     const button = cameraButton();
     if (!pressable(button)) return false;
 
@@ -136,29 +155,43 @@ function gameOf(data: IGameData | undefined): string {
  *
  * The player's own press — trusted events only; ours are synthetic — hands the
  * view over to them until the next leg. Returns the function that stops it all.
+ *
+ * With `covers`, only the boards it says yes to are kept; the rest are left as
+ * the site and the player have them. Whose board is up changes with the match
+ * data, which can land after the screen has settled, so every match update is
+ * a reason to look again as well.
  */
-export function keepBoardView(target: BoardView): () => void {
+export function keepBoardView(target: BoardView, covers?: Covers): () => void {
   let stopped = false;
   let applying = false;
   let playersChoice = false;
   let game = "";
   let settle: ReturnType<typeof setTimeout> | undefined;
+  const ours = covers ?? ALWAYS;
 
   const apply = async () => {
-    if (stopped || applying || playersChoice) return;
+    if (stopped || applying || playersChoice || !ours()) return;
     applying = true;
     try {
-      await setBoardView(target);
+      await setBoardView(target, PRESSABLE_TIMEOUT, () => !stopped && !playersChoice && ours());
     } finally {
       applying = false;
     }
   };
 
   const check = () => {
-    if (stopped || applying || playersChoice) return;
+    if (stopped || applying || playersChoice || !ours()) return;
     const button = cameraButton();
     if (!pressable(button) || satisfies(labelOf(button), target)) return;
     void apply();
+  };
+
+  const checkSoon = () => {
+    if (settle) clearTimeout(settle);
+    settle = setTimeout(() => {
+      settle = undefined;
+      check();
+    }, SETTLE_DELAY);
   };
 
   const onClick = (event: MouseEvent) => {
@@ -176,13 +209,7 @@ export function keepBoardView(target: BoardView): () => void {
   document.addEventListener("click", onClick, true);
   window.addEventListener("keydown", onKeydown, true);
 
-  const observer = new MutationObserver(() => {
-    if (settle) clearTimeout(settle);
-    settle = setTimeout(() => {
-      settle = undefined;
-      check();
-    }, SETTLE_DELAY);
-  });
+  const observer = new MutationObserver(checkSoon);
   observer.observe(qs(SELECTORS.app.contentRoot) ?? document.body, {
     childList: true,
     subtree: true,
@@ -193,12 +220,18 @@ export function keepBoardView(target: BoardView): () => void {
 
   const unwatch = AutodartsToolsGameData.watch((value: IGameData) => {
     const next = gameOf(value);
-    if (!next || next === game) return;
-    const first = game === "";
-    game = next;
-    if (first) return;
-    playersChoice = false;
-    check();
+    if (next && next !== game) {
+      const first = game === "";
+      game = next;
+      if (!first) {
+        playersChoice = false;
+        check();
+        return;
+      }
+    }
+    // Only a keeper that minds whose board is up needs this; the others are
+    // woken by the screen changing, as they always were.
+    if (covers) checkSoon();
   });
   AutodartsToolsGameData.getValue().then((value) => {
     if (game === "") game = gameOf(value);

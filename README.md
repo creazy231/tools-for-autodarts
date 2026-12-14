@@ -202,6 +202,8 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
   - Darts Zoom's close-ups and Streaming Mode's board wear it as well
   - A camera's picture has no board to redraw, so it also keeps the drawn board up while a game is on, pressing autodarts' camera button until it shows, the way Board View does. Cycling the view yourself — the button, or autodarts' own `1` / `2` / `3` keys — hands it over to you until the next leg begins
   - While it is on, it is the one in charge of the view: Board View stands aside, and Darts Zoom and Streaming Mode no longer switch the board
+  - **Only visits at your board** (off by default) keeps the skin, and the drawn board, to the visits thrown at your board: yours, your guests' and your bots'. A visit at another board, an online opponent's at their own for instance, is left as autodarts shows it: on that board's camera, without the skin, so you see their live board. Nothing presses the camera button while their board is up
+  - The skin is only ever drawn in your own browser. Your opponent sees the board their own settings give them, never your skin
 - **Automatic Fullscreen**: Adds a fullscreen toggle to the match header, alongside the site's own icons
   - It also goes fullscreen by itself on entering a match, but only when the browser allows it. Fullscreen may only be entered straight off a click, and arriving from the lobby's *Start Game* is usually too long ago to count — so most of the time the header button is the way in
 - **Adjustable UI Elements**: Modify the size of legs, sets, and match information — the "Leg / Match" averages row wraps onto a second line rather than being cut short when it no longer fits the card

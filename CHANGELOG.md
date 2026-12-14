@@ -22,6 +22,10 @@ All notable changes to this project will be documented in this file.
   - A scoreboard still grows upwards for a third player and more, with its bottom edge where it was
   - Checked in Chrome, in both designs. Locked, the window at 1600 × 900, 900 × 600 and 700 × 413 and a reload left both on the same pixels. Dragging, the sliders and *Reset* did nothing. Locked from the settings page with no overlay open, the next overlay fixed the window it opened in. Unlocked, both followed the window again. Not yet tried in Firefox or in OBS itself
   - Thanks to Tricky for the request and to [@vesperwatcher](https://github.com/vesperwatcher) for filing it ([#278](https://github.com/creazy231/tools-for-autodarts/issues/278))
+- **Only visits at your board** for Board Skins, under its *Options*: the skin, and the drawn board it needs, are kept to the visits thrown at your board, by you, your guests and your bots. A visit at another board, an online opponent's at their own for instance, is left as autodarts shows it, on that board's camera and without the skin, so you see their live board again. It is off until you switch it on. See [Match Customization](README.md#-match-customization)
+  - The skin is only ever drawn in your own browser: your opponent sees the board their own settings give them, never your skin
+  - Checked in Chrome, with you on your board, a guest seated on another of your account's boards and a bot: your visits and the bot's wore the skin on the drawn board, and the other board's showed autodarts' own view with no skin and no press of the camera button, also when the page was opened during one of them. Pressing the button yourself still left the view to you until the next leg, and Darts Zoom's close-ups wore the skin only for your visits. Switched off, everything was as before. Not yet tried against a real opponent's camera
+  - Thanks to [@Fabgsxf](https://github.com/Fabgsxf) for the request ([#256](https://github.com/creazy231/tools-for-autodarts/issues/256))
 
 ### Changed
 

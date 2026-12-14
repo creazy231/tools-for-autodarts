@@ -8,6 +8,12 @@ export default {
   intro: "Draws autodarts' board in the design you pick, for everyone who throws on it, bots included. A camera's picture has no board to redraw, so this also keeps the drawn board up while a game is on.",
   sections: {
     skin: "Skin",
+    options: "Options",
+  },
+  /** "Your board" is the one in front of this browser, as in Instant Replay's *Only legs won at your board*. */
+  onlyOwnBoard: {
+    title: "Only visits at your board",
+    description: "Visits thrown at another board, by an online opponent for instance, are left as autodarts shows them: on that board's camera, without the skin. Your own visits and those of your guests and bots still wear it, on the drawn board.",
   },
   /** The picture of a skin in the grid. `skin` is the skin's label. */
   skinAlt: "{skin} board",

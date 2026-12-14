@@ -6,6 +6,11 @@ export default {
   intro: "Tekent het bord van autodarts in het ontwerp dat je kiest, voor iedereen die erop gooit, bots inbegrepen. Het beeld van een camera heeft geen bord om opnieuw te tekenen, dus deze functie houdt ook het getekende bord in beeld zolang een spel bezig is.",
   sections: {
     skin: "Skin",
+    options: "Opties",
+  },
+  onlyOwnBoard: {
+    title: "Alleen beurten aan je bord",
+    description: "Beurten aan een ander bord, bijvoorbeeld van een onlinetegenstander, blijven zoals autodarts ze toont: in het beeld van de camera van dat bord, zonder skin. Je eigen beurten en die van je gasten en bots dragen de skin nog steeds, op het getekende bord.",
   },
   skinAlt: "Bordontwerp {skin}",
   skins: {
