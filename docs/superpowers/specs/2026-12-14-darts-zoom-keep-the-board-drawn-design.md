@@ -81,7 +81,14 @@ would have shown (checked on a live tournament board, 2026-12-14: 15 pictures in
   showed an offset of a few millimetres between its dart and its scored point, in the site's own pictures too.
   Twice a picture came after the 1.5 s wait, and the tile showed the board until it did, or for good when the visit
   ended first.
-- **Off**, the same match: the board went to camera 1, the site showed its pictures, no connection of Tools' own was
+- **Under a Board Skin**, a second tournament match between two players at their own boards, with Board Skins on
+  (qwellcode) and the same Darts Zoom settings, for about three minutes in a background tab. Board Skins kept the board
+  on the drawn one, and Darts Zoom still opened its own feed ("fetching the pictures of camera-1 itself"), so the board
+  wore the skin throughout while the tiles showed camera 1's pictures. The feed followed the board up at every change
+  of turn. In the crops of 13 visits, every dart in the board had its tip on the crosshair, give or take the few
+  millimetres a board's own scoring is off at times; a miss off the board showed no dart there. A few pictures came
+  after the 1.5 s wait, and the tile showed the board until they did, or to the end of the visit.
+- **Off**, the first match: the board went to camera 1, the site showed its pictures, no connection of Tools' own was
   opened, and the close-ups took the site's pictures as before.
 - **The page-world half against fakes** (`fetch`, `WebSocket`, `<html>` and a virtual clock), 31 checks: a refused
   token waits for another, the order of pictures survives a slow fetch, a frame for another topic or another host is
