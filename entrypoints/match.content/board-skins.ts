@@ -126,16 +126,36 @@ export function dressBoardCopy(copy: HTMLElement): void {
  * for good, should it never arrive. Decoding it first means the site's board
  * only ever gives way to a skin that is ready, and stays up in place of one that
  * is missing.
+ *
+ * Except in a tab nobody is looking at. Chrome decodes nothing there until the
+ * tab is shown, so `decode()` would not settle until then — and the match's
+ * other features start after this one, so a match opened in a background tab
+ * had none of them, the Caller and Darts Zoom included, until it was brought
+ * up. There the picture having loaded is as far as anyone can wait; it is
+ * decoded when it is first painted.
  */
 async function decodes(picture: string): Promise<boolean> {
   const image = new Image();
   image.src = picture;
   try {
-    await image.decode();
+    if (document.visibilityState === "hidden") await loaded(image);
+    else await image.decode();
     return true;
   } catch {
     return false;
   }
+}
+
+function loaded(image: HTMLImageElement): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (image.complete) {
+      if (image.naturalWidth) resolve();
+      else reject(new Error("broken picture"));
+      return;
+    }
+    image.addEventListener("load", () => resolve(), { once: true });
+    image.addEventListener("error", () => reject(new Error("picture did not load")), { once: true });
+  });
 }
 
 export async function boardSkins() {

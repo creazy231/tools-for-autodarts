@@ -37,6 +37,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- **A match opened in a background tab** starts the Caller, Sound FX, Darts Zoom and every other match feature at once, with **Board Skins** on. With any skin but *Default*, they all waited for the skin's picture to be decoded, which Chrome does not do in a tab that has not been shown yet, so none of them started until the tab was brought to the front
+  - Checked in Chrome: in a tab opened in the background, decoding the qwellcode board hadn't finished after five seconds, though the picture had long loaded. Board Skins now waits only for it to load there, and in such a tab Board Skins and Darts Zoom started at once
 - **Two tabs on two matches**: the Caller, Sound FX, WLED and Animations in a tab follow only the match that tab shows. A second autodarts tab with another match open used to play that match's calls, sounds and effects as well
   - Checked in Chrome with two matches of our own, each in a tab of its own: a whole leg in one tab played nothing in the other, which still called its own next dart
   - Contributed by @MeisterBob ([#269](https://github.com/creazy231/tools-for-autodarts/pull/269))
