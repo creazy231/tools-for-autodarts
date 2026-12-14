@@ -238,10 +238,12 @@ Decided with the maintainer after comparing every trigger with 3.5.0, before the
   - Like the other stand-ins, it is no part of a `+` item: `25+alice` is Alice's visit of 25, and `s25+alice` her single bull.
 - **Combinations with `25` are carried over.** The Caller, Sound FX and WLED joined autodarts' own dart names in 3.5.0, and the site names the single bull `25`, so a combination set up for it read `t20_25_bull`. The processor names it `s25` there, as Animations always did, and such an item never went off. `renameTrigger` (`utils/config-renames.ts`) changes `25` to `s25` in every combination of two or three darts, in the four lists and their sets, `ambient_` and `+` parts included. Two numbers stay, as they are a range of totals (`20_25`, `25_25`, `range_25_50`). Migration 20 runs it as part of the renames, an import runs it through `renameSettings`, and migration 21 runs the renames again for configs that took migration 20 before it had this (development builds of 3.6.0). Running them twice changes nothing.
   - Animations' trigger check no longer takes `25` in a combination (`dartPattern` in `utils/game-events/patterns.ts`), as in 3.5.0: the PR had let it through, though it never fires.
+- **WLED's leg start stays on `gameon`** (item 13 below), not `next_player` as in 3.5.0. A player's own effect still wins there.
+- **The README and the trigger fields' hints** cover every trigger and `+` variant (commits eb2c5a5 and ddb9020). Animations' `s25` hint says that `25` stands in.
 
 ## Behaviour that changed on purpose
 
-1. `gameon` plays at the start of every leg, not only when the page opens on a fresh match.
+1. `gameon` plays at the start of every leg, not only when the page opens on a fresh match, and `next_player` no longer does: a leg starts with the player's name, if there is something for it, and `gameon`.
 2. A reload in the middle of a visit doesn't call its last dart again.
 3. Of a name's two spellings, one plays, not both.
 4. **Animations** show one GIF per moment (win or bust over the dart, combination over total), not one after another with a 500 ms gap.
@@ -250,9 +252,9 @@ Decided with the maintainer after comparing every trigger with 3.5.0, before the
 7. **New triggers:**
    - **Caller and Sound FX:** the whole board set
    - **Caller and WLED:** `cricket_hit`/`cricket_miss`
-   - **Caller, Sound FX and WLED:** `gotcha` and `killer_*`
-   - **Caller and Animations:** `matchshot`
-   - **Animations:** `partner_rule`
+   - **Caller and WLED:** `gotcha` (Sound FX had `ambient_gotcha`)
+   - **Caller, Sound FX and WLED:** `killer_*`
+   - **Animations:** `matchshot` (the Caller, Sound FX and WLED had it), `partner_rule`
 8. Ranges only match visit totals.
 9. **Sound FX:**
    - `miss` no longer falls back to `cricket_miss`, which the variant trigger plays anyway
