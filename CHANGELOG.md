@@ -50,6 +50,10 @@ All notable changes to this project will be documented in this file.
   - A scoreboard you placed keeps its bottom edge where it is as players are added. In the Classic design it crept up 2 pixels for each player
   - Checked in Chrome, in both designs, with the same background. The quick drag landed where it was let go and was saved once, and nothing was saved in the 8 seconds after. Drags from the corner, at 1.5 ×, by touch and from the gear or the ✕ moved exactly as far as the pointer. With 1 to 6 players, the bottom edge stayed on the same pixel from the second player on
   - Thanks to Tricky for the report and to [@vesperwatcher](https://github.com/vesperwatcher) for filing it ([#278](https://github.com/creazy231/tools-for-autodarts/issues/278))
+- **QR Code** seats whoever scans it again. The pinned code held the lobby's own address, `/lobby/<id>`, which opens the lobby and seats nobody. It now holds the link Autodarts' own QR code holds, `/join/<id>?hostId=<you>`: scanning it adds the scanner to the lobby as a player on your board
+  - The longer link makes a denser code, so the pinned code is larger, has a white border around it and uses less error correction. At its old size phones no longer read it
+  - Checked in Chrome, in a lobby of our own, with Apple's and ZXing's QR decoders rather than a phone: the pinned code holds the same link as Autodarts' own QR code, and it still read shrunk and blurred to a size at which 3.5.0's code no longer did
+  - Contributed by @ThomasMldr ([#280](https://github.com/creazy231/tools-for-autodarts/pull/280))
 
 ## [3.5.0] - 2026-12-07
 

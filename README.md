@@ -134,6 +134,7 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
     - Both captains need Tools with Teams on. Without it, the other team shows as plain seats, and the match plays as normal
     - Switch it on or off in its card on the lobby page, under *Autoscoring*, or under Teams → **Online Teams**. It's one switch, for every lobby and match. What it shares is under [Online Teams and your data](#-online-teams-and-your-data)
 - **QR Code**: Pins the lobby's join code to the top right corner, so anyone walking up to the board can scan it without the host opening anything
+  - It is the same code Autodarts' own button shows: scanning it adds you to the lobby as a player on the board of the account showing the code
   - Autodarts' own QR button occupies the same corner, so it is hidden while the pinned code is up and comes back the moment you close it
   - The ✕ underneath hides the code for the rest of that lobby; from then on the site's own button is there if you want it
   - On a tournament page the code goes into the **Invite** dialog instead, under its title, so the tournament's link can be scanned rather than sent

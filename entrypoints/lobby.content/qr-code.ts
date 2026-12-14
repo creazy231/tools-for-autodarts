@@ -17,6 +17,7 @@ import { createApp } from "vue";
 
 import QrCodeOverlay from "./QrCodeOverlay.vue";
 
+import { getUserIdFromToken } from "@/utils/helpers";
 import { SELECTORS, qs } from "@/utils/selectors";
 
 /** Marks the site's button as hidden by us, so only we put it back. */
@@ -44,6 +45,8 @@ export async function qrCode(ctx: any) {
 
   console.log("Autodarts Tools: QR Code - Showing the lobby code");
 
+  const link = joinLink(current, await getUserIdFromToken());
+
   ui = await createShadowRootUi(ctx, {
     name: "autodarts-tools-qr-code",
     position: "inline",
@@ -51,7 +54,7 @@ export async function qrCode(ctx: any) {
     append: "last",
     // The card pins itself — see QrCodeOverlay.vue for why the host cannot.
     onMount: (container: HTMLElement) => {
-      const app = createApp(QrCodeOverlay, { link: lobbyLink(), dismiss });
+      const app = createApp(QrCodeOverlay, { link, dismiss });
       app.mount(container);
       return app;
     },
@@ -131,10 +134,18 @@ function lobbyIdFromUrl(): string | null {
   return window.location.pathname.match(/\/lobby\/([0-9a-f-]+)/i)?.[1] ?? null;
 }
 
-/** The lobby URL is the join link; a query string or hash is not part of it. */
-function lobbyLink(): string {
-  const url = new URL(window.location.href);
-  url.hash = "";
-  url.search = "";
+/**
+ * The link the site's own QR code holds (`app-url-*.js`, read on 2026-12-14):
+ * `/join/<lobby>?hostId=<the account showing the code>`. Its /join/ page seats
+ * whoever opens it, and with a `hostId` it seats them on that account's board,
+ * which is where someone scanning the code at the board will be throwing.
+ *
+ * The lobby's own address, which this used to encode, seats nobody. Without a
+ * user id the link is the site's Copy link, which seats the scanner on a board
+ * of their own.
+ */
+function joinLink(lobby: string, hostId: string | null): string {
+  const url = new URL(`/join/${lobby}`, window.location.origin);
+  if (hostId) url.searchParams.set("hostId", hostId);
   return url.toString();
 }
