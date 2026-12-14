@@ -1,13 +1,17 @@
+import { followPictures } from "./board-pictures";
+
 import type { IBoard } from "@/utils/board-data-storage";
 import type { IGameData } from "@/utils/game-data-storage";
 import type { IThrow } from "@/utils/websocket-helpers";
 import type { IConfig } from "@/utils/storage";
+import type { PictureFeed } from "./board-pictures";
 
 import { addStyles, removeStyles } from "@/utils";
 import { AutodartsToolsBoardData } from "@/utils/board-data-storage";
 import { AutodartsToolsGameData } from "@/utils/game-data-storage";
 import { AutodartsToolsConfig, defaultConfig } from "@/utils/storage";
 import { getUserIdFromToken } from "@/utils/helpers";
+import { imageReady } from "@/utils/image-ready";
 import { wasThrown } from "@/utils/thrown";
 import { keepBoardView, viewOwner } from "./board-view";
 import type { BoardView } from "./board-view";
@@ -38,6 +42,11 @@ import { TEAMS_PILL_TAG } from "@/utils/teams";
  * board — because it decides what the board itself shows: the frames are taken
  * off whatever picture is up, so the board has to be on the camera you asked
  * for. See board-view.ts, which presses the site's own button until it is.
+ *
+ * Unless *Keep the board drawn* is on (#265). The board then stays on the drawn
+ * one, and the camera's pictures come over a connection of Darts Zoom's own
+ * instead, for the board of the player up — see board-pictures.ts. They are the
+ * very pictures the site would have shown, and go to their darts the same way.
  *
  * v1 mounted a Vue app and, for the centre position, cloned `#ad-ext-turn` and
  * wrote zoom tiles into its children — a hook the rebuilt site does not emit,
@@ -493,6 +502,8 @@ const unkept = new Set<string>();
 const seen = new Set<string>();
 /** The `src` of the board's picture as last seen, so only a change is kept. */
 let lastPicture: string | null = null;
+/** Pictures fetched by Darts Zoom itself, with the board kept drawn — see board-pictures.ts. */
+let ownPictures: PictureFeed | null = null;
 /** The match state most recently drawn. */
 let latest: IGameData | null = null;
 let boardInset = 0;
@@ -565,27 +576,41 @@ async function start() {
   addStyles(config.position === "board" ? `${STYLES}\n${BOARD_STYLES}` : STYLES, STYLE_ID);
   mount();
 
+  // The tiles of a camera mode are camera pictures. The board position zooms
+  // the site's board itself, and the drawn board is cloned, so neither has any
+  // use for them.
+  const cameraTiles = config.mode !== "image" && config.position !== "board";
+  // With the board kept drawn, Darts Zoom fetches them itself (#265).
+  const fetchesOwn = cameraTiles && !!config.keepBoardDrawn;
+
   // The close-ups come from whatever the board is showing, so put it on the
   // right thing — and keep it there, since the site forgets the view on its
   // own — unless Board Skins or Board View is switched on, in which case that
   // one has already chosen and the two must not press the same button in turn.
   stopKeepingBoardView?.();
   if (!viewOwner(stored)) {
-    console.log(`Autodarts Tools: Darts Zoom - keeping the board on ${config.mode}`);
-    stopKeepingBoardView = keepBoardView(config.mode);
+    const view = fetchesOwn ? "image" : config.mode;
+    console.log(`Autodarts Tools: Darts Zoom - keeping the board on ${view}`);
+    stopKeepingBoardView = keepBoardView(view);
   }
 
   const root = qs(SELECTORS.app.contentRoot);
 
-  // The tiles of a camera mode are the pictures the site swaps onto its board;
-  // the board position zooms that board itself, and the drawn board is cloned,
-  // so neither has any use for them.
+  // Either the pictures the site swaps onto its board, or those Darts Zoom
+  // fetches itself, which come whatever the board shows.
   pictureObserver?.disconnect();
   pictureObserver = undefined;
+  ownPictures?.stop();
+  ownPictures = null;
   boardDataWatcherUnwatch?.();
   boardDataWatcherUnwatch = undefined;
-  if (config.mode !== "image" && config.position !== "board") {
-    watchPictures(root ?? document.body);
+  if (cameraTiles) {
+    if (fetchesOwn) {
+      console.log(`Autodarts Tools: Darts Zoom - fetching the pictures of ${config.mode} itself`);
+      ownPictures = followPictures(cameraNumber(config.mode), pictureUp);
+    } else {
+      watchPictures(root ?? document.body);
+    }
     boardDataWatcherUnwatch = AutodartsToolsBoardData.watch(noteEmptyBoard);
   }
 
@@ -660,6 +685,8 @@ export function zoomOnRemove() {
   followedBar = null;
   pictureObserver?.disconnect();
   pictureObserver = undefined;
+  ownPictures?.stop();
+  ownPictures = null;
   boardDataWatcherUnwatch?.();
   boardDataWatcherUnwatch = undefined;
   if (settle) clearTimeout(settle);
@@ -697,6 +724,11 @@ function viewMode(saved: unknown): Exclude<BoardView, "live"> {
   return "camera-1";
 }
 
+/** The camera a camera mode names, counted from 1 as the site's button counts them. */
+function cameraNumber(mode: Exclude<BoardView, "live">): number {
+  return Number(mode.replace("camera-", "")) || 1;
+}
+
 /**
  * How long a tile waits for the picture of its dart before it makes do with the
  * board as it is: the saved setting, a second and a half unless changed.
@@ -731,6 +763,8 @@ function mount(): void {
 function render(gameData: IGameData): void {
   latest = gameData;
   if (!host || !config) return;
+
+  ownPictures?.follow(boardToFollow(gameData));
 
   // A bull-off normally means this never started at all — see waitForMatch —
   // but it can also arrive under a strip that is already up, when what was on
@@ -893,20 +927,13 @@ function boardPicture(): HTMLImageElement | null {
 
 /**
  * Keep each new picture the site puts on its board, as it does so, for the dart
- * it is of.
+ * it is of — see {@link pictureUp}.
  *
  * The site replaces the picture's `src` rather than the element, and does so
  * inside the app root along with every other redraw, so one observer there
  * sees it; anything that is not a change of picture costs a `querySelector`.
  * The picture up when this starts is not kept: nothing has landed since it
  * was taken, and a dart already on the board gets the clone of that board.
- *
- * Which dart a picture is of is settled as it goes up — the oldest one still
- * {@link owed} a picture — rather than once it has loaded, by when another
- * dart could have landed. A picture the board announced as one of itself goes
- * to no dart, and nor does one no dart is owed. Now and then that is a dart's
- * own picture, come before the dart did; the dart then waits out
- * {@link pictureWait} and gets the board, which shows the same picture.
  */
 function watchPictures(root: Node): void {
   lastPicture = boardPicture()?.src ?? null;
@@ -914,22 +941,60 @@ function watchPictures(root: Node): void {
     const src = boardPicture()?.src ?? null;
     if (src === lastPicture) return;
     lastPicture = src;
-    if (!src) return;
-
-    const now = Date.now();
-    const expected = Math.max(EMPTY_BOARD_TTL, 2 * (config?.pictureWaitMs ?? 0));
-    emptyBoards = emptyBoards.filter(at => now - at < expected);
-    if (emptyBoards.length) {
-      emptyBoards.shift();
-      return;
-    }
-
-    const [ dart ] = owed;
-    if (!dart) return;
-    owed.delete(dart);
-    void keepPicture(src, dart);
+    if (src) pictureUp(src);
   });
   pictureObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: [ "src" ] });
+}
+
+/**
+ * A new picture of the board, as it goes up on the site's board or, with the
+ * board kept drawn, as Darts Zoom has fetched it: `null` for one of those that
+ * would not load.
+ *
+ * Which dart a picture is of is settled now — the oldest one still
+ * {@link owed} a picture — rather than once it has loaded, by when another
+ * dart could have landed. A picture the board announced as one of itself goes
+ * to no dart, and nor does one no dart is owed. Now and then that is a dart's
+ * own picture, come before the dart did; the dart then waits out
+ * {@link pictureWait} and gets the board, which shows the same picture. One
+ * that would not load still settles its dart, which gets the board, so the
+ * next picture goes to the next dart rather than to this one.
+ */
+function pictureUp(src: string | null): void {
+  const now = Date.now();
+  const expected = Math.max(EMPTY_BOARD_TTL, 2 * (config?.pictureWaitMs ?? 0));
+  emptyBoards = emptyBoards.filter(at => now - at < expected);
+  if (emptyBoards.length) {
+    emptyBoards.shift();
+    return;
+  }
+
+  const [ dart ] = owed;
+  if (!dart) return;
+  owed.delete(dart);
+  void keepPicture(src, dart);
+}
+
+/**
+ * The board whose pictures Darts Zoom fetches itself: the board of the player
+ * up, if they have one, and if their darts are to be shown. Your own are not
+ * when only opponents' darts are, and a bot throws at no board at all.
+ */
+function boardToFollow(gameData: IGameData): string | null {
+  const match = gameData?.match;
+  if (!match || isBullOff(gameData)) return null;
+  const playing = match.players?.[match.player] as { boardId?: string | null; userId?: string | null } | undefined;
+  if (config?.zoomOn === "opponents" && userId && playing?.userId === userId) return null;
+  return playing?.boardId || null;
+}
+
+/**
+ * Whether a dart thrown now will have a picture following it: the site's board
+ * shows a camera, or Darts Zoom is fetching the pictures of the board up.
+ */
+function picturesComing(): boolean {
+  if (ownPictures) return ownPictures.live();
+  return !!pictureObserver && !!boardPicture();
 }
 
 /**
@@ -949,21 +1014,24 @@ function noteEmptyBoard(board: IBoard, previous: IBoard | null): void {
  * revokes its URL for the next one. A dart gone by the time it has loaded, its
  * visit over or the dart taken back, gets nothing. A picture that will not load
  * leaves the dart the board instead, drawn again now that the picture is on it
- * — see {@link unkept}.
+ * — see {@link unkept}. So does one Darts Zoom could not fetch, which comes as
+ * `null`.
  */
-async function keepPicture(src: string, id: string): Promise<void> {
-  const picture = document.createElement("img");
-  picture.src = src;
-  let kept = true;
-  try {
-    await picture.decode();
-  } catch (error) {
-    kept = false;
-    console.warn("Autodarts Tools: Darts Zoom - could not keep the board's picture", error);
+async function keepPicture(src: string | null, id: string): Promise<void> {
+  let picture: HTMLImageElement | null = null;
+  if (src) {
+    picture = document.createElement("img");
+    picture.src = src;
+    try {
+      await imageReady(picture);
+    } catch (error) {
+      picture = null;
+      console.warn("Autodarts Tools: Darts Zoom - could not keep the board's picture", error);
+    }
   }
   if (!(visitInProgress(latest) ?? []).some(thrown => thrown.id === id)) return;
 
-  if (kept) frames.set(id, picture);
+  if (picture) frames.set(id, picture);
   else unkept.add(id);
   stopWaiting(id);
   if (latest) render(latest);
@@ -972,7 +1040,8 @@ async function keepPicture(src: string, id: string): Promise<void> {
 /**
  * Keep the pictures of the darts on screen only, and set a new dart waiting
  * for its own, if one is coming. A dart entered by hand gets no picture, and
- * neither does one thrown while the board shows no camera, such as a bot's.
+ * neither does one thrown while none is coming, such as a bot's — see
+ * {@link picturesComing}.
  */
 function reconcileFrames(throws: IThrow[]): void {
   const ids = new Set(throws.map(thrown => thrown.id));
@@ -984,7 +1053,7 @@ function reconcileFrames(throws: IThrow[]): void {
   for (const thrown of throws) {
     if (seen.has(thrown.id)) continue;
     seen.add(thrown.id);
-    if (!pictureObserver || !wasThrown(thrown) || !boardPicture()) continue;
+    if (!wasThrown(thrown) || !picturesComing()) continue;
 
     owed.add(thrown.id);
     waiting.set(thrown.id, setTimeout(() => {

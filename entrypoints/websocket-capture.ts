@@ -3,9 +3,19 @@
  */
 
 import { VOID_CHECKOUT_ATTR, siteFrame } from "@/utils/void-checkout";
+import { servePictures } from "@/utils/board-pictures";
 
 export default defineUnlistedScript(() => {
   console.log("[WebSocket Capture] Starting initialization");
+
+  // Darts Zoom's own camera pictures need the page's world too, and this is
+  // the script every autodarts page already loads there. It does nothing until
+  // Darts Zoom names a board to follow. See utils/board-pictures.ts.
+  try {
+    servePictures();
+  } catch (error) {
+    console.error("[Board Pictures] could not start", error);
+  }
 
   try {
     // Get the original data property descriptor

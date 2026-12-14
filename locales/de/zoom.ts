@@ -27,6 +27,10 @@ export default {
     title: "Haltedauer",
     description: "Wie lange das Board auf einem Dart bleibt. Es zoomt wieder heraus, sobald die Aufnahme endet oder weitergeht.",
   },
+  keepBoardDrawn: {
+    title: "Board gezeichnet lassen",
+    description: "Das Board bleibt während eines Spiels auf dem gezeichneten Board, und die Nahaufnahmen zeigen trotzdem die oben gewählte Kamera. Deren Bilder holt Darts Zoom dafür selbst.",
+  },
   pictureWait: {
     title: "Wartezeit aufs Bild",
     description: "Wie lange eine Nahaufnahme von der Kamera auf das Bild ihres Darts wartet, bevor sie das Board zeigt, wie es gerade ist. Das Bild kommt meist eine Fünftelsekunde nach dem Dart. Länger passt zu einer langsamen Verbindung, kürzer zu schnellem Werfen.",
@@ -54,7 +58,7 @@ export default {
   view: {
     title: "Ansicht",
     ariaLabel: "Board-Ansicht",
-    description: "Was das Board von autodarts während eines Spiels zeigt und woraus die Nahaufnahmen geschnitten werden: das Bild einer Kamera oder eine scharfe Kopie des gezeichneten Boards. Solange Board Skins oder Board-Ansicht an ist, entscheidet diese Funktion.",
+    description: "Was das Board von autodarts während eines Spiels zeigt und woraus die Nahaufnahmen geschnitten werden: das Bild einer Kamera oder eine scharfe Kopie des gezeichneten Boards. Mit „Board gezeichnet lassen“ bleibt das Board gezeichnet, und nur die Nahaufnahmen zeigen die Kamera. Solange Board Skins oder Board-Ansicht an ist, entscheidet diese Funktion, was das Board zeigt.",
     options: {
       camera1: "Kamera 1",
       camera2: "Kamera 2",
