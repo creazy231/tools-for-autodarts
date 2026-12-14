@@ -6,6 +6,11 @@ export default {
   intro: "Zeichnet das Board von autodarts im gewählten Design, für alle, die darauf werfen, auch für Bots. Das Bild einer Kamera hat kein Board zum Neuzeichnen, deshalb bleibt während eines Spiels außerdem das gezeichnete Board im Bild.",
   sections: {
     skin: "Skin",
+    options: "Optionen",
+  },
+  onlyOwnBoard: {
+    title: "Nur Aufnahmen an deinem Board",
+    description: "Aufnahmen an einem anderen Board, etwa von einem Online-Gegner, bleiben so, wie autodarts sie zeigt: im Bild der Kamera dieses Boards, ohne Skin. Deine eigenen Aufnahmen und die deiner Gäste und Bots tragen den Skin weiter, auf dem gezeichneten Board.",
   },
   skinAlt: "Board-Design {skin}",
   skins: {
