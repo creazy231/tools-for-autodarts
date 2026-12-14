@@ -27,6 +27,10 @@ export default {
     title: "Duur",
     description: "Hoe lang het bord op een dart blijft. Het zoomt weer uit zodra de beurt eindigt of doorgaat.",
   },
+  keepBoardDrawn: {
+    title: "Bord getekend houden",
+    description: "Het bord blijft tijdens een spel op het getekende bord, en de close-ups tonen toch de camera die je hierboven kiest. Darts Zoom haalt de beelden daarvoor zelf op.",
+  },
   pictureWait: {
     title: "Wachttijd voor het beeld",
     description: "Hoe lang een close-up van de camera op het beeld van zijn dart wacht, voordat hij het bord toont zoals het nu is. Het beeld komt meestal een vijfde seconde na de dart. Langer past bij een trage verbinding, korter bij snel gooien.",
@@ -54,7 +58,7 @@ export default {
   view: {
     title: "Weergave",
     ariaLabel: "Bordweergave",
-    description: "Wat het bord van autodarts tijdens een spel toont, en dus waar de close-ups uit worden gesneden: het eigen beeld van een camera, of een scherpe kopie van het getekende bord. Zolang Board Skins of Bordweergave aan staat, beslist die functie.",
+    description: "Wat het bord van autodarts tijdens een spel toont, en dus waar de close-ups uit worden gesneden: het eigen beeld van een camera, of een scherpe kopie van het getekende bord. Met 'Bord getekend houden' aan blijft het bord getekend, en tonen alleen de close-ups de camera. Zolang Board Skins of Bordweergave aan staat, beslist die functie wat het bord toont.",
     options: {
       camera1: "Camera 1",
       camera2: "Camera 2",

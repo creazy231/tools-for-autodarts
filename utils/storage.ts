@@ -267,11 +267,21 @@ export interface IConfig {
      */
     pictureWaitMs: number;
     /**
-     * What the board shows while a game is on, and so where the close-ups come
-     * from: a camera's own picture, or a copy of the drawn board. The same
-     * choice Board View offers; that feature takes over when it is switched on.
+     * Where the close-ups come from: a camera's own picture, or a copy of the
+     * drawn board. It is also what the board shows while a game is on, unless
+     * `keepBoardDrawn` keeps that drawn. The same choice Board View offers;
+     * that feature takes over the board when it is switched on.
      */
     mode: "image" | "camera-1" | "camera-2" | "camera-3";
+    /**
+     * Keeps autodarts' board on the drawn board while the close-ups show a
+     * camera, whose pictures Darts Zoom then fetches itself (#265). Only read
+     * for a camera `mode` in the `top` and `bottom` positions.
+     *
+     * Off by default, which is how the feature has always worked, and missing
+     * from configs saved before it existed, which reads as off.
+     */
+    keepBoardDrawn?: boolean;
     zoomOn: "everyone" | "opponents";
     showMarker: boolean;
     onlyOnCheckout: boolean;
@@ -711,6 +721,7 @@ export const defaultConfig: IConfig = {
     pictureWaitMs: 1500,
     level: 3,
     mode: "camera-1",
+    keepBoardDrawn: false,
     zoomOn: "everyone",
     showMarker: true,
     onlyOnCheckout: false,

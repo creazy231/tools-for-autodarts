@@ -3,6 +3,7 @@
  */
 import { processWebSocketMessage } from "@/utils/websocket-helpers";
 import { AUTODARTS_MATCHES } from "@/utils/content-script-matches";
+import { FOLLOW_ATTR } from "@/utils/board-pictures";
 
 export default defineContentScript({
   matches: AUTODARTS_MATCHES,
@@ -44,6 +45,13 @@ export default defineContentScript({
         }
       }
     });
+
+    // Darts Zoom's own camera pictures are fetched from the injected script,
+    // which outlives Tools being updated or switched off under an open page.
+    // Nothing would then take the board it follows away, and it would go on
+    // fetching that board's pictures until the page is left. See
+    // utils/board-pictures.ts.
+    ctx.onInvalidated(() => document.documentElement.removeAttribute(FOLLOW_ATTR));
 
     try {
       // Inject the script into the page after event listeners are ready

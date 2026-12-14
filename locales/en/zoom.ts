@@ -25,6 +25,10 @@ export default {
     title: "Hold for",
     description: "How long the board stays on a dart. It pulls back out as soon as the visit ends or passes on.",
   },
+  keepBoardDrawn: {
+    title: "Keep the board drawn",
+    description: "The board stays on the drawn board during a game, and the close-ups still show the camera picked above. Darts Zoom fetches its pictures itself.",
+  },
   pictureWait: {
     title: "Picture wait",
     description: "How long a camera close-up waits for its dart's picture before it shows the board as it is. The picture usually comes a fifth of a second after the dart. Longer suits a slow connection, shorter a quick thrower.",
@@ -52,7 +56,7 @@ export default {
   view: {
     title: "View",
     ariaLabel: "Board view",
-    description: "What autodarts' board shows during a game, and so what the close-ups are cut from: a camera's own picture, or a sharp copy of the drawn board. While Board Skins or Board View is on, that feature decides.",
+    description: "What autodarts' board shows during a game, and so what the close-ups are cut from: a camera's own picture, or a sharp copy of the drawn board. With Keep the board drawn on, the board stays drawn and only the close-ups show the camera. While Board Skins or Board View is on, that feature decides what the board shows.",
     options: {
       camera1: "Camera 1",
       camera2: "Camera 2",

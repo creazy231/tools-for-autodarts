@@ -77,6 +77,18 @@
           </OptionRow>
           <OptionRow
             v-if="config.zoom.position !== 'board' && config.zoom.mode !== 'image'"
+            :description="t('zoom.keepBoardDrawn.description')"
+            :title="t('zoom.keepBoardDrawn.title')"
+          >
+            <AppToggle
+              @update:model-value="config.zoom.keepBoardDrawn = $event"
+              :aria-label="t('zoom.keepBoardDrawn.title')"
+              :model-value="config.zoom.keepBoardDrawn ?? false"
+              size="sm"
+            />
+          </OptionRow>
+          <OptionRow
+            v-if="config.zoom.position !== 'board' && config.zoom.mode !== 'image'"
             :description="t('zoom.pictureWait.description')"
             :title="t('zoom.pictureWait.title')"
           >
