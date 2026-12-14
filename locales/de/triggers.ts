@@ -4,10 +4,10 @@ import type { Translation } from "../../utils/i18n/types";
 export default {
   allTriggers: "Alle Trigger",
   patterns: {
-    caller: "Außerdem möglich: Punkte 0–180, Bereiche wie 100-180, s1–s20, d1–d20, t1–t20, Kombinationen wie s20_s5_s1 und der Name eines Spielers oder Teams.",
-    soundFx: "Außerdem möglich: Punkte 0–180, Bereiche wie 100-180, s/d/t1–20, Kombinationen wie s20_t19_d12 und der Name eines Spielers oder Teams, jeweils mit oder ohne ambient_.",
-    wled: "Außerdem möglich: Punkte 0–180, range_100_180, s/d/t1–20, m1–m20, Kombinationen wie t20_t20_t20, target7 und der Name eines Spielers oder Teams.",
-    animations: "Außerdem möglich: Punkte 0–180, Bereiche wie 100-180, s0–s20, d1–d20, t1–t20 und Kombinationen wie s20_s5_d20.",
+    caller: "Außerdem möglich: Punkte 0–180, Bereiche wie 100-180, s1–s20, d1–d20, t1–t20, Kombinationen wie s20_s5_s1 und der Name eines Spielers oder Teams. Mit + gilt ein Trigger nur für einen Spieler, einen Platz (player1, player2, …), einen Spielmodus (x01, cricket, …) oder den entscheidenden Dart: gameshot+alice, 180+player2, gameshot+d20.",
+    soundFx: "Außerdem möglich: Punkte 0–180, Bereiche wie 100-180, s/d/t1–20, Kombinationen wie s20_t19_d12 und der Name eines Spielers oder Teams. Mit + gilt ein Trigger nur für einen Spieler, einen Platz (player1, player2, …), einen Spielmodus (x01, cricket, …) oder den entscheidenden Dart: gameshot+alice, 180+player2, gameshot+d20. Jeweils mit oder ohne ambient_.",
+    wled: "Außerdem möglich: Punkte 0–180, range_100_180, s/d/t1–20, m1–m20, Kombinationen wie t20_t20_t20, target7 und der Name eines Spielers oder Teams. Mit + gilt ein Trigger nur für einen Spieler, einen Platz (player1, player2, …), einen Spielmodus (x01, cricket, …) oder den entscheidenden Dart: gameshot+alice, next_player+player2, gameshot+d20.",
+    animations: "Außerdem möglich: Punkte 0–180, Bereiche wie 100-180, s0–s20, d1–d20, t1–t20 und Kombinationen wie s20_s5_d20. Mit + gilt ein Trigger nur für einen Spieler, einen Platz (player1, player2, …), einen Spielmodus (x01, cricket, …) oder den entscheidenden Dart: gameshot+alice, 180+player2, gameshot+d20.",
   },
   board: {
     boardStarting: "Das Board startet gleich",

@@ -4,10 +4,10 @@ import type { Translation } from "../../utils/i18n/types";
 export default {
   allTriggers: "Alle triggers",
   patterns: {
-    caller: "Ook mogelijk: scores 0–180, bereiken zoals 100-180, s1–s20, d1–d20, t1–t20, combinaties zoals s20_s5_s1 en de naam van een speler of team.",
-    soundFx: "Ook mogelijk: scores 0–180, bereiken zoals 100-180, s/d/t1–20, combinaties zoals s20_t19_d12 en de naam van een speler of team, elk met of zonder ambient_.",
-    wled: "Ook mogelijk: scores 0–180, range_100_180, s/d/t1–20, m1–m20, combinaties zoals t20_t20_t20, target7 en de naam van een speler of team.",
-    animations: "Ook mogelijk: scores 0–180, bereiken zoals 100-180, s0–s20, d1–d20, t1–t20 en combinaties zoals s20_s5_d20.",
+    caller: "Ook mogelijk: scores 0–180, bereiken zoals 100-180, s1–s20, d1–d20, t1–t20, combinaties zoals s20_s5_s1 en de naam van een speler of team. Met + geldt een trigger alleen voor één speler, plek (player1, player2, …) of spelmodus (x01, cricket, …), of voor de winnende dart: gameshot+alice, 180+player2, gameshot+d20.",
+    soundFx: "Ook mogelijk: scores 0–180, bereiken zoals 100-180, s/d/t1–20, combinaties zoals s20_t19_d12 en de naam van een speler of team. Met + geldt een trigger alleen voor één speler, plek (player1, player2, …) of spelmodus (x01, cricket, …), of voor de winnende dart: gameshot+alice, 180+player2, gameshot+d20. Elk met of zonder ambient_.",
+    wled: "Ook mogelijk: scores 0–180, range_100_180, s/d/t1–20, m1–m20, combinaties zoals t20_t20_t20, target7 en de naam van een speler of team. Met + geldt een trigger alleen voor één speler, plek (player1, player2, …) of spelmodus (x01, cricket, …), of voor de winnende dart: gameshot+alice, next_player+player2, gameshot+d20.",
+    animations: "Ook mogelijk: scores 0–180, bereiken zoals 100-180, s0–s20, d1–d20, t1–t20 en combinaties zoals s20_s5_d20. Met + geldt een trigger alleen voor één speler, plek (player1, player2, …) of spelmodus (x01, cricket, …), of voor de winnende dart: gameshot+alice, 180+player2, gameshot+d20.",
   },
   board: {
     boardStarting: "Het bord gaat zo starten",

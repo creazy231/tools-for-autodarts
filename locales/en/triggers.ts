@@ -8,12 +8,17 @@
 export default {
   /** The link over the field to the README's full list. */
   allTriggers: "All triggers",
-  /** The one line under the field for the pattern-shaped triggers. Its tokens (`s20_s5_s1`, `range_100_180`, `target7`, `ambient_`) and number ranges stay as they are. */
+  /**
+   * The lines under the field for the pattern-shaped triggers, and for the `+`
+   * triggers (utils/game-events/match.ts). Their tokens (`s20_s5_s1`,
+   * `range_100_180`, `target7`, `ambient_`, `player1`, `x01`, `cricket`,
+   * `gameshot+alice`) and number ranges stay as they are.
+   */
   patterns: {
-    caller: "Also scores 0–180, ranges like 100-180, s1–s20, d1–d20, t1–t20, combinations like s20_s5_s1, and a player's or team's name.",
-    soundFx: "Also scores 0–180, ranges like 100-180, s/d/t1–20, combinations like s20_t19_d12 and a player's or team's name, each with or without ambient_.",
-    wled: "Also scores 0–180, range_100_180, s/d/t1–20, m1–m20, combinations like t20_t20_t20, target7, and a player's or team's name.",
-    animations: "Also scores 0–180, ranges like 100-180, s0–s20, d1–d20, t1–t20, and combinations like s20_s5_d20.",
+    caller: "Also scores 0–180, ranges like 100-180, s1–s20, d1–d20, t1–t20, combinations like s20_s5_s1, and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20.",
+    soundFx: "Also scores 0–180, ranges like 100-180, s/d/t1–20, combinations like s20_t19_d12 and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20. Each with or without ambient_.",
+    wled: "Also scores 0–180, range_100_180, s/d/t1–20, m1–m20, combinations like t20_t20_t20, target7, and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, next_player+player2, gameshot+d20.",
+    animations: "Also scores 0–180, ranges like 100-180, s0–s20, d1–d20, t1–t20, and combinations like s20_s5_d20. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20.",
   },
   /** The board's events, one set for every feature: Sound FX offers them with `ambient_` in front. */
   board: {
