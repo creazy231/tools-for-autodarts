@@ -941,7 +941,7 @@ export const defaultConfig: IConfig = {
  * Migrations run once, as soon as this item is defined, and `getValue` waits
  * for them, so no caller has to know about them.
  */
-const CONFIG_VERSION = 20;
+const CONFIG_VERSION = 21;
 
 export const AutodartsToolsConfig: WxtStorageItem<IConfig, any> = storage.defineItem(
   "local:config-2-0-0",
@@ -955,6 +955,15 @@ export const AutodartsToolsConfig: WxtStorageItem<IConfig, any> = storage.define
      * current type at all — so these are typed loosely on purpose.
      */
     migrations: {
+      /**
+       * A combination names the single bull `s25` now, not `25`
+       * (renameTrigger in utils/config-renames.ts). Migration 20 carries that
+       * over as well, since it runs the same renames; this one is for the
+       * configs that took migration 20 before it did, in development builds of
+       * 3.6.0. Running the renames twice changes nothing.
+       */
+      21: (config: any) => renameSettings(config),
+
       /**
        * A win for one player or team is `gameshot+<name>` now, not
        * `gameshot_<name>`, which a name with underscores made ambiguous; see

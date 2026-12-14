@@ -114,7 +114,7 @@ export default {
     busted: "A player busts",
     partnerRule: "Teams' partner rule takes a checkout back (busted when there is no animation for it)",
     bull: "A bullseye",
-    s25: "The single bull",
+    s25: "The single bull (25 when there is no animation for it)",
     outside: "A dart outside the scoring area",
     miss: "A missed dart, when there is no animation on the miss itself (m20)",
   },

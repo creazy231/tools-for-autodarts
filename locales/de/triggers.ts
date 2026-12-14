@@ -89,7 +89,7 @@ export default {
     busted: "Bei einem Spieler ist es ein Bust",
     partnerRule: "Die Partnerregel von Teams nimmt ein Checkout zurück (busted, wenn es dafür keine Animation gibt)",
     bull: "Ein Bullseye",
-    s25: "Das Single Bull",
+    s25: "Das Single Bull (25, wenn es dafür keine Animation gibt)",
     outside: "Ein Dart außerhalb des Wertungsbereichs",
     miss: "Ein verfehlter Dart, wenn es für den Fehlwurf selbst keine Animation gibt (m20)",
   },

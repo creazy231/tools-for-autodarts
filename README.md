@@ -296,11 +296,12 @@ When there is nothing for the dart itself, something else stands in for it, and 
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | :---: | :---: | :---: | :---: |
 | `single`, `double` or `triple`, followed by the number | `s20`, `d20`, `t20`; the word alone when there is nothing for the number                                           |   ✓   |   ✓   |       |       |
 | the number alone (`20`)                                | `s20` only: a double's or a triple's number is only said after its word                                            |   ✓   |   ✓   |       |       |
+| `25`                                                   | `s25`, the single bull, which setups made before `s25` have on `25`, as every predefined caller set does           |   ✓   |   ✓   |       |   ✓   |
 | `miss`                                                 | `m1`–`m20`                                                                                                         |   ✓   |   ✓   |   ✓   |   ✓   |
 | `outside`                                              | any missed dart                                                                                                    |   ✓   |   ✓   |   ✓   |   ✓   |
 | `miss` in a combination                                | any missed dart in its place: `s20_miss_d20` for `s20_m5_d20`, `miss_miss_d20` for two. The exact combination wins |   ✓   |   ✓   |   ✓   |   ✓   |
 
-The bulls have none: the single bull is always `s25` and the bullseye `bull`, and `25` is only ever a visit's total.
+The bullseye has none. On WLED the single bull has none either, as it never had: there an effect on `25` is a visit's total. In a combination the single bull is always `s25`: combinations set up with `25`, such as `t20_25_bull`, are changed over to it.
 
 #### Visits
 
@@ -308,7 +309,7 @@ The bulls have none: the single bull is always `s25` and the bullseye `bull`, an
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---: | :---: | :---: | :---: |
 | `0`–`180`                  | A visit's total, after its last dart                                                                                                                               |   ✓   |   ✓   |   ✓   |   ✓   |
 | `100-180`, `range_100_180` | A visit's total within the range                                                                                                                                   |   ✓   |   ✓   |   ✓   |   ✓   |
-| `t20_t20_t20`              | A visit's three darts in that order, with `s25` for the single bull and `bull` for the bullseye (`s25_s25_bull`)                                                   |   ✓   |   ✓   |   ✓   |   ✓   |
+| `t20_t20_t20`              | A visit's three darts in that order, with `s25` for the single bull, never `25`, and `bull` for the bullseye (`s25_s25_bull`)                                      |   ✓   |   ✓   |   ✓   |   ✓   |
 | `luckynumber`              | A visit that scored at least one point leaves a lucky number, one digit repeated (`11`, `22`, `111`, `333`). In X01 and Random Checkout, the games that count down |   ✓   |   ✓   |   ✓   |   ✓   |
 
 - A bust or a win is called instead of the visit's total and its darts by the Caller and Sound FX
@@ -333,7 +334,7 @@ The bulls have none: the single bull is always `s25` and the bullseye `bull`, an
 A win goes off once: autodarts goes on reporting a won leg after the dart that won it, and Finish sends the whole match once more. Correcting a dart stops what is playing and calls the visit again as it now stands.
 
 - A part of a `+` trigger may be one the feature doesn't take on its own, as long as another part is one it does: a Caller without **Call Every Dart** still calls `gameshot+d20`, but never `t20+alice`
-- Ranges, the stand-ins and `you_require` don't join: `100-140+alice`, `outside+alice` and `triple+alice` never go off. `miss` joins in a combination (`s20_miss_d20+alice`), and on its own only for a dart entered with the keypad's Miss button
+- Ranges, the stand-ins and `you_require` don't join: `100-140+alice`, `outside+alice` and `triple+alice` never go off, and `25+alice` goes off for a visit of 25 but not for the single bull. `miss` joins in a combination (`s20_miss_d20+alice`), and on its own only for a dart entered with the keypad's Miss button
 
 #### Examples of `+` triggers
 A feature takes a `+` trigger when it takes the trigger of the moment in it, such as `180` in `180+alice`, so the columns above say which.
@@ -566,7 +567,7 @@ Import one under **Add › Import a caller set** in the Caller settings.
 > Some predefined caller sets may not work in Safari due to browser restrictions. Tools for Autodarts is not responsible for the content of these caller sets.
 
 #### Intelligent Fallback System
-The caller covers a whole game even with limited sound files. A dart it has no sound for is called with its word and its number: `single`, `double` or `triple`, then `20`, or the word alone when there is no sound for the number. A single is called with the number alone (`20`) when there is no `single` either; a double or a triple never is, since `20` is a visit's total as well, so a caller set with numbers but no `double` and `triple` stays quiet on those darts. A missed dart is called with `miss` or `outside`, and a match shot with `gameshot` when there is no `matchshot`. See the stand-ins under [Darts](#darts).
+The caller covers a whole game even with limited sound files. A dart it has no sound for is called with its word and its number: `single`, `double` or `triple`, then `20`, or the word alone when there is no sound for the number. A single is called with the number alone (`20`) when there is no `single` either; a double or a triple never is, since `20` is a visit's total as well, so a caller set with numbers but no `double` and `triple` stays quiet on those darts. The single bull is called with `25` when there is no `s25`, which is how every predefined caller set has it. A missed dart is called with `miss` or `outside`, and a match shot with `gameshot` when there is no `matchshot`. See the stand-ins under [Darts](#darts).
 
 #### Cross-Browser Audio Support
 - Compatible with all major browsers including Safari on iOS/MacOS

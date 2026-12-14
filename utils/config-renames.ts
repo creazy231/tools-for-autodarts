@@ -1,3 +1,5 @@
+import { triggerPatterns } from "@/utils/game-events/patterns";
+
 /**
  * Settings that were renamed, carried over to their new name.
  *
@@ -27,8 +29,33 @@ function renameTeamLobby<T>(config: T): T {
  */
 const NAMED_WIN = /^(ambient_)?(gameshot|matchshot)_(.+)$/i;
 
+/**
+ * A visit's darts together name the single bull `s25` now. The Caller, Sound
+ * FX and WLED joined the site's own names for them, and the site names the
+ * single bull "25": `t20_25_bull`. Animations had `s25` already, and so does
+ * the processor (utils/game-events/derive.ts `comboTriggers`), so such an item
+ * is carried over as `t20_s25_bull`. `25` alone still plays for the single
+ * bull, where nothing is on `s25`. Two numbers are a range of totals (`20_25`,
+ * `range_25_50`) and stay as they are.
+ */
+const AMBIENT = /^(ambient_)?(.*)$/i;
+
+function renameCombination(trigger: string): string {
+  const [ , ambient = "", body = "" ] = trigger.trim().match(AMBIENT)!;
+  const parts = body.split("_");
+  const darts = parts.map(part => part.toLowerCase());
+  const isDart = (part: string) => part === "25" || triggerPatterns.dartPattern.test(part);
+  if (parts.length < 2 || parts.length > 3 || !darts.includes("25") || !darts.every(isDart) || triggerPatterns.ranges.test(body)) return trigger;
+  return ambient + parts.map((part, index) => (darts[index] === "25" ? "s25" : part)).join("_");
+}
+
+/** A trigger as it is named now: each part of a `+` item on its own. Safe to run again on a trigger already carried over. */
 export function renameTrigger(trigger: string): string {
-  return trigger.replace(NAMED_WIN, (_, ambient = "", event, name) => `${ambient}${event}+${name}`);
+  return trigger
+    .replace(NAMED_WIN, (_, ambient = "", event, name) => `${ambient}${event}+${name}`)
+    .split("+")
+    .map(renameCombination)
+    .join("+");
 }
 
 /**

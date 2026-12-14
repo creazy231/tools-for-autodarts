@@ -86,7 +86,7 @@ export async function caller() {
       feature: "caller",
       settings: () => config?.caller,
       categories: callerCategories,
-      fallbacks: [ "word", "number", "outside", "missWildcard" ],
+      fallbacks: [ "word", "number", "bullNumber", "outside", "missWildcard" ],
       filter: callsInCricket,
       onTriggers: callTriggers,
       onBoard: callBoardTrigger,

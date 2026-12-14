@@ -88,7 +88,7 @@ export default {
     busted: "Een speler is bust",
     partnerRule: "De partnerregel van Teams neemt een checkout terug (busted als er geen animatie voor is)",
     bull: "Een bullseye",
-    s25: "De single bull",
+    s25: "De single bull (25 als er geen animatie voor is)",
     outside: "Een dart buiten het scoregebied",
     miss: "Een gemiste dart, als er geen animatie is voor de misser zelf (m20)",
   },

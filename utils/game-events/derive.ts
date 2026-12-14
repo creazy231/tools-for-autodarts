@@ -244,7 +244,9 @@ function isLuckyNumber(match: IMatch, points: number): boolean {
 /**
  * A visit's darts together, `t20_t20_t20`, and what stands in for them.
  *
- * - The single bull is `s25` here as on its own: `25` is only ever a visit's total.
+ * - The single bull is `s25` here, with nothing standing in for it: two numbers
+ *   are a range of totals (`20_25`). Combinations saved with `25` are carried
+ *   over to `s25` (renameTrigger in utils/config-renames.ts).
  * - `miss` stands for any missed dart in its place: `s20_miss_d20` for
  *   `s20_m5_d20`. The more darts a stand-in leaves open, the less it counts,
  *   so the exact combination always wins ("missWildcard").
@@ -302,8 +304,10 @@ export function spellings(name: string): string[] {
  * without a sound for it.
  *
  * Autodarts names the outer bull "25", the same string a 25-point visit fires,
- * so it is `s25` here, always: `25` is only ever a visit's total. A miss is "M17"
- * beside a number, or "Miss" from the keypad.
+ * so it is `s25` here. `25` stands in for it ("bullNumber"), as it did before
+ * the processor: libraries set up before `s25` have the single bull on `25`, and
+ * so does every predefined caller set. A miss is "M17" beside a number, or
+ * "Miss" from the keypad.
  */
 export function dartTriggers(dart: IThrow | undefined): IGameTrigger[] {
   const name = (dart?.segment?.name ?? "").toLowerCase();
@@ -311,7 +315,7 @@ export function dartTriggers(dart: IThrow | undefined): IGameTrigger[] {
   const own = (trigger: string | readonly string[], bonus = 0, fallback?: IGameTrigger["fallback"]): IGameTrigger =>
     ({ trigger, category: TriggerCategory.THROW, level: "INDIVIDUAL_THROW", bonus, ...(fallback && { fallback }) });
 
-  if (name === "25") return [ own("s25") ];
+  if (name === "25") return [ own("s25"), own("25", -2, "bullNumber") ];
   if (name === "miss") return [ own(name), own("outside", -3, "outside") ];
   if (/^m\d{1,2}$/.test(name)) return [ own(name), own("miss", -2, "outside"), own("outside", -3, "outside") ];
 

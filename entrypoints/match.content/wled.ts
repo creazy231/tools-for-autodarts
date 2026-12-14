@@ -193,6 +193,8 @@ export async function wledFx() {
       feature: "wledFx",
       settings: () => config?.wledFx,
       categories: () => CATEGORIES,
+      // Not `25` for the single bull ("bullNumber"): WLED has lit `s25` for it
+      // since 2.2.3, and an effect on `25` is a visit's.
       fallbacks: [ "outside", "missWildcard" ],
       // Cricket counts points only on numbers already closed, so nearly every
       // visit totals 0 however many marks it took, and an effect on `0` lit up

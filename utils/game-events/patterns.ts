@@ -27,6 +27,7 @@ export const triggerPatterns = {
   specialEvents: /^(bull|outside|busted|partner_rule|gameshot|matchshot|luckynumber|cricket_hit|cricket_miss|gotcha|killer_became_killer|killer_killed)$/,
 
   // Combination tags: Format: [first dart]_[second dart]_[third dart]
-  // Each dart can be a single, double, triple, miss, or bull; 25 is the single bull as set up before s25
-  dartPattern: /^(s(1[0-9]|20|[0-9]|25)|d(1[0-9]|20|[1-9])|t(1[0-9]|20|[1-9])|m(1[0-9]|20|[1-9])|miss|bull|25)$/,
+  // Each dart can be a single (s25 the single bull), double, triple, miss, or bull. Not 25: a
+  // combination has the single bull as s25 only (utils/game-events/derive.ts comboTriggers)
+  dartPattern: /^(s(1[0-9]|20|[0-9]|25)|d(1[0-9]|20|[1-9])|t(1[0-9]|20|[1-9])|m(1[0-9]|20|[1-9])|miss|bull)$/,
 };

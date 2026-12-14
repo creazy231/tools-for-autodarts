@@ -51,12 +51,12 @@ export enum TriggerCategory {
 /**
  * A trigger that stands in for a dart's own one, for a library without a
  * sound for it: `double` and the number for `d20` ("word"), the number alone
- * for a single ("number"), `outside` for a miss, and `miss` in a visit's darts
- * for any missed dart there ("missWildcard"). Each feature says which it
- * takes; a fallback always scores below the trigger it stands in for. The
- * single bull has none: it is `s25`, and `25` is only ever a visit's total.
+ * for a single ("number"), `25` for the single bull, `s25` ("bullNumber"),
+ * `outside` for a miss, and `miss` in a visit's darts for any missed dart
+ * there ("missWildcard"). Each feature says which it takes; a fallback always
+ * scores below the trigger it stands in for.
  */
-export type FallbackKind = "word" | "number" | "outside" | "missWildcard";
+export type FallbackKind = "word" | "number" | "bullNumber" | "outside" | "missWildcard";
 
 /**
  * Where an update came from: a state frame with its game events, a state frame

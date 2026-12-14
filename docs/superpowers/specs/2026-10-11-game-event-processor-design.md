@@ -134,9 +134,10 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
   - Gotcha uses `gotchaCheckout`.
 - **outcome:** `matchshot`, `gameshot`, `busted`, `partner_rule` (+5). A win for one player, team or seat is a `+` item with the context (`gameshot+alice`, `matchshot+player2`); `gameshot_<name>`/`matchshot_<name>` were dropped, since a name may hold underscores, and config migration 20 (`renameTrigger` in `utils/config-renames.ts`) rewrites saved ones, as `renameSettings` does for imported settings
 - **winner:** after a match shot, the winner's names, or `bot` (Caller only)
-- **throw:** the dart, with stand-ins as fallbacks. The single bull is always `s25`, with no stand-in: `25` is only ever a visit's total (the `legacy25` fallback was dropped, as it fired a total's item for the bull):
+- **throw:** the dart, with stand-ins as fallbacks. The single bull is `s25`, and `25` stands in for it (−2, `bullNumber`) for the Caller, Sound FX and Animations. The PR had dropped that stand-in (`legacy25`), as it fires a total's item for the bull; it came back after the merge, see [After the merge](#after-the-merge-2026-12-14):
   - `[single|double|triple, n]` (−1, `word`)
   - `n` (−2, `number`), for a single only: a double's or triple's number is only said after its word
+  - `25` (−2, `bullNumber`) for the single bull. WLED does not take it
   - `miss` (−2) and `outside` (−3) (`outside`)
 - **total:**
   - The visit's points after its last dart, unless it bust or won.
@@ -228,6 +229,16 @@ Merged on top of 3.5.0, with migration 20 after main's 19. Six fixes went in on 
 - **Cricket's running score** after a reload mid-visit is not called for the visit already under way (the baseline is only taken at a visit's start), and a `game_on` that comes in late doesn't call the name a second time.
 - **Sound FX:** a list with `gameshot_<name>`, which in 3.5.0 also played for that player's match, gets `matchshot+<name>` beside it from migration 20, so the player's sound keeps playing for their match.
 
+### After the merge (2026-12-14)
+
+Decided with the maintainer after comparing every trigger with 3.5.0, before the release:
+
+- **The single bull's stand-in is back.** `25` plays for the single bull where nothing is on `s25` (`bullNumber` in `utils/game-events/types.ts`, taken by the Caller, Sound FX and Animations). That is what 3.5.0 did in all three: the Caller and Sound FX fell back from `s25` to `25`, and Animations' code said "`25` is what setups have always used for the single bull". Without it, every predefined caller set went quiet on the single bull with *Call Every Dart*: the 23 sets on darts-downloads.peschi.org all have `25`, and none has `s25` (read from their CSVs, 2026-12-14). The cost is what the PR dropped it for: an item on `25` meant for a visit of 25 plays for the single bull as well, until there is an item on `s25`. 3.5.0 had the same.
+  - **WLED takes no `bullNumber`.** It has lit `s25` only since 2.2.3, so there an effect on `25` stays a visit's.
+  - Like the other stand-ins, it is no part of a `+` item: `25+alice` is Alice's visit of 25, and `s25+alice` her single bull.
+- **Combinations with `25` are carried over.** The Caller, Sound FX and WLED joined autodarts' own dart names in 3.5.0, and the site names the single bull `25`, so a combination set up for it read `t20_25_bull`. The processor names it `s25` there, as Animations always did, and such an item never went off. `renameTrigger` (`utils/config-renames.ts`) changes `25` to `s25` in every combination of two or three darts, in the four lists and their sets, `ambient_` and `+` parts included. Two numbers stay, as they are a range of totals (`20_25`, `25_25`, `range_25_50`). Migration 20 runs it as part of the renames, an import runs it through `renameSettings`, and migration 21 runs the renames again for configs that took migration 20 before it had this (development builds of 3.6.0). Running them twice changes nothing.
+  - Animations' trigger check no longer takes `25` in a combination (`dartPattern` in `utils/game-events/patterns.ts`), as in 3.5.0: the PR had let it through, though it never fires.
+
 ## Behaviour that changed on purpose
 
 1. `gameon` plays at the start of every leg, not only when the page opens on a fresh match.
@@ -246,7 +257,7 @@ Merged on top of 3.5.0, with migration 20 after main's 19. Six fixes went in on 
 9. **Sound FX:**
    - `miss` no longer falls back to `cricket_miss`, which the variant trigger plays anyway
    - a win for one player is `ambient_gameshot+<name>` now (migrated)
-10. Combinations name the single bull `s25` everywhere
+10. Combinations name the single bull `s25` everywhere. The Caller, Sound FX and WLED had `25` there, and their saved combinations are carried over (see [After the merge](#after-the-merge-2026-12-14)). On its own, the single bull plays as in 3.5.0.
 11. Calls come as soon as a state with events arrives, without the 200 ms settle.
 12. **Caller:** the number alone stands in for a single only (`20` for `s20`). A double or a treble is called with its word and number (`triple`, `20`) or its own sound. 3.5.0 said `20` for a `t20` when there was no `triple`, which called the wrong score.
 13. **WLED:**
@@ -269,6 +280,7 @@ Merged on top of 3.5.0, with migration 20 after main's 19. Six fixes went in on 
   - **Two bugs found and fixed this way:**
     - the name on every visit of a solo game
     - Cricket calling a score of `0` on the first visit
+- **After the merge (2026-12-14):** 77 checks run headless through the real processor, matchers and migrations, with each feature's fallbacks read from its own source file: the single bull with and without an item on `s25` in all four features, a visit of 25, a single bull as the last dart of a visit of 25 (called as a single 20 is), a bust on the single bull, `25+alice` and `s25+alice`, Cricket, a 3.5.0 combination `t20_25_bull` before and after the renames, `renameTrigger` on 24 triggers and on its own output, and migrations 20 and 21 from a 3.5.0 config and from a development config. The dev Chrome's stored config reached version 21. `yarn compile` has the same 10 errors, `yarn lint` finds nothing new and `yarn i18n:check` passes. Not played in a live match.
 - **In a browser (2026-12-13),** with live matches of our own driven through the API, a recorder of every sound played and a stand-in for the WLED device:
   - **Chrome (`yarn dev`):**
     - X01 with two players: busts, a miss combination, a checkout call, leg and match wins with names, `gameon` in legs 1 and 2, a corrected dart (called again as it now stands), the correction window (`activated`), a reload mid-visit
