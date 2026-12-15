@@ -8,9 +8,9 @@ They show the features people use every day rather than the newest ones: the mat
 on autodarts' own board and in its own colours.
 
 The screenshots for the App Store (the iPhone and Mac Safari apps) are in `app-store/`; see
-[App Store](#app-store-iphone-and-mac) below. Pictures announcing Teams, 3.4's WLED changes and
-3.5 on Discord are in `discord/`; see [Discord: Teams](#discord-teams), [Discord: WLED](#discord-wled)
-and [Discord: WLED made simple](#discord-wled-made-simple).
+[App Store](#app-store-iphone-and-mac) below. Pictures announcing Teams, 3.4's WLED changes, 3.5
+and 3.6 on Discord are in `discord/`; see [Discord: Teams](#discord-teams), [Discord: WLED](#discord-wled),
+[Discord: WLED made simple](#discord-wled-made-simple) and [Discord: Make it personal](#discord-make-it-personal).
 
 ## What goes where
 
@@ -316,3 +316,43 @@ python3 marketing/discord/source/wled-simple/make.py finish marketing/discord
 The text and the plates are in `discord/source/wled-simple/copy.json`, the layout in
 `discord/source/wled-simple/template.html`. It needs a work-dir of its own and a network connection
 for the fonts, as the other two do.
+
+## Discord: Make it personal
+
+`discord/` also holds one picture announcing 3.6, in English and German. Like the others, each is a
+1920×1080 PNG with no transparency and an sRGB profile, about 1.1 MB.
+
+| File | Kicker | Headline |
+|---|---|---|
+| `discord/triggers-en.png` | New in 3.6 | Make it personal |
+| `discord/triggers-de.png` | Neu in 3.6 | Ganz persönlich |
+
+Under the headline: "A call, a sound, a light and a GIF of their own for every player" ("Für jeden
+Spieler eigene Ansagen, Sounds, Lichteffekte und GIFs"), then five points: `+` triggers for a player,
+seat or game, a GIF for every winner, *Priority*, Darts Zoom's *Keep the board drawn* and Streaming
+Mode's *Lock layout*. The German uses the settings' own names: *Priorität*, *Board gezeichnet lassen*,
+*Layout sperren*.
+
+### How they were made
+
+There is no screenshot in this one either. The right side is one trigger, `gameshot+alice`, as a
+chip, and under it what that trigger does in each of the four features that take it, all drawn by
+the template:
+
+- Animations: a GIF of a trophy over a burst of red, with Alice's name on a banner, drawn in SVG.
+- Caller: the call, "Game shot, Alice!", in a speech bubble.
+- Sound FX: a song of hers playing, with the libraries' square blue play button and a waveform.
+- WLED: ALICE on a 32 × 8 matrix, the way 3.4's picture draws a name: TinyUnicode 8px
+  (`discord/source/wled/font_TinyUnicode_8px.wbf`), centred, with a burst added on either side.
+
+The confetti, the GIF's rays and the waveform come from a fixed seed, so every render is the same.
+
+```bash
+python3 marketing/discord/source/triggers/make.py prepare <work-dir>
+node marketing/discord/source/render.mjs <work-dir> marketing/discord
+python3 marketing/discord/source/triggers/make.py finish marketing/discord
+```
+
+The text is in `discord/source/triggers/copy.json`, the layout in
+`discord/source/triggers/template.html`. It needs a work-dir of its own and a network connection for
+the fonts, as the other three do.

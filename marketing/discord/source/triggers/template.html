@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@600;700;800&display=block">
+<style>
+  /* Canvas: 1920 × 1080, Discord's landscape picture, laid out as 3.4's and 3.5's are.
+     The copy sits on the left. On the right, one trigger, `gameshot+alice`, and what
+     it does in each of the four features that take it: the Caller's call, a Sound FX
+     song, a WLED matrix and an Animations GIF, all of them Alice's own. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    position: relative;
+    color: #fff;
+    font-family: "Manrope", system-ui, sans-serif;
+    background:
+      radial-gradient(90% 110% at 0% 0%, #3d86ff 0%, rgba(61,134,255,0) 55%),
+      linear-gradient(135deg, #0b55df 0%, #0c3f9e 50%, #061c52 100%);
+  }
+  #confetti { position: absolute; left: 0; top: 0; }
+  /* Light behind the parts: the GIF's red, the matrix's gold, a paler blue behind the trigger. */
+  .glow { position: absolute; border-radius: 50%; filter: blur(110px); }
+  .glow.red { left: 840px; top: 330px; width: 520px; height: 420px; background: #ff3347; opacity: .26; }
+  .glow.gold { left: 1000px; top: 760px; width: 760px; height: 280px; background: #ffb547; opacity: .22; }
+  .glow.pale { left: 1100px; top: 60px; width: 560px; height: 240px; background: #9fc4ff; opacity: .22; }
+
+  .brand { position: absolute; left: 100px; top: 76px; display: flex; align-items: center; gap: 22px; }
+  .logo { width: 92px; height: 92px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 28px rgba(1, 8, 32, .35); }
+  .logo img { width: 66px; height: 66px; display: block; }
+  .brand span { font-family: "Bebas Neue", sans-serif; font-size: 46px; line-height: 1; letter-spacing: .02em; text-transform: uppercase; }
+
+  .copy { position: absolute; left: 100px; top: 232px; width: 640px; display: flex; flex-direction: column; align-items: flex-start; }
+  .kicker {
+    display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border-radius: 999px;
+    background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3);
+    font-size: 21px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .headline {
+    margin-top: 22px; width: 100%;
+    font-family: "Bebas Neue", sans-serif; font-weight: 400; text-transform: uppercase;
+    font-size: 158px; line-height: .9; letter-spacing: .01em; white-space: nowrap;
+    text-shadow: 0 6px 24px rgba(0,0,0,.3);
+  }
+  .sub { margin-top: 24px; font-size: 31px; line-height: 1.32; font-weight: 600; color: rgba(255,255,255,.9); text-wrap: balance; }
+  .nowrap { white-space: nowrap; }
+  .points { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; list-style: none; }
+  .points li { display: flex; align-items: center; gap: 14px; font-size: 25px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  /* Each point's bullet is the trigger's `+`, in its gold. */
+  .points i { flex: none; width: 20px; font-style: normal; font-size: 32px; font-weight: 800; line-height: 1; text-align: center; color: #ffc23d; transform: translateY(-1px); }
+  .platforms { position: absolute; left: 100px; bottom: 70px; font-size: 22px; font-weight: 600; letter-spacing: .02em; color: rgba(255,255,255,.72); }
+
+  /* The right side spans 900 to 1820 px, 100 px from the edge as on the left. */
+  .label { display: block; font-family: "Bebas Neue", sans-serif; font-size: 26px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.66); white-space: nowrap; }
+  .part { position: absolute; display: flex; flex-direction: column; gap: 14px; }
+
+  /* The trigger, as the settings show a trigger: a chip, the text face, larger. */
+  .hero { left: 900px; width: 920px; top: 104px; align-items: center; }
+  .trigger {
+    display: inline-flex; align-items: center; height: 104px; padding: 0 46px; border-radius: 999px;
+    background: #0d1326; box-shadow: inset 0 0 0 2px rgba(255,255,255,.16), 0 24px 60px rgba(1,8,32,.5);
+    font-size: 58px; font-weight: 800; letter-spacing: -.01em; line-height: 1;
+  }
+  .trigger b { color: #ffc23d; padding: 0 .05em; }
+
+  /* Animations: a GIF of Alice's own, a trophy over a burst of red. */
+  .gif { left: 900px; top: 300px; }
+  .gif .frame { position: relative; width: 340px; height: 340px; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.14), 0 26px 64px rgba(1,8,32,.58), 0 8px 20px rgba(1,8,32,.4); }
+  .gif svg { display: block; }
+
+  /* Caller: the call itself. */
+  .call { left: 1290px; top: 300px; }
+  .bubble {
+    position: relative; align-self: flex-start;
+    background: #f4f7ff; color: #0b3a9e; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -.01em; white-space: nowrap;
+    padding: 34px 40px 36px; border-radius: 34px;
+    box-shadow: 0 26px 64px rgba(1,8,32,.45), 0 8px 20px rgba(1,8,32,.3);
+  }
+  .bubble::after { content: ""; position: absolute; left: 46px; bottom: -14px; width: 32px; height: 32px; background: #f4f7ff; transform: rotate(45deg); border-radius: 4px; }
+
+  /* Sound FX: her song, playing, with the library's square blue play button. */
+  .sfx { left: 1290px; top: 522px; }
+  .player {
+    display: flex; align-items: center; gap: 22px; width: 530px; height: 118px; padding: 0 28px 0 25px; border-radius: 22px;
+    background: rgba(8, 13, 32, .64); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.12), 0 26px 64px rgba(1,8,32,.45);
+  }
+  .play { flex: none; width: 68px; height: 68px; border-radius: 14px; background: #0b55df; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.2); }
+  .play i { width: 9px; height: 28px; border-radius: 2px; background: #fff; }
+  .track { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .title { font-size: 25px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  .wave { display: flex; align-items: center; gap: 4px; height: 34px; }
+  .wave span { flex: none; width: 5px; border-radius: 3px; background: rgba(255,255,255,.28); }
+  .wave span.on { background: #ffc23d; }
+  .time { flex: none; align-self: flex-end; margin-bottom: 27px; font-size: 20px; font-weight: 700; color: rgba(255,255,255,.66); }
+
+  /* WLED: the name on a 32 × 8 matrix, drawn as the settings draw a preview,
+     726 px wide and centred under the trigger, on 1360 px. */
+  .wled { left: 997px; top: 732px; }
+  .plate { position: relative; }
+  .plate canvas { display: block; }
+  .plate .lit { position: absolute; left: 0; top: 0; }
+  .plate .bloom { position: absolute; left: -40px; top: -40px; filter: blur(10px); opacity: .85; mix-blend-mode: screen; pointer-events: none; }
+  .plate .panel { border-radius: 12px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.1), 0 26px 64px rgba(1, 8, 32, .58), 0 8px 20px rgba(1, 8, 32, .4); }
+</style>
+</head>
+<body>
+  <canvas id="confetti" width="1920" height="1080"></canvas>
+  <div class="glow red"></div>
+  <div class="glow gold"></div>
+  <div class="glow pale"></div>
+
+  <div class="brand">
+    <div class="logo"><img src="img/icon-128.png" alt=""></div>
+    <span>Tools for Autodarts</span>
+  </div>
+
+  <div class="copy">
+    <div class="kicker">{{KICKER}}</div>
+    <div class="headline" id="headline">{{HEADLINE}}</div>
+    <div class="sub">{{SUB}}</div>
+    <ul class="points">{{POINTS}}</ul>
+  </div>
+  <div class="platforms">{{PLATFORMS}}</div>
+
+  <div class="part hero">
+    <span class="label">{{L_TRIGGER}}</span>
+    <span class="trigger">{{TRIGGER}}</span>
+  </div>
+
+  <div class="part gif">
+    <span class="label">{{L_ANIMATIONS}}</span>
+    <div class="frame">
+      <svg id="gif" width="340" height="340" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="burst" cx="50%" cy="52%" r="72%">
+            <stop offset="0" stop-color="#ff5a68"/>
+            <stop offset=".55" stop-color="#d3172f"/>
+            <stop offset="1" stop-color="#7a0819"/>
+          </radialGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff2c2"/>
+            <stop offset=".32" stop-color="#ffd257"/>
+            <stop offset=".7" stop-color="#f2a51c"/>
+            <stop offset="1" stop-color="#c4760b"/>
+          </linearGradient>
+          <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a8650f"/>
+            <stop offset="1" stop-color="#6b3c06"/>
+          </linearGradient>
+        </defs>
+        <rect width="340" height="340" fill="url(#burst)"/>
+        <g id="rays"></g>
+        <g id="bits"></g>
+        <!-- The trophy, drawn in a 200 × 200 box and scaled into the frame. -->
+        <g transform="translate(40 18) scale(1.3)">
+          <path d="M62 46 C34 44 32 86 68 92" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M138 46 C166 44 168 86 132 92" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M58 34 H142 V58 C142 96 124 116 100 120 C76 116 58 96 58 58 Z" fill="url(#gold)"/>
+          <rect x="52" y="27" width="96" height="11" rx="3" fill="#ffe08a"/>
+          <path d="M92 118 H108 L113 142 H87 Z" fill="url(#gold)"/>
+          <rect x="73" y="140" width="54" height="10" rx="2" fill="#f2a51c"/>
+          <rect x="63" y="149" width="74" height="22" rx="4" fill="url(#bronze)"/>
+          <path d="M69 44 C67 70 74 92 88 105" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+          <path d="M100 56 L104.4 65.3 L114.7 66.6 L107.1 73.6 L109.1 83.7 L100 78.7 L90.9 83.7 L92.9 73.6 L85.3 66.6 L95.6 65.3 Z" fill="#fff6d6"/>
+        </g>
+        <!-- Her name on a banner under the trophy. -->
+        <g>
+          <path d="M28 262 H76 V306 H28 L42 284 Z" fill="#e6d6bd"/>
+          <path d="M312 262 H264 V306 H312 L298 284 Z" fill="#e6d6bd"/>
+          <path d="M76 306 L64 296 V306 Z M264 306 L276 296 V306 Z" fill="#a8916c"/>
+          <rect x="64" y="252" width="212" height="44" rx="3" fill="#fff6ea"/>
+          <text x="170" y="288" text-anchor="middle" font-family="Bebas Neue" font-size="40" letter-spacing="3" fill="#b0102a">{{BANNER}}</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="part call">
+    <span class="label">{{L_CALLER}}</span>
+    <div class="bubble">{{CALL}}</div>
+  </div>
+
+  <div class="part sfx">
+    <span class="label">{{L_SOUNDFX}}</span>
+    <div class="player">
+      <span class="play"><i></i><i></i></span>
+      <div class="track">
+        <div class="title">{{SONG}}</div>
+        <div class="wave" id="wave"></div>
+      </div>
+      <span class="time">0:12</span>
+    </div>
+  </div>
+
+  <div class="part wled">
+    <span class="label">{{L_WLED}}</span>
+    <div class="plate" id="plate"></div>
+  </div>
+
+<script>
+  // The headline's longest line fills the column, never more.
+  const h = document.getElementById("headline");
+  let size = parseFloat(getComputedStyle(h).fontSize);
+  while (h.scrollWidth > h.clientWidth && size > 90) { size -= 2; h.style.fontSize = size + "px"; }
+
+  // Everything random comes from one fixed seed, so every render is the same.
+  let seed = 36;
+  const random = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const COLOURS = [ "#ffc23d", "#ff4150", "#3ccf5a", "#9fd8ff", "#00beff", "#ffffff" ];
+
+  // Confetti drifting over the background, kept off the copy.
+  const bg = document.getElementById("confetti").getContext("2d");
+  for (let i = 0; i < 150; i++) {
+    const x = random() * 1920, y = random() * 1080;
+    if (x < 800) continue;
+    const w = 4 + random() * 4, l = 8 + random() * 9, a = .12 + random() * .26;
+    bg.save();
+    bg.translate(x, y);
+    bg.rotate(random() * Math.PI);
+    bg.globalAlpha = a;
+    bg.fillStyle = COLOURS[Math.floor(random() * COLOURS.length)];
+    bg.fillRect(-w / 2, -l / 2, w, l);
+    bg.restore();
+  }
+
+  // The GIF: rays out of its centre, and confetti around the trophy.
+  const NS = "http://www.w3.org/2000/svg";
+  const rays = document.getElementById("rays");
+  const CX = 170, CY = 176, RAYS = 18;
+  for (let i = 0; i < RAYS; i += 2) {
+    const a0 = (i / RAYS) * 2 * Math.PI, a1 = ((i + 1) / RAYS) * 2 * Math.PI;
+    const ray = document.createElementNS(NS, "path");
+    ray.setAttribute("d", `M${CX} ${CY} L${CX + 400 * Math.cos(a0)} ${CY + 400 * Math.sin(a0)} L${CX + 400 * Math.cos(a1)} ${CY + 400 * Math.sin(a1)} Z`);
+    ray.setAttribute("fill", "#fff");
+    ray.setAttribute("fill-opacity", ".09");
+    rays.append(ray);
+  }
+  const bits = document.getElementById("bits");
+  for (let i = 0; i < 46; i++) {
+    const x = 10 + random() * 320, y = 8 + random() * 236;
+    // Keep the trophy's own outline clear.
+    if (x > 104 && x < 236 && y > 44 && y < 246) { i--; continue; }
+    const w = 5 + random() * 4, l = 10 + random() * 8;
+    const bit = document.createElementNS(NS, "rect");
+    bit.setAttribute("x", -w / 2); bit.setAttribute("y", -l / 2);
+    bit.setAttribute("width", w); bit.setAttribute("height", l); bit.setAttribute("rx", 1.2);
+    bit.setAttribute("fill", COLOURS[Math.floor(random() * COLOURS.length)].replace("#ff4150", "#ffe08a"));
+    bit.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(random() * 180).toFixed(0)})`);
+    bits.append(bit);
+  }
+
+  // Sound FX: the song's waveform, played up to the gold.
+  const wave = document.getElementById("wave");
+  const BARS = 34, PLAYED = 13;
+  for (let i = 0; i < BARS; i++) {
+    const swell = .45 + .55 * Math.sin(Math.PI * (i + .5) / BARS);
+    const bar = document.createElement("span");
+    bar.style.height = Math.max(6, Math.round(34 * swell * (.35 + .65 * random()))) + "px";
+    if (i < PLAYED) bar.className = "on";
+    wave.append(bar);
+  }
+
+  // The matrix. The settings' preview draws an LED as a circle of 0.42 pitches on
+  // rgb(10 10 12), an LED that is off in rgb(30 30 34) (utils/led-canvas.ts); a lit
+  // one gets a lighter centre here, and the plate a blurred copy of its lit LEDs.
+  const LEDS = {{LEDS}};
+  const PITCH = 22, MARGIN = 11, RADIUS = 0.42 * PITCH, BLOOM = 40;
+  const rows = LEDS.length, cols = LEDS[0].length;
+  const width = cols * PITCH + 2 * MARGIN, height = rows * PITCH + 2 * MARGIN;
+  const box = document.getElementById("plate");
+  const panel = document.createElement("canvas");
+  panel.className = "panel";
+  panel.width = width; panel.height = height;
+  const lit = document.createElement("canvas");
+  lit.className = "lit";
+  lit.width = width; lit.height = height;
+  const bloom = document.createElement("canvas");
+  bloom.className = "bloom";
+  bloom.width = width + 2 * BLOOM; bloom.height = height + 2 * BLOOM;
+  const p = panel.getContext("2d"), l = lit.getContext("2d"), b = bloom.getContext("2d");
+  p.fillStyle = "rgb(10 10 12)";
+  p.beginPath(); p.roundRect(0, 0, width, height, 12); p.fill();
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const [ r, g, bl ] = LEDS[y][x];
+      const cx = MARGIN + (x + .5) * PITCH, cy = MARGIN + (y + .5) * PITCH;
+      if (Math.max(r, g, bl) <= 8) {
+        p.fillStyle = "rgb(30 30 34)";
+        p.beginPath(); p.arc(cx, cy, RADIUS, 0, 2 * Math.PI); p.fill();
+        continue;
+      }
+      const colour = `rgb(${r} ${g} ${bl})`;
+      const centre = `rgb(${Math.round(r + (255 - r) * .45)} ${Math.round(g + (255 - g) * .45)} ${Math.round(bl + (255 - bl) * .45)})`;
+      const fill = l.createRadialGradient(cx, cy - RADIUS * .15, 0, cx, cy, RADIUS);
+      fill.addColorStop(0, centre); fill.addColorStop(.6, colour); fill.addColorStop(1, colour);
+      l.fillStyle = fill;
+      l.beginPath(); l.arc(cx, cy, RADIUS, 0, 2 * Math.PI); l.fill();
+      b.fillStyle = colour;
+      b.beginPath(); b.arc(cx + BLOOM, cy + BLOOM, RADIUS * 1.25, 0, 2 * Math.PI); b.fill();
+    }
+  }
+  box.append(panel, lit, bloom);
+</script>
+</body>
+</html>

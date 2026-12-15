@@ -1,0 +1,53 @@
+{
+  "platforms": "Chrome · Firefox · Safari",
+  "trigger": [ "gameshot", "alice" ],
+  "player": "ALICE",
+  "variants": [
+    {
+      "name": "triggers-en",
+      "lang": "en",
+      "kicker": "New in 3.6",
+      "headline": [ "Make it", "personal" ],
+      "sub": "A call, a sound, a light and a GIF of their own for every player",
+      "points": [
+        "Triggers for a player, seat or game",
+        "A GIF of their own for every winner",
+        "Priority: you pick what counts most",
+        "Darts Zoom: Keep the board drawn",
+        "Streaming Mode: Lock layout"
+      ],
+      "labels": {
+        "trigger": "One trigger, all four",
+        "caller": "Caller",
+        "soundFx": "Sound FX",
+        "wled": "WLED",
+        "animations": "Animations"
+      },
+      "call": "Game shot, Alice!",
+      "song": "Alice’s victory song"
+    },
+    {
+      "name": "triggers-de",
+      "lang": "de",
+      "kicker": "Neu in 3.6",
+      "headline": [ "Ganz", "persönlich" ],
+      "sub": "Für jeden Spieler eigene Ansagen, Sounds, Lichteffekte und GIFs",
+      "points": [
+        "Trigger je Spieler, Platz oder Spiel",
+        "Für jeden Sieger ein eigenes GIF",
+        "Priorität: du bestimmst, was zählt",
+        "Darts Zoom: Board gezeichnet lassen",
+        "Streaming-Modus: Layout sperren"
+      ],
+      "labels": {
+        "trigger": "Ein Trigger für alle vier",
+        "caller": "Caller",
+        "soundFx": "Sound FX",
+        "wled": "WLED",
+        "animations": "Animationen"
+      },
+      "call": "Game shot, Alice!",
+      "song": "Alices Siegerlied"
+    }
+  ]
+}
