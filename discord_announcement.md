@@ -40,7 +40,7 @@
 🧪 Not tried yet: *Lock layout* in OBS and Firefox, *Keep the board drawn* in Firefox, Safari and at your own board, and *Only visits at your board* against a real opponent's camera. Please tell us how they work for you!
 
 ### 🤝 Community
-Thanks to **@MeisterBob** for the game event processor, Priority and the new triggers *(#269)*, to **@ThomasMldr** for the QR code fix *(#280)*, to **@kobra180** for the idea of player triggers *(#241)*, to Tricky, **@vesperwatcher**, **@Fabgsxf** and **@Maceschine** for the requests and reports *(#256, #265, #276, #278)*, and to all of you in the bug channels 🎉
+Thanks to **@MeisterBob** for the game event processor, Priority and the new triggers *(#269)*, to **@ThomasMldr** for the QR code fix *(#280)*, to **@kobra180** for the idea of player triggers *(#241)*, to Tricky, **@Fabgsxf** and **@Maceschine** for the requests and reports *(#256, #265, #276, #278)*, and to all of you in the bug channels 🎉
 
 ---
 
