@@ -1,39 +1,46 @@
-# 🎯 Tools for Autodarts v3.5.0 🎯
+# 🎯 Tools for Autodarts v3.6.0 🎯
 
-### 💡 WLED made simple
-🏠 **Your WLED**: type your WLED's address once, in a tab of its own. It shows whether your WLED answers, with its name and LEDs, and **Test** flashes your lights. New effects, the starter set and the animation packs all start from it.
+### 🙋 Make it personal
+🧠 **One brain for all four**: the Caller, Sound FX, WLED and Animations now work out what happened in one place, from autodarts' own game events. A trigger means the same thing in all four, and a dart is called without the wait there was. Built by **@MeisterBob**!
 
-✨ **Starter set**: one click makes six effects for rings and strips, from a warm resting light to fireworks for a won match. Nothing has to be saved on your WLED first.
+➕ **`+` triggers**: a trigger can name a player, a seat or a game. `180+alice` plays for Alice's 180 only, `t20_t20_t20+player2` for whoever sits in the second seat, `t20+cricket` in Cricket only. The more a trigger names, the more it wins by. The hint under every trigger field shows how.
 
-🎨 **Colour & effect**: light your WLED in any colour with any of its own effects, no preset needed.
+🏆 **A GIF for every winner**: Animations take `gameshot+<name>` and `matchshot+<name>`, so every player can have a GIF of their own for a won leg or match.
 
-🧩 **Key moments**: tiles at the top of your effects for the resting light, the 180, a bust, a won leg or match, the takeout and after the match. One click adds the effect for that moment, or opens it.
+🎯 **Winning darts**: `gameshot+d20` for a leg won on double 20, `gameshot+t20_t15_d20` for that exact visit.
 
-⏱️ **Duration**: an effect can end by itself, and the resting light comes back.
+🍀 **More triggers**: `luckynumber` when a visit leaves a lucky number like 22 or 111, `bulloff+<name>` to call each player to the oche in the bull-off, and `miss` in combinations (`s20_miss_d20`). Animations also take `matchshot`, the Cricket, Gotcha and Killer triggers. The README has every trigger in one table.
 
-🎬 **Plays at least**: an animation plays to the end before the next effect takes over, so your 180 is no longer cut short by the next player's turn. The Christmas pack and the 48 × 16 packs come with it set.
-
-🗂️ The WLED settings are four tabs now: *Effects*, *Animation packs*, *Your WLED* and *Options*.
-
-### 🎄 Christmas on your matrix
-🎅 The **Christmas** pack: 26 Christmas animations for 32 × 8, 64 × 8 and 48 × 16 matrices. Snow falls on a village while Santa's sleigh flies over it, three presents pop open for a 180, a snowman ducks a snowball for a miss, a nutcracker cracks walnuts for 45 and the Christmas carp swims by for a fish.
-
-🖼️ New size **48 × 16**, three 16 × 16 panels side by side: the **Standard** pack comes for it too, every animation drawn anew. The 64 × 8 packs now run edge to edge across both panels, so a set added from them offers **Update**.
+🎚️ **Priority**: under each feature's *Options*, drag the kinds of trigger into your order. When a moment fits several triggers, the one on top wins.
 
 ### 🎮 In the match
-🔠 **Enhanced Scoring Display** has a **Size**, up to 220 %, for the points, the notation and the visit's total, in windows at least 1280 px wide.
+🔍 **Darts Zoom: Keep the board drawn**: the board stays drawn, and the close-ups still show the camera, as before autodarts' rebuild. With Board Skins, that's camera close-ups under your skin.
 
-🎥 **Instant Replay** replays only legs won at your board, so an online opponent's win no longer plays back footage of nobody throwing. Switch off *Only legs won at your board* to replay every leg again.
+🎨 **Board Skins: Only visits at your board**: your skin stays on the visits at your board, and an online opponent's visits show their live camera again.
+
+🔒 **Streaming Mode: Lock layout**: the board and the scoreboard stay exactly where they are and at their size, so your crop in OBS stays right from match to match.
 
 ### 🔧 Notable fixes
-🃏 **Gotcha Helper** puts each hint on the right player's card from the second leg on.
+📱 **QR Code** seats whoever scans it again, with the same join link as autodarts' own code.
 
-👤 **Recent Local Players, Teams, Local Lobby, Quiet Own Darts and Darts Zoom** work for every account. Some accounts weren't recognised, for example some with an emoji or an accent in their name, and for them these features didn't work as they should.
+⏭️ **Automatic Next Leg** starts the next leg even when something else happens at the board during its countdown.
 
-🧭 **WLED on Safari** (iPhone, iPad, Mac) sends `http://` effects from the extension's background, where Safari blocked them. It's not tested on a device yet, so please tell us whether your effects arrive now!
+🖐️ **Streaming Mode**'s board and scoreboard land where you drop them, by touch too.
+
+🗂️ **Two tabs on two matches**: each tab's Caller, Sound FX, WLED and Animations follow only its own match.
+
+🌙 **A match opened in a background tab** with Board Skins on starts all its features at once.
+
+### ⚠️ Good to know
+- `gameon` plays at the start of every leg now, in place of `next_player` there.
+- Wins for one player are `gameshot+<name>` now, and combinations name the single bull `s25` (`t20_s25_bull`). Both are changed over for you, in imported settings too.
+- The Caller's stand-in for a double or a triple is its word and its number (`triple`, `20`). A caller pack with numbers but no `double` and `triple` stays quiet on those darts.
+- Animations show one GIF for each moment, the one Priority puts first.
+
+🧪 Not tried yet: *Lock layout* in OBS and Firefox, *Keep the board drawn* in Firefox, Safari and at your own board, and *Only visits at your board* against a real opponent's camera. Please tell us how they work for you!
 
 ### 🤝 Community
-Thanks to **@freezedarter27** *(#214)*, **@krde-source** *(#273)*, **@viperman3** *(#272)*, **@cannasandrea1992-dotcom** *(#275)*, **@ThoWoKi** *(#274)*, **@Jakob0598** and **@cmdk93** *(#218, #231)* for the ideas and reports, and to all of you in the bug channels 🎉
+Thanks to **@MeisterBob** for the game event processor, Priority and the new triggers *(#269)*, to **@ThomasMldr** for the QR code fix *(#280)*, to **@kobra180** for the idea of player triggers *(#241)*, to Tricky, **@vesperwatcher**, **@Fabgsxf** and **@Maceschine** for the requests and reports *(#256, #265, #276, #278)*, and to all of you in the bug channels 🎉
 
 ---
 
