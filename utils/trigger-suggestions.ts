@@ -2,13 +2,14 @@
  * What the trigger field suggests for what has been typed.
  *
  * The named triggers are a short list (utils/trigger-catalog.ts), but most
- * triggers follow a pattern: a dart, a visit's total, a range of totals, three
- * darts in order. And `+` joins any of them with a player, a seat, a game or
- * the winning dart (utils/game-events/match.ts). That is far too many to list,
- * so they are put together here as they are typed: what the text can still
- * become, and what may be joined to it. A seat, a game or a name leads the
- * other way round, to the triggers it can be joined to, since `player1` never
- * goes off by itself but `next_player+player1` does.
+ * triggers follow a pattern: a dart, the same as the first, second or third of
+ * the visit, a visit's total, a range of totals, two or three darts in order.
+ * And `+` joins any of them with a player, a seat, a game or the winning dart
+ * (utils/game-events/match.ts). That is far too many to list, so they are put
+ * together here as they are typed: what the text can still become, and what
+ * may be joined to it. A seat, a game or a name leads the other way round, to
+ * the triggers it can be joined to, since `player1` never goes off by itself
+ * but `next_player+player1` does.
  *
  * Only what can go off in the feature is suggested: `gameshot+180` can be
  * typed, but a win has no total, so it would never play.
@@ -21,6 +22,7 @@ import type { MessageKey, Params } from "@/utils/i18n";
 import type { TriggerFeature, TriggerJoins } from "@/utils/trigger-catalog";
 
 import { checkoutRoute } from "@/utils/checkout";
+import { ANY_DART } from "@/utils/game-events/patterns";
 import { GameMode, gameModeLabelKey } from "@/utils/game-modes";
 import { BOT_LEVELS, botName, hasBots } from "@/utils/teams";
 import { ANYONE, CHECKOUT_GAMES, EVERY_GAME, PLAYERS, TRIGGER_HINTS, joinsOf } from "@/utils/trigger-catalog";
@@ -58,11 +60,22 @@ const NUMBERS = Array.from({ length: 20 }, (_, index) => 20 - index);
 
 const fields = (kind: string) => NUMBERS.map(number => `${kind}${number}`);
 
-const DART = /^(?:[sdtm](?:[1-9]|1\d|20)|s25|bull|miss)$/;
+/** A dart in a visit, or what stands for one: `miss` for any missed, `%` for any at all. */
+const DART = new RegExp(`^(?:[sdtm](?:[1-9]|1\\d|20)|s25|bull|miss|${ANY_DART})$`);
+
+/** A `*` where a dart goes, which many type for any dart. It leads to the `%` the triggers have. */
+const STAR = /(^|[_+])\*(?=$|[_+])/g;
 
 /** The darts in the order they are offered, and as the last of a win or a bust, which a miss never is. */
 const DARTS = [ ...fields("t"), ...fields("d"), ...fields("s"), "s25", "bull", ...fields("m") ];
 const LAST_DARTS = [ ...fields("d"), "bull", ...fields("t"), ...fields("s"), "s25" ];
+
+/** A dart's place in the visit, as in `t20_1`, and what says so: by itself, and about a trigger it is joined to. */
+const PLACES: readonly [place: number, when: MessageKey, only: MessageKey][] = [
+  [ 1, "triggers.shapes.firstDart", "triggers.only.firstDart" ],
+  [ 2, "triggers.shapes.secondDart", "triggers.only.secondDart" ],
+  [ 3, "triggers.shapes.thirdDart", "triggers.only.thirdDart" ],
+];
 
 /** Every total three darts can make, 180 down to 0: there is no 179, for one. */
 const TOTALS = Array.from({ length: 181 }, (_, index) => 180 - index).filter(total => total === 0 || checkoutRoute(total, "Straight"));
@@ -76,7 +89,7 @@ const FINISHES = TOTALS.filter(total => total >= 80 && total <= 170)
   .filter((route, index, all) => route.length === 2 || (route.length === 3 && index < all.length / 2))
   .map(route => route.map(dart => (dart === "25" ? "s25" : dart.toLowerCase())));
 
-/** The visits people know by name or by heart. Any other is offered once its first two darts are typed. */
+/** The visits people know by name or by heart, and what `%` is for. Any other is offered as its darts are typed. */
 const VISITS = [
   ...[ 20, 19, 18, 17, 16, 15 ].map(number => Array.from({ length: 3 }, () => `t${number}`)),
   ...[ "t20_t20_s20", "t20_s20_s20", "s20_s20_s20", "t20_s20_d20", "s20_t20_d20" ].map(visit => visit.split("_")),
@@ -84,13 +97,15 @@ const VISITS = [
   ...[ "s20_s5_s1", "s20_s1_s5", "s5_s20_s1", "s5_s1_s20", "s1_s20_s5", "s1_s5_s20" ].map(visit => visit.split("_")),
   ...[ "s5_s5_s5", "s1_s1_s1", "bull_bull_bull", "s25_s25_s25", "s25_s25_bull" ].map(visit => visit.split("_")),
   ...[ "s20_miss_d20", "miss_miss_d20", "miss_miss_miss" ].map(visit => visit.split("_")),
+  ...[ "t20_t20", "s20_s20", "miss_miss" ].map(visit => visit.split("_")),
+  ...[ "bull", "d20", "t20", "d1", "miss" ].map(last => [ ANY_DART, ANY_DART, last ]),
 ];
 
 const RANGES = [ "100-180", "140-180", "100-139", "60-99", "0-20", "range_100_180" ];
 const RANGE = /^(range_)?(\d{1,3})(?:([-_])(\d{0,3}))?$/;
 
 /** What a seat, a name or a game is offered with first, and one of each pattern. The other named triggers follow. */
-const NARROWED_FIRST = [ "next_player", "gameon", "gameshot", "matchshot", "busted", "bulloff", "180", "t20", "bull", "t20_t20_t20", "yr_170", "target20" ];
+const NARROWED_FIRST = [ "next_player", "gameon", "gameshot", "matchshot", "busted", "bulloff", "180", "t20", "t20_1", "bull", "t20_t20_t20", "yr_170", "target20" ];
 
 /** What every part fits, for finding those a text is about. */
 const ANYTHING: TriggerJoins = { who: ANYONE, games: EVERY_GAME, darts: "visit" };
@@ -119,6 +134,8 @@ interface Term {
     only: string;
     /** The same about a hit, which is one dart and has no last. */
     onlyOne?: string;
+    /** More than one dart, which is what the Caller and Sound FX leave out in Cricket. */
+    visit?: boolean;
     fits: (joins: TriggerJoins) => boolean;
   };
   /** The game a part is. */
@@ -219,7 +236,7 @@ type Rows = ReturnType<typeof gatherRows>;
 
 /** The suggestions for a feature's trigger field. Everything that can be prepared is, so that a key press is quick. */
 export function triggerSuggester(sources: SuggestionSources): SuggestTriggers {
-  const { alone, narrowed, read, partsFor, continued, takes, nameOf } = vocabulary(sources);
+  const { alone, narrowed, read, partsFor, placesFrom, continued, takes, nameOf } = vocabulary(sources);
   const { feature } = sources;
   /** Sound FX takes a trigger with or without `ambient_`, which says nothing there. */
   const asLookedUp = (trigger: string) => (feature === "soundFx" ? bare(trigger) : trigger);
@@ -257,12 +274,15 @@ export function triggerSuggester(sources: SuggestionSources): SuggestTriggers {
     for (const term of triggers) add(RANK_ALONE[fitOf(query, term)], term);
     if (!query.text) return;
 
-    // A trigger: what can be joined to it. Of those that follow a pattern, such as twenty doubles, the first shows it for all.
+    // A dart typed in full: the first of its places, which shows that it has them, before one of each kind that can be joined to it.
+    for (const term of placesFrom(query.text).slice(0, 1)) add(Rank.TYPED_JOINED, term);
+    // A trigger: what can be joined to it. Of those that follow a pattern, such as twenty doubles, the first shows it for all,
+    // and two darts typed in full for the many visits they can begin.
     let shown = false;
     for (const term of triggers) {
       const fit = term.joins ? fitOf(query, term) : Fit.NONE;
       const [ first, more ] = RANKS_JOINED[fit];
-      const one = term.listed || !shown ? first : more;
+      const one = term.listed || !shown || (fit === Fit.TYPED && term.part?.visit) ? first : more;
       if (fit && !term.listed) shown = true;
       if (rows.isFull(one) && rows.isFull(more)) continue;
       for (const option of following([ term ])) {
@@ -340,7 +360,7 @@ export function triggerSuggester(sources: SuggestionSources): SuggestTriggers {
   }
 
   return (text, taken = []) => {
-    const typed = fold(text);
+    const typed = fold(text).replace(STAR, `$1${ANY_DART}`);
     if (!typed) return [];
     const had = new Set(taken.map(trigger => asLookedUp(fold(trigger))));
     const rows = gatherRows(trigger => had.has(asLookedUp(trigger)));
@@ -404,14 +424,18 @@ function vocabulary({ feature, names, t }: SuggestionSources) {
 
   /** A dart among others, as the site writes it: T20, 25, Bull. */
   function dartNotation(token: string): string {
+    if (token === ANY_DART) return t("triggers.shapes.anyDart");
     if (token === "miss") return t("triggers.shapes.anyMiss");
     if (token === "bull") return "Bull";
     return token === "s25" ? "25" : token.toUpperCase();
   }
 
+  /** As it can be typed as well: `double20` for `d20`. */
+  const dartAlias = (token: string) => (token === "bull" || token === "miss" ? undefined : `${KINDS[token[0]]}${token.slice(1)}`);
+
   function dart(token: string): Term {
     const name = dartName(token);
-    const alias = token === "bull" ? undefined : `${KINDS[token[0]]}${token.slice(1)}`;
+    const alias = dartAlias(token);
     const part: Term["part"] = {
       kind: "darts",
       only: t("triggers.only.lastDart", { dart: name }),
@@ -421,13 +445,27 @@ function vocabulary({ feature, names, t }: SuggestionSources) {
     return { token, alias, when: name, joins: DART_JOINS, part: token.startsWith("m") ? undefined : part };
   }
 
-  /** Two darts are a visit only when they win: any other has three. */
+  /** A dart as the first, second and third of the visit: `t20_1`. `miss_1` is for any missed one. */
+  function placed(token: string): Term[] {
+    const name = token === "miss" ? t("triggers.shapes.aMiss") : dartName(token);
+    const alias = dartAlias(token);
+    return PLACES.map(([ place, when, only ]) => ({
+      token: `${token}_${place}`,
+      alias: alias && `${alias}_${place}`,
+      when: t(when, { dart: name }),
+      joins: DART_JOINS,
+      part: token.startsWith("m") ? undefined : { kind: "darts", only: t(only, { dart: name }), fits: joins => !!joins.darts },
+    }));
+  }
+
+  /** Two darts go off before the third is thrown, so they only begin a visit, unless they win. */
   function visit(tokens: readonly string[]): Term {
     const darts = tokens.map(dartNotation).join(", ");
     return {
       token: tokens.join("_"),
-      ...(tokens.length === 3 && { when: t("triggers.shapes.visit", { darts }), joins: VISIT_JOINS }),
-      part: { kind: "darts", only: t("triggers.only.visit", { darts }), fits: joins => joins.darts === "visit" },
+      when: t(tokens.length < 3 ? "triggers.shapes.visitStart" : "triggers.shapes.visit", { darts }),
+      joins: VISIT_JOINS,
+      part: { kind: "darts", only: t("triggers.only.visit", { darts }), visit: true, fits: joins => joins.darts === "visit" },
     };
   }
 
@@ -472,10 +510,13 @@ function vocabulary({ feature, names, t }: SuggestionSources) {
   const lastDarts = LAST_DARTS.map(dart);
   const finishes = FINISHES.map(visit);
   const patterns = [
+    // The places of any miss before the twenty misses beside a number, which are typed the same: miss20.
+    ...placed("miss"),
     ...DARTS.map(dart),
+    ...DARTS.flatMap(placed),
     ...TOTALS.map((total): Term => ({ token: `${total}`, when: t("triggers.shapes.total", { count: total }), joins: TOTAL_JOINS })),
     ...VISITS.map(visit),
-    ...finishes.filter(term => term.when),
+    ...finishes,
     ...(feature === "caller"
       ? [
           ...CHECKOUTS.map((points): Term => ({ token: `yr_${points}`, when: t("triggers.shapes.checkout", { points }), joins: CHECKOUT_JOINS })),
@@ -519,19 +560,28 @@ function vocabulary({ feature, names, t }: SuggestionSources) {
     return offered.map(to => range(token(from, to), from, to));
   }
 
-  /** A visit begun, as `t20_t19_` or `t20_t19_d`, with every dart it can go on with. A winning one may be two darts. */
+  /** A visit begun, as `t20_`, `t20_t19` or `t20_t19_d`, with every dart it can go on with. */
   function visitsFrom(text: string, winning: boolean): Term[] {
-    const typed = text.split("_");
+    // A % is no trigger by itself, so it has begun one already.
+    const typed = text === ANY_DART ? [ text, "" ] : text.split("_");
     if (typed.length < 2) return [];
-    const next = winning ? LAST_DARTS : [ ...DARTS, "miss" ];
+    const next = winning ? LAST_DARTS : [ ...DARTS, "miss", ANY_DART ];
     return [ typed.slice(0, -1), typed ]
-      .filter(darts => (darts.length === 2 || (darts.length === 1 && winning)) && darts.every(token => DART.test(token)))
+      .filter(darts => darts.length < 3 && darts.every(token => DART.test(token)))
       .flatMap(darts => next.map(token => visit([ ...darts, token ])));
+  }
+
+  /** A dart that is typed, as `d20` or `d20_`, in each of its places. A list of what can be joined leaves them out until then. */
+  function placesFrom(text: string): Term[] {
+    const token = text.replace(/_$/, "");
+    // Not "Spieler 1", whom "spieler" leads to as it does to any name.
+    if (!DART.test(token)) return [];
+    return PLACES.map(([ place ]) => alone.get(`${token}_${place}`)).filter((term): term is Term => !!term);
   }
 
   /** The triggers a text is, or can be taken on to, beyond those that are listed. */
   function continued(text: string, winning: boolean): Term[] {
-    return [ ...read(text), ...visitsFrom(text, winning), ...(winning ? [] : rangesFrom(text)) ];
+    return [ ...read(text), ...placesFrom(text), ...visitsFrom(text, winning), ...(winning ? [] : rangesFrom(text)) ];
   }
 
   const groups = [ seats, players, lastDarts, games, finishes, bots ];
@@ -573,7 +623,7 @@ function vocabulary({ feature, names, t }: SuggestionSources) {
     if (kinds.size < others.length || !others.every(other => other.part?.fits(joins))) return false;
     const mode = others.find(other => other.mode)?.mode;
     if (!mode) return true;
-    const visits = others.some(other => other.part?.kind === "darts" && other.token.includes("_"));
+    const visits = others.some(other => other.part?.visit);
     return !(dropsVisitsInCricket && mode === GameMode.CRICKET && visits) && (hasBots(mode) || !others.some(other => bots.includes(other)));
   }
 
@@ -581,5 +631,5 @@ function vocabulary({ feature, names, t }: SuggestionSources) {
     .map(token => alone.get(token))
     .filter((term): term is Term => !!term?.joins);
 
-  return { alone: [ ...alone.values() ], narrowed, read, partsFor, continued, takes, nameOf: (text: string) => name(text, "triggers.shapes.unknownName") };
+  return { alone: [ ...alone.values() ], narrowed, read, partsFor, placesFrom, continued, takes, nameOf: (text: string) => name(text, "triggers.shapes.unknownName") };
 }

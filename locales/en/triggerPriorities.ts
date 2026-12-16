@@ -46,7 +46,7 @@ export default {
     playerName: "Whoever is up, by name, and the winner after a match shot",
     nextPlayer: "A new visit when there is nothing for the name",
     gameon: "The start of a leg, and of the bull-off",
-    combo: "The three darts of a visit together",
+    combo: "Two or three darts of a visit together",
     total: "What a visit scored",
     checkout: "What is left to check out, in one call",
     checkoutCommon: "What is left, called in two parts",

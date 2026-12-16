@@ -34,7 +34,7 @@ export default {
     playerName: "Wer dran ist, beim Namen, und nach einem Matchshot der Gewinner",
     nextPlayer: "Eine neue Aufnahme, wenn es für den Namen nichts gibt",
     gameon: "Der Beginn eines Legs und des Bull-Offs",
-    combo: "Die drei Darts einer Aufnahme zusammen",
+    combo: "Zwei oder drei Darts einer Aufnahme zusammen",
     total: "Was eine Aufnahme erzielt hat",
     checkout: "Was zum Auschecken bleibt, in einer Ansage",
     checkoutCommon: "Was bleibt, in zwei Teilen angesagt",

@@ -45,8 +45,8 @@ const PART_PRIORITY_SHARE = 1 / 100;
 /** All a `+` item's other parts add together, short of the next level up. */
 const MAX_JOINED_BONUS = LEVEL_STEP - 1;
 
-/** The fallbacks that are a visit's darts spelled another way, which may be parts of a `+` item. */
-const SPELLINGS: ReadonlySet<FallbackKind> = new Set([ "missWildcard" ]);
+/** The fallbacks that are a visit's darts, or one in its place, spelled another way, which may be parts of a `+` item. */
+const SPELLINGS: ReadonlySet<FallbackKind> = new Set([ "wildcard" ]);
 
 export interface MatchableItem {
   enabled?: boolean;
@@ -179,9 +179,9 @@ export function rankItems<T extends MatchableItem>(all: readonly T[] | undefined
 
   // `+` items are made of a feature's own triggers and of the update's context,
   // and may name triggers of a kind it does not take beside one it does.
-  // Of the fallbacks, only the other spellings of a visit's darts take part
-  // (`t20_miss_d20+alice`): the rest stand in for a dart
-  // with nothing of its own, and `gameshot+outside` would fit any miss.
+  // Of the fallbacks, only the other spellings of darts in their places take
+  // part (`t20_miss_d20+alice`, `%_%_d1+x01`, `miss_3+alice`): the rest stand
+  // in for a dart with nothing of its own, and `gameshot+outside` would fit any miss.
   const context = new Map((options.context ?? []).map((token, index) => [ token, index ] as const));
   const own = new Map<string, IRankedTrigger>();
   for (const trigger of triggers) {

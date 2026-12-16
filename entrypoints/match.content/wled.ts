@@ -195,7 +195,7 @@ export async function wledFx() {
       categories: () => CATEGORIES,
       // Not `25` for the single bull ("bullNumber"): WLED has lit `s25` for it
       // since 2.2.3, and an effect on `25` is a visit's.
-      fallbacks: [ "outside", "missWildcard" ],
+      fallbacks: [ "outside", "wildcard" ],
       // Cricket counts points only on numbers already closed, so nearly every
       // visit totals 0 however many marks it took, and an effect on `0` lit up
       // after almost all of them. Like Sound FX, leave Cricket's visit totals out.

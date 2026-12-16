@@ -6,6 +6,7 @@ import { GameMode } from "@/utils/game-modes";
 import { AutodartsToolsConfig, type IConfig, type ISound, type ISoundTTS } from "@/utils/storage";
 import { getSoundFromIndexedDB, isIndexedDBAvailable } from "@/utils/helpers";
 import { oneOn, pickPerCategory } from "@/utils/game-events/match";
+import { ANY_DART } from "@/utils/game-events/patterns";
 import { registerTriggers } from "@/utils/game-events/processor";
 import { TriggerCategory } from "@/utils/game-events/types";
 import { onLanguageChange, t } from "@/utils/i18n";
@@ -86,7 +87,10 @@ export async function caller() {
       feature: "caller",
       settings: () => config?.caller,
       categories: callerCategories,
-      fallbacks: [ "word", "number", "bullNumber", "outside", "missWildcard" ],
+      // `t20_1` and `miss_3` ask for one dart of the visit, so they are called
+      // without Call Every Dart as well, which is about the darts as they land.
+      also: trigger => trigger.place !== undefined,
+      fallbacks: [ "word", "number", "bullNumber", "outside", "wildcard" ],
       filter: callsInCricket,
       onTriggers: callTriggers,
       onBoard: callBoardTrigger,
@@ -493,8 +497,10 @@ function callTriggers({ triggers, context }: TriggerUpdate): void {
   if (!config?.caller?.sounds?.length) return;
 
   let picks = pickPerCategory(config.caller.sounds, triggers, { context });
-  // Prefer combined throws: a sound for the exact darts stands in for the total.
-  if (config.caller.preferCombinedThrows && picks.some(pick => pick.category === TriggerCategory.COMBO)) {
+  // Prefer combined throws: a sound for the visit's darts stands in for the
+  // total, which they say. With any dart among them, as in `%_%_d1`, they don't.
+  const saysTheTotal = ({ category, trigger }: typeof picks[number]) => category === TriggerCategory.COMBO && !trigger.trigger.includes(ANY_DART);
+  if (config.caller.preferCombinedThrows && picks.some(saysTheTotal)) {
     picks = picks.filter(pick => pick.category !== TriggerCategory.TOTAL);
   }
 

@@ -4,6 +4,16 @@
  * (validateAnimationTriggers in utils/helpers.ts). Kept free of imports so the
  * matcher stays loadable outside the extension, as the replay script loads it.
  */
+
+/** Any dart, in its place among a visit's: `%_%_d1` (utils/game-events/derive.ts comboTriggers). */
+export const ANY_DART = "%";
+
+/**
+ * A dart by name: a single (s25 the single bull), double, triple, miss, or bull. Not 25: a dart
+ * with others or with its place has the single bull as s25 only (utils/game-events/derive.ts dartName)
+ */
+const DART = "s(?:1[0-9]|20|[0-9]|25)|d(?:1[0-9]|20|[1-9])|t(?:1[0-9]|20|[1-9])|m(?:1[0-9]|20|[1-9])|miss|bull";
+
 export const triggerPatterns = {
   // Points: 0 to 180
   points: /^(180|1[0-7][0-9]|[1-9][0-9]|[0-9])$/,
@@ -26,8 +36,10 @@ export const triggerPatterns = {
   // Special events
   specialEvents: /^(bull|outside|busted|partner_rule|gameshot|matchshot|luckynumber|cricket_hit|cricket_miss|gotcha|killer_became_killer|killer_killed)$/,
 
-  // Combination tags: Format: [first dart]_[second dart]_[third dart]
-  // Each dart can be a single (s25 the single bull), double, triple, miss, or bull. Not 25: a
-  // combination has the single bull as s25 only (utils/game-events/derive.ts comboTriggers)
-  dartPattern: /^(s(1[0-9]|20|[0-9]|25)|d(1[0-9]|20|[1-9])|t(1[0-9]|20|[1-9])|m(1[0-9]|20|[1-9])|miss|bull)$/,
+  // A dart as the first, second or third of the visit: t20_1, miss_3
+  placed: new RegExp(`^(?:${DART})_[1-3]$`),
+
+  // Combination tags: Format: [first dart]_[second dart] or [first dart]_[second dart]_[third dart]
+  // Each of them is a dart, or % for any
+  dartPattern: new RegExp(`^(?:${DART}|${ANY_DART})$`),
 };

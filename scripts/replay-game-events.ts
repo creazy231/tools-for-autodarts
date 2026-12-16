@@ -74,6 +74,7 @@ function bucket(trigger: IGameTrigger): string {
   if (name.startsWith("target")) return "target<N>";
   if (name.startsWith("yr_")) return "yr_<n>";
   if (name.startsWith("you_require")) return "you_require…";
+  if (trigger.place) return "<dart>_<place>";
   if (trigger.category === "throw") return "<dart>";
   if (trigger.category === "total") return "<total>";
   if (trigger.category === "combo") return "<combo>";

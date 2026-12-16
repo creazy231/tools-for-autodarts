@@ -16,10 +16,10 @@ export default {
    * `gameshot+alice`) and number ranges stay as they are.
    */
   patterns: {
-    caller: "Also scores 0–180, ranges like 100-180, s1–s20, d1–d20, t1–t20, combinations like s20_s5_s1, and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20.",
-    soundFx: "Also scores 0–180, ranges like 100-180, s/d/t1–20, combinations like s20_t19_d12 and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20. Each with or without ambient_.",
-    wled: "Also scores 0–180, range_100_180, s/d/t1–20, m1–m20, combinations like t20_t20_t20, target7, and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, next_player+player2, gameshot+d20.",
-    animations: "Also scores 0–180, ranges like 100-180, s0–s20, d1–d20, t1–t20, and combinations like s20_s5_d20. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20.",
+    caller: "Also scores 0–180, ranges like 100-180, s1–s20, d1–d20, t1–t20, the first, second or third dart like miss_3, combinations like s20_s5_s1 with % for any dart (%_%_d1), and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20.",
+    soundFx: "Also scores 0–180, ranges like 100-180, s/d/t1–20, the first, second or third dart like miss_3, combinations like s20_t19_d12 with % for any dart (%_%_d1), and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20. Each with or without ambient_.",
+    wled: "Also scores 0–180, range_100_180, s/d/t1–20, m1–m20, the first, second or third dart like miss_3, combinations like t20_t20_t20 with % for any dart (%_%_d1), target7, and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, next_player+player2, gameshot+d20.",
+    animations: "Also scores 0–180, ranges like 100-180, s0–s20, d1–d20, t1–t20, the first, second or third dart like miss_3, and combinations like s20_s5_d20 with % for any dart (%_%_d1). With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20.",
   },
   /**
    * The triggers that follow a pattern, one line for all of a kind. `{dart}` and `{darts}` are darts as
@@ -33,11 +33,20 @@ export default {
     bullseye: "Bullseye",
     /** m20: outside the double ring. */
     missBeside: "A miss beside {number}",
+    /** t20_1, miss_2, m7_3: a dart in its place of the visit. `{dart}` is one of the lines above, or aMiss. */
+    firstDart: "{dart} as the first dart",
+    secondDart: "{dart} as the second dart",
+    thirdDart: "{dart} as the third dart",
+    aMiss: "A miss",
     /** `miss` among a visit's darts: "S20, any miss, D20". */
     anyMiss: "any miss",
+    /** `%` among them, which any dart fits: "any dart, any dart, D1". */
+    anyDart: "any dart",
     total: { one: "A visit of {count} point", other: "A visit of {count} points" },
     range: "A visit of {from} to {to} points",
     visit: "A visit of {darts}, in that order",
+    /** s20_s20, which goes off on the second dart. */
+    visitStart: "A visit starts with {darts}",
     /** yr_170, one of the Caller's checkout calls (caller.callCheckout): what is left when the visit starts. */
     checkout: "The checkout call with {points} left",
     /** you_require_170. `{trigger}` is yr_170. */
@@ -70,6 +79,10 @@ export default {
     game: "only in {game}",
     /** The winning dart, or the one that busts: "with Double 20 as the last dart". */
     lastDart: "with {dart} as the last dart",
+    /** gameshot+d20_3: the same for a dart in its place of the visit. */
+    firstDart: "with {dart} as the first dart",
+    secondDart: "with {dart} as the second dart",
+    thirdDart: "with {dart} as the third dart",
     /** The dart of a Cricket hit: "a hit on a target that is still open · with Double 20". */
     dart: "with {dart}",
     /** The winning visit. */

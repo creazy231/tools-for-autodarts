@@ -91,7 +91,7 @@ The plan's separate write of orphaned events was left out. Without their state t
 Each feature registers with:
 
 - `feature` and `settings()` (`enabled`, `disabledGameModes`, `priorityOrder`, read at every update)
-- `categories()`, `fallbacks`, `filter`
+- `categories()`, `fallbacks`, `filter`, and `also` for single triggers of a kind it otherwise doesn't take
 - `onTriggers`, `onBoard`, `onLobby`, `onEdit`
 
 On a game data change, the processor:
@@ -139,10 +139,11 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
   - `n` (−2, `number`), for a single only: a double's or triple's number is only said after its word
   - `25` (−2, `bullNumber`) for the single bull. WLED does not take it
   - `miss` (−2) and `outside` (−3) (`outside`)
+  - the same dart in its place of the visit (since #226, see [its design](2026-12-16-dart-position-triggers-design.md)): `t20_1` (+0.5), and `miss_1` (−1.5, `wildcard`) for one beside a number. `place` marks them
 - **total:**
   - The visit's points after its last dart, unless it bust or won.
   - In Cricket, the running score instead, tagged `cricketScore`, when it moved since the visit began (only the Caller keeps it).
-- **combo** (`comboTriggers`): the three darts after a visit that neither bust nor won, and the winning visit's two or three darts after a win (`gameshot+t20_t15_d20`; one dart is the dart's own trigger). The single bull is `s25` here as it is on its own (Animations already did this), with no `25…` form. Every way of putting `miss` for the visit's `m1`–`m20` darts is a `missWildcard` fallback, −0.2 per dart left open, so `s20_miss_d20` fits `s20_m5_d20` and the exact combination wins
+- **combo** (`comboTriggers`): the three darts after a visit that neither bust nor won, its first two as soon as the second lands (`s20_s20`, since #226), and the winning visit's two or three darts after a win (`gameshot+t20_t15_d20`; one dart is the dart's own trigger). The single bull is `s25` here as it is on its own (Animations already did this), with no `25…` form. Every other way of writing the visit is a `wildcard` fallback: `miss` for any of its `m1`–`m20` darts, −0.2 each, and `%` for any dart at all, −0.7 each (since #226). So `s20_miss_d20` fits `s20_m5_d20`, `%_%_d20` any visit that ends on double 20, and the exact combination wins
 - **variant:** `cricket_hit`/`cricket_miss` (state segments against the state before), `gotcha`, `killer_*` (from the events), and `luckynumber`: after a visit that neither bust nor won, scored at least one point, and leaves `gameScores[player]` as one digit repeated above 10, in the games that count down (X01, Random Checkout). Added at the user's request; a category of its own was not needed, since `variant` holds nothing else in those games
 - **target:** `target<N>`/`targetbull` (ATC, RTW, Shanghai, Bob's 27)
 - **names:** `names.turn` and `names.matchWin` from `utils/team-calls.ts`; a leg's winner needs no list of its own, being whoever is up
@@ -162,7 +163,7 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
 
 - **Caller and Sound FX** play the best item of each category, in descending order (`pickPerCategory`). The order is therefore both the choice within a category and the order of the calls.
   - A trigger in `outcome` removes `throw`, `total` and `combo`, which was the old if/else.
-  - The Caller's **Prefer Combined Throws** drops the total when a combination is picked.
+  - The Caller's **Prefer Combined Throws** drops the total when a combination without a `%` is picked.
 - **WLED and Animations** show one item (`pickBest`).
 - **The matcher:**
   - matches exactly, ignoring case
@@ -185,7 +186,7 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
 
 - **Caller:**
   - start, player, winner, outcome, total, combo, variant
-  - remaining only with **Call Checkout**, throw only with **Call Every Dart**
+  - remaining only with **Call Checkout**, throw only with **Call Every Dart**, but a dart in its place (`t20_1`) always, through `also`
   - no combinations in Cricket
 - **Sound FX:**
   - start, player, outcome, throw, total, combo, variant, thrower (the thrower on channel 2)

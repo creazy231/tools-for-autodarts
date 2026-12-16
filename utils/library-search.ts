@@ -49,6 +49,9 @@ const RANGE_RE = new RegExp(`^(?:range_)?(${SCORE})[-_](${SCORE})$`);
 /** One dart: a single, double, triple or miss beside a number, or the single bull. */
 const DART_RE = /^(?:[sdtm](?:1[0-9]|20|[0-9])|s25|bull)$/;
 
+/** The same or any missed dart, as the first, second or third of the visit: `t20_1`, `miss_3`. */
+const PLACED_RE = /^(.+)_[1-3]$/;
+
 /** Which part names a `+` item's kind, the first there is of these. */
 const JOINED_ORDER: readonly TriggerCategory[] = [ "events", "throws", "scores", "board" ];
 
@@ -115,9 +118,11 @@ export function triggerCategory(trigger: string): TriggerCategory {
   if (SCORE_RE.test(t) || RANGE_RE.test(t)) return "scores";
   if (THROW_WORDS.has(t) || DART_RE.test(t)) return "throws";
 
-  // A visit's darts; `miss` stands for any missed dart in its place (`s20_miss_d20`).
+  // `miss` stands for any missed dart in its place (`miss_3`, `s20_miss_d20`), and `%` in a visit's darts for any dart (`%_%_d1`).
+  const isDart = (dart: string) => DART_RE.test(dart) || dart === "miss";
+  if (isDart(t.match(PLACED_RE)?.[1] ?? "")) return "throws";
   const darts = t.split("_");
-  if (darts.length >= 2 && darts.length <= 3 && darts.every(dart => DART_RE.test(dart) || dart === "miss")) return "throws";
+  if (darts.length >= 2 && darts.length <= 3 && darts.every(dart => isDart(dart) || dart === "%")) return "throws";
 
   // A `+` item is of the kind of its strongest part: `gameshot+d20` an event,
   // `t20+alice` a throw, `180+player2` a score. Names, seats and games alone are players.

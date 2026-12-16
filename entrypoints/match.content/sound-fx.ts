@@ -119,7 +119,7 @@ export async function soundFx() {
       feature: "soundFx",
       settings: () => config?.soundFx,
       categories: () => CATEGORIES,
-      fallbacks: [ "word", "number", "bullNumber", "outside", "missWildcard" ],
+      fallbacks: [ "word", "number", "bullNumber", "outside", "wildcard" ],
       filter: playsInCricket,
       onTriggers: playTriggers,
       onBoard: trigger => playTrigger(trigger, 2),

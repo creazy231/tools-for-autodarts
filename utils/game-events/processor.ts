@@ -65,6 +65,8 @@ export interface TriggerRegistration {
   settings: () => TriggerSettings | undefined;
   /** The kinds of trigger it takes, read at every update. */
   categories: () => readonly TriggerCategory[];
+  /** Single triggers it takes of a kind it otherwise doesn't: the Caller's darts in their place, when it doesn't call every dart. */
+  also?: (trigger: IGameTrigger) => boolean;
   /** The stand-ins it takes for a dart it has nothing for. */
   fallbacks?: readonly FallbackKind[];
   /** Anything else it leaves out. */
@@ -217,11 +219,12 @@ function deliver(registration: TriggerRegistration, triggers: readonly IGameTrig
   const usable = triggers.filter(trigger =>
     (!trigger.fallback || !!registration.fallbacks?.includes(trigger.fallback))
     && (registration.filter?.(trigger, match) ?? true));
-  let taken = usable.filter(trigger => categories.includes(trigger.category));
+  const takes = (trigger: IGameTrigger) => categories.includes(trigger.category) || !!registration.also?.(trigger);
+  let taken = usable.filter(takes);
   // What the feature does not take may still be a part of a `+` item beside
   // what it does: a Caller that does not call every dart still calls
   // `gameshot+d20`. Once-only ones stay out, as nothing marks them had here.
-  const parts = usable.filter(trigger => !categories.includes(trigger.category) && !trigger.onceKey);
+  const parts = usable.filter(trigger => !takes(trigger) && !trigger.onceKey);
 
   const done = announcedFor(registration.feature);
   if (taken.some(trigger => trigger.exclusive && trigger.onceKey && done.has(trigger.onceKey))) return;

@@ -99,7 +99,7 @@ onMounted(async () => {
       categories: () => CATEGORIES,
       // A miss falls back to `outside`, and the single bull to `25`, which
       // setups used for it before `s25`.
-      fallbacks: [ "bullNumber", "outside", "missWildcard" ],
+      fallbacks: [ "bullNumber", "outside", "wildcard" ],
       // Cricket counts points only on numbers already closed, so nearly every visit
       // totals 0 however many marks it took, and an animation on `0` played after
       // almost all of them. Like Sound FX, leave Cricket's visit totals out.

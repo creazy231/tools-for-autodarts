@@ -52,11 +52,12 @@ export enum TriggerCategory {
  * A trigger that stands in for a dart's own one, for a library without a
  * sound for it: `double` and the number for `d20` ("word"), the number alone
  * for a single ("number"), `25` for the single bull, `s25` ("bullNumber"),
- * `outside` for a miss, and `miss` in a visit's darts for any missed dart
- * there ("missWildcard"). Each feature says which it takes; a fallback always
- * scores below the trigger it stands in for.
+ * `outside` for a miss, and what leaves something open where a dart has its
+ * place: `miss` for any missed dart (`s20_miss_d20`, `miss_3`), `%` for any
+ * dart at all ("wildcard"). Each feature says which it takes; a fallback
+ * always scores below the trigger it stands in for.
  */
-export type FallbackKind = "word" | "number" | "bullNumber" | "outside" | "missWildcard";
+export type FallbackKind = "word" | "number" | "bullNumber" | "outside" | "wildcard";
 
 /**
  * Where an update came from: a state frame with its game events, a state frame
@@ -74,6 +75,8 @@ export interface IGameTrigger {
   /** Fine-tuning inside its level, always well below one level's step: + more specific, − less. */
   bonus: number;
   fallback?: FallbackKind;
+  /** Which dart of the visit it names, from 1: `t20_1`, `miss_3`. The Caller takes these without calling every dart. */
+  place?: number;
   /** Plays once per feature and match: the gameon of a leg, the bull-off, a win. */
   onceKey?: string;
   /** Only counts as a part of a `+` item, never alone: a player called up in the bull-off (`bulloff+alice`). */

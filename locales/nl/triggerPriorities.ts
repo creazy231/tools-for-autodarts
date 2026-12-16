@@ -34,7 +34,7 @@ export default {
     playerName: "Wie aan de beurt is, bij naam, en na een gewonnen wedstrijd de winnaar",
     nextPlayer: "Een nieuwe beurt als er niets is voor de naam",
     gameon: "Het begin van een leg en van de bull-off",
-    combo: "De drie darts van een beurt samen",
+    combo: "Twee of drie darts van een beurt samen",
     total: "Wat een beurt heeft gescoord",
     checkout: "Wat er nog uit te gooien is, in één afroep",
     checkoutCommon: "Wat er nog over is, in twee delen afgeroepen",
