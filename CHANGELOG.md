@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **Animations** keep `cricket_hit`, `cricket_miss`, `partner_rule`, `killer_became_killer`, `killer_killed` and `range_100_180`, on their own and in a `+` trigger such as `cricket_hit+alice`. 3.6.0 brought most of them to Animations, but the field called them unknown, and saving dropped them. A GIF uploaded under such a name gets its trigger now as well
+  - Checked in Chrome: the Animations' field takes them, alone and joined. Checked headless against 3.6.0's own code, which dropped every one of them
+
 ## [3.6.0] - 2026-12-15
 
 ### Added

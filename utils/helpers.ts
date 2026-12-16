@@ -1013,17 +1013,8 @@ export function validateAnimationTriggers(triggers: string[]): {
       continue;
     }
 
-    // Check if it's a valid combination
-    if (trimmedTrigger.includes("_")) {
-      if (isValidCombination(trimmedTrigger)) {
-        validTriggers.push(trimmedTrigger);
-      } else {
-        invalidTriggers.push(trimmedTrigger);
-      }
-      continue;
-    }
-
-    // Check against all single-dart patterns
+    // Check against all single-dart patterns, and then for a combination: an
+    // underscore joins darts, but `cricket_hit` and `range_100_180` have one too
     if (
       triggerPatterns.points.test(trimmedTrigger)
       || triggerPatterns.singles.test(trimmedTrigger)
@@ -1032,6 +1023,7 @@ export function validateAnimationTriggers(triggers: string[]): {
       || triggerPatterns.misses.test(trimmedTrigger)
       || triggerPatterns.specialEvents.test(trimmedTrigger)
       || triggerPatterns.ranges.test(trimmedTrigger)
+      || isValidCombination(trimmedTrigger)
     ) {
       validTriggers.push(trimmedTrigger);
     } else {
