@@ -48,7 +48,7 @@ All findings come from `ws-messages.log`, `ws-messages-killer.log` and `ws-messa
 - A win: `game_shot`, then the winning `throw`, then `.state` with the winner.
 - A new visit: `turn_start`, then `.state` with nothing thrown.
 - **The state sometimes comes first.** In one visit the third dart's state came before its `throw` and `turn_end`, which then arrived with the next visit's `turn_start`.
-- Corrections produce no game events, only `.corrections` and `.referee` frames and a new `.state`.
+- Corrections produce `.corrections` and `.referee` frames and a new `.state`, and no event that names the corrected dart. In these recordings they brought no events at all. On 2026-12-16 (#130) the new state of a visit that is over, with three darts or a bust, came with a `turn_end` and the new points, and one that now wins with a `game_shot`. A correction of one or two darts still came without.
 
 **So:**
 
@@ -123,7 +123,12 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
 - **`newVisit`:** `gameStart`, a `turn_start` event, or the player or round changed. It drives the checkout call and a practice game's target.
 - **`playerUp`:** `gameStart`, or a new visit by somebody else. It drives the name.
   - Kept apart from `newVisit` because `turn_start` comes every round in a solo game, which would call the name on every visit. A solo game now names its player once a leg, as before.
-- **`newDart`:** the visit has more darts than the state before. A visit already under way when first seen counts too. So does a dart rewritten in place (a correction), which calls the visit again as it now stands.
+- **`darts`**, the darts to call:
+  - **The one just thrown:** the visit has more darts than the state before. A visit already under way when first seen counts too.
+  - **Every dart a correction changed** (since #130): the state before has another segment in its place. Autodarts' own correction sends several in one go, and they are called in the order they were thrown. A dart that lands while another is being corrected is called after it.
+  - The server cuts the visit after a dart that busts or wins with the correction, so the visit may be shorter than before. A dart taken back makes it shorter as well, but leaves the others as they were, and calls nothing.
+  - After a win or a bust it is the visit's last dart alone, which decided it, whichever was corrected: `gameshot+d20`, `busted+t20_2`.
+  - Until #130 a correction called the visit's last dart, and only while the number of darts stayed the same, so a bust that cut the visit short was not called.
 
 **Triggers, by category and level:**
 
@@ -140,11 +145,12 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
   - `25` (−2, `bullNumber`) for the single bull. WLED does not take it
   - `miss` (−2) and `outside` (−3) (`outside`)
   - the same dart in its place of the visit (since #226, see [its design](2026-12-16-dart-position-triggers-design.md)): `t20_1` (+0.5), and `miss_1` (−1.5, `wildcard`) for one beside a number. `place` marks them
+  - `dart` says which dart of the visit a trigger is about (since #130). Of several corrected darts each counts 0.001 less than the next, so that WLED and Animations, which show one thing, show the last
 - **total:**
   - The visit's points after its last dart, unless it bust or won.
   - In Cricket, the running score instead, tagged `cricketScore`, when it moved since the visit began (only the Caller keeps it).
 - **combo** (`comboTriggers`): the three darts after a visit that neither bust nor won, its first two as soon as the second lands (`s20_s20`, since #226), and the winning visit's two or three darts after a win (`gameshot+t20_t15_d20`; one dart is the dart's own trigger). The single bull is `s25` here as it is on its own (Animations already did this), with no `25…` form. Every other way of writing the visit is a `wildcard` fallback: `miss` for any of its `m1`–`m20` darts, −0.2 each, and `%` for any dart at all, −0.7 each (since #226). So `s20_miss_d20` fits `s20_m5_d20`, `%_%_d20` any visit that ends on double 20, and the exact combination wins
-- **variant:** `cricket_hit`/`cricket_miss` (state segments against the state before), `gotcha`, `killer_*` (from the events), and `luckynumber`: after a visit that neither bust nor won, scored at least one point, and leaves `gameScores[player]` as one digit repeated above 10, in the games that count down (X01, Random Checkout). Added at the user's request; a category of its own was not needed, since `variant` holds nothing else in those games
+- **variant:** `cricket_hit`/`cricket_miss` (state segments against the state before; for a corrected dart, which the state before has already, the `marks` the server counts for it, and one hit among several is a hit), `gotcha`, `killer_*` (from the events), and `luckynumber`: after a visit that neither bust nor won, scored at least one point, and leaves `gameScores[player]` as one digit repeated above 10, in the games that count down (X01, Random Checkout). Added at the user's request; a category of its own was not needed, since `variant` holds nothing else in those games
 - **target:** `target<N>`/`targetbull` (ATC, RTW, Shanghai, Bob's 27)
 - **names:** `names.turn` and `names.matchWin` from `utils/team-calls.ts`; a leg's winner needs no list of its own, being whoever is up
 - **thrower:** `bot_throw`, `opponent_throw` (the player up throws outside this room: `isPlayerUpInTheRoom` of `utils/own-board.ts`, with the page's address and the board the site autoscores with, which the processor hands in as `DeriveInput.here`)
@@ -164,6 +170,7 @@ Board events go to `onBoard`, gated by `playsIn(settings, pageVariant(...))`. Lo
 - **Caller and Sound FX** play the best item of each category, in descending order (`pickPerCategory`). The order is therefore both the choice within a category and the order of the calls.
   - A trigger in `outcome` removes `throw`, `total` and `combo`, which was the old if/else.
   - The Caller's **Prefer Combined Throws** drops the total when a combination without a `%` is picked.
+  - When a correction changed several darts, `throw` gives the best item for each of them, in the order they were thrown, at the place of the best one (since #130).
 - **WLED and Animations** show one item (`pickBest`).
 - **The matcher:**
   - matches exactly, ignoring case

@@ -46,7 +46,8 @@ for all of them.
   combination for the Caller and Sound FX, as before.
 - **Cricket** is as before: the Caller and Sound FX leave combinations out there, with or without `%`. A dart
   with a place plays, since it is a dart.
-- **A correction** calls the visit's last dart again, with its place, as it does without one.
+- **A correction** calls the corrected dart, with its place (since #130; it was the visit's last dart when this was
+  built).
 
 ## Approaches
 

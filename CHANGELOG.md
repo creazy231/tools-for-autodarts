@@ -22,6 +22,12 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- **Correcting a dart** calls that dart and the visit's new total. With `T20 S20 S5` thrown and the second dart corrected to a single 1, the Caller says "1", "66", after Quick Correction as after autodarts' own correction. Before, it said "5", "66": the visit's last dart again, which nobody had corrected. Sound FX, WLED and Animations go by the corrected dart now as well
+  - **Several darts corrected in one go**, as autodarts' own correction can, are each called in the order they were thrown, then the new total
+  - **A correction that makes the visit a bust** is called as one. When the bust left fewer darts in the visit, nothing was called at all. A win that came about that way was called, but not with its darts, as in `gameshot+d20`
+  - **In Cricket**, `cricket_hit` and `cricket_miss` go by whether the corrected dart counted
+  - Checked in Chrome, in X01 matches of our own with everything that played recorded: a dart corrected with Quick Correction, once while the old visit was still being called, with *Call Every Dart* on and off, and with autodarts' own correction two darts in one go, a bust, the bust corrected away and a win. Checked headless in the real trigger code: Cricket, WLED, and that everything but a correction goes off as before. Not yet tried in Firefox or Safari
+  - Thanks to [@ByteCraftServices](https://github.com/ByteCraftServices) for the report ([#130](https://github.com/creazy231/tools-for-autodarts/issues/130))
 - **Animations** keep `cricket_hit`, `cricket_miss`, `partner_rule`, `killer_became_killer`, `killer_killed` and `range_100_180`, on their own and in a `+` trigger such as `cricket_hit+alice`. 3.6.0 brought most of them to Animations, but the field called them unknown, and saving dropped them. A GIF uploaded under such a name gets its trigger now as well
   - Checked in Chrome: the Animations' field takes them, alone and joined. Checked headless against 3.6.0's own code, which dropped every one of them
 

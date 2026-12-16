@@ -51,6 +51,13 @@ const WORDS: Record<string, string> = { s: "single", d: "double", t: "triple" };
 /** A miss the board saw, beside a number: `m17`. The keypad's is only `miss`. */
 const MISS_BESIDE = /^m\d{1,2}$/;
 
+/**
+ * How much less a dart counts than the next one, when a correction changed
+ * several: WLED and Animations, which show one thing, show the last of them.
+ * Far too little to outweigh anything else.
+ */
+const DART_ORDER_STEP = 1 / 1000;
+
 export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   const { state: match, events, source } = input;
   const out: IGameTrigger[] = [];
@@ -91,7 +98,8 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   let newVisit: boolean;
   /** Somebody else is up, or the leg begins: their name. A solo game names its player once a leg. */
   let playerUp: boolean;
-  let newDart: boolean;
+  /** The darts to call, by their index in the visit: the one just thrown, and any that a correction changed. */
+  let darts: number[];
 
   if (source === "init") {
     // A feature starting mid-game calls nothing it has missed: only a game
@@ -100,7 +108,7 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
     gameStart = true;
     newVisit = true;
     playerUp = true;
-    newDart = false;
+    darts = [];
   } else {
     // The site sends `game_on` from the second leg on; the first is a state
     // at round one with nothing thrown, of a leg (or a game, after the
@@ -114,10 +122,14 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
 
     const prevThrows = sameVisit ? prevTurn?.throws ?? [] : [];
     const added = sameVisit ? throws.length > prevThrows.length : throws.length > 0 && (!!prev || has("throw"));
-    // A correction rewrites a dart in place, so the visit is called again as it now stands.
-    const corrected = sameVisit && throws.length > 0 && throws.length === prevThrows.length
-      && throws.some((dart, index) => dart.segment?.name !== prevThrows[index]?.segment?.name);
-    newDart = added || corrected;
+    // A correction rewrites darts in place: one, or several at once with
+    // autodarts' own. No event names them, so they are told from the state
+    // before. The visit may be shorter for it, as it ends with the dart that
+    // now busts or wins. A dart taken back leaves those before it as they were,
+    // so it calls nothing.
+    const corrected = [ ...throws.keys() ].filter(index =>
+      index < prevThrows.length && throws[index].segment?.name !== prevThrows[index].segment?.name);
+    darts = added ? [ ...corrected, throws.length - 1 ] : corrected;
   }
 
   const seat = match.players?.[match.player];
@@ -150,7 +162,7 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   }
 
   // WLED lights the number a practice game is on, for a new visit as for a dart.
-  if (newVisit || newDart) {
+  if (newVisit || darts.length) {
     const target = targetTrigger(match);
     if (target) out.push(target);
   }
@@ -182,10 +194,16 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
     out.push({ trigger: "gameshot", category: TriggerCategory.OUTCOME, level: "GAMESHOT", bonus: 0, ...once });
   }
 
-  if (!newDart) return out;
+  if (!darts.length) return out;
 
-  const dart = throws[throws.length - 1];
-  out.push(...dartTriggers(dart), ...placedTriggers(dart, throws.length));
+  // A win or a bust comes from the visit's last dart, whichever was corrected.
+  if (win || turn.busted) darts = [ throws.length - 1 ];
+  darts.forEach((index, i) => {
+    const less = (darts.length - 1 - i) * DART_ORDER_STEP;
+    for (const trigger of [ ...dartTriggers(throws[index]), ...placedTriggers(throws[index], index + 1) ]) {
+      out.push({ ...trigger, dart: index + 1, bonus: trigger.bonus - less });
+    }
+  });
 
   if (isBot) {
     out.push({ trigger: "bot_throw", category: TriggerCategory.THROWER, level: "THROW", bonus: 0 });
@@ -194,7 +212,8 @@ export function deriveTriggers(input: DeriveInput): IGameTrigger[] {
   }
 
   if (match.variant === GameMode.CRICKET) {
-    out.push({ trigger: cricketHit(match, prev, dart) ? "cricket_hit" : "cricket_miss", category: TriggerCategory.VARIANT, level: "VARIANT", bonus: 0 });
+    const hit = darts.some(index => cricketHit(match, prev, throws[index]));
+    out.push({ trigger: hit ? "cricket_hit" : "cricket_miss", category: TriggerCategory.VARIANT, level: "VARIANT", bonus: 0 });
   } else if (match.variant === GameMode.GOTCHA && gotchaHit(match, prev)) {
     out.push({ trigger: "gotcha", category: TriggerCategory.VARIANT, level: "VARIANT", bonus: 0 });
   }
@@ -383,8 +402,15 @@ function checkoutScore(match: IMatch, events: readonly IGameEvent[]): number {
  * Whether a Cricket dart counted: it hit one of the game's numbers (those the
  * state keeps marks for — in Hidden Cricket the ones revealed so far) that not
  * everybody had closed before it.
+ *
+ * For a corrected dart the state before does not say what was closed before it:
+ * it has the dart already, under the same id, as it was, and those thrown after
+ * it. The marks the server counts for each dart do, also after a correction.
  */
 function cricketHit(match: IMatch, prev: IMatch | undefined, dart: IThrow | undefined): boolean {
+  const corrected = !!dart && !!prev?.turns?.[0]?.throws?.some(before => before.id === dart.id);
+  if (corrected && typeof dart.marks === "number") return dart.marks > 0;
+
   const name = (dart?.segment?.name ?? "").toLowerCase();
   let number = 0;
   if (name === "bull" || name === "25") number = 25;

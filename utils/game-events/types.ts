@@ -31,8 +31,9 @@ export interface IGameEventBatch {
 
 /**
  * What a trigger is about. A sound feature plays at most one trigger of each
- * category for one update (a name, a dart, a total…), and the categories are
- * what a feature picks to take part in at all.
+ * category for one update (a name, a dart, a total…) — of the darts one each,
+ * when a correction changed several —, and the categories are what a feature
+ * picks to take part in at all.
  */
 export enum TriggerCategory {
   START = "start",
@@ -77,6 +78,8 @@ export interface IGameTrigger {
   fallback?: FallbackKind;
   /** Which dart of the visit it names, from 1: `t20_1`, `miss_3`. The Caller takes these without calling every dart. */
   place?: number;
+  /** Which dart of the visit it is about, from 1: a correction may have changed several, and the Caller and Sound FX play each. */
+  dart?: number;
   /** Plays once per feature and match: the gameon of a leg, the bull-off, a win. */
   onceKey?: string;
   /** Only counts as a part of a `+` item, never alone: a player called up in the bull-off (`bulloff+alice`). */
