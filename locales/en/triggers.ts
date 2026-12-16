@@ -1,6 +1,7 @@
 /**
- * What the trigger field suggests as it is typed into: utils/trigger-catalog.ts,
- * shown by components/Settings/Library/TriggerField.vue and UploadDialog.vue.
+ * What the trigger field suggests as it is typed into: utils/trigger-catalog.ts
+ * and utils/trigger-suggestions.ts, shown by
+ * components/Settings/Library/TriggerField.vue and UploadDialog.vue.
  * Each line says when its trigger goes off. The trigger names themselves
  * (`gameshot`, `ambient_busted`) are what is typed, so they are never
  * translated, and they stay as they are inside a sentence.
@@ -19,6 +20,60 @@ export default {
     soundFx: "Also scores 0–180, ranges like 100-180, s/d/t1–20, combinations like s20_t19_d12 and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20. Each with or without ambient_.",
     wled: "Also scores 0–180, range_100_180, s/d/t1–20, m1–m20, combinations like t20_t20_t20, target7, and a player's or team's name. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, next_player+player2, gameshot+d20.",
     animations: "Also scores 0–180, ranges like 100-180, s0–s20, d1–d20, t1–t20, and combinations like s20_s5_d20. With +, a trigger goes off only for one player, seat (player1, player2, …) or game mode (x01, cricket, …), or for the winning dart: gameshot+alice, 180+player2, gameshot+d20.",
+  },
+  /**
+   * The triggers that follow a pattern, one line for all of a kind. `{dart}` and `{darts}` are darts as
+   * the site writes them: `T20, 25, Bull`. "Single", "Double" and "Triple" are the site's own words.
+   */
+  shapes: {
+    single: "Single {number}",
+    double: "Double {number}",
+    triple: "Triple {number}",
+    singleBull: "Single bull",
+    bullseye: "Bullseye",
+    /** m20: outside the double ring. */
+    missBeside: "A miss beside {number}",
+    /** `miss` among a visit's darts: "S20, any miss, D20". */
+    anyMiss: "any miss",
+    total: { one: "A visit of {count} point", other: "A visit of {count} points" },
+    range: "A visit of {from} to {to} points",
+    visit: "A visit of {darts}, in that order",
+    /** yr_170, one of the Caller's checkout calls (caller.callCheckout): what is left when the visit starts. */
+    checkout: "The checkout call with {points} left",
+    /** you_require_170. `{trigger}` is yr_170. */
+    checkoutLong: "The same as {trigger}, when there is no sound for it",
+    /** target20, WLED's: the number a practice game is on. The game's name is gameModes.modes.atc. */
+    target: "{number} is the target, in Around The Clock for example",
+    targetBull: "The bull is the target, in Around The Clock for example",
+    /** An Around The Clock set to doubles or triples asks for the bullseye. */
+    targetBullseye: "The bullseye is the target: Around The Clock on doubles or triples",
+    /** A name, of a player or a team. */
+    name: "{name} is up",
+    /** The same for a name Tools hasn't seen, so that a mistyped trigger shows as what it would be. */
+    unknownName: "A player or team called {name} is up",
+  },
+  /** What triggers joined with `+` say where their own line doesn't fit: see `only`, which follows it. */
+  joined: {
+    gameon: "At the start of each leg",
+    matchshot: "A player wins the match",
+    bulloff: "It is a player's turn in the bull-off",
+  },
+  /**
+   * What each further part of a `+` trigger keeps it to, after the first one's line and a dot:
+   * "A player wins the leg · only for Alice · only in X01".
+   */
+  only: {
+    /** player1, player2, …: the order in which the players sit, the same in every leg. */
+    seat: "only for the player in seat {number}",
+    name: "only for {name}",
+    /** `{game}` is one of gameModes.modes. */
+    game: "only in {game}",
+    /** The winning dart, or the one that busts: "with Double 20 as the last dart". */
+    lastDart: "with {dart} as the last dart",
+    /** The dart of a Cricket hit: "a hit on a target that is still open · with Double 20". */
+    dart: "with {dart}",
+    /** The winning visit. */
+    visit: "with {darts}, in that order",
   },
   /** The board's events, one set for every feature: Sound FX offers them with `ambient_` in front. */
   board: {
@@ -45,6 +100,8 @@ export default {
     gotcha: "Gotcha: a dart sends another player's score back to zero",
     killerBecameKiller: "Killer: a player becomes a killer",
     killerKilled: "Killer: a player is out",
+    /** Inside a `+` trigger, where the player named is the one who threw. */
+    killerKilledBy: "Killer: a player knocks another one out",
   },
   caller: {
     gameon: "At the start of each leg",
@@ -58,7 +115,10 @@ export default {
     bot: "Instead of the name when a bot is up",
     bulloff: "Once, when the bull-off begins",
     bull: "A bullseye",
+    /** `outside` is a trigger name: it stays as it is. */
+    miss: "A missed dart (outside when there is no sound for it)",
     outside: "A dart outside the scoring area",
+    single: "Said before a single",
     double: "Said before a double",
     triple: "Said before a triple",
   },
@@ -73,8 +133,12 @@ export default {
     ambientMiss: "A missed dart",
     /** `ambient_miss` is a trigger name: it stays as it is. */
     ambientOutside: "A missed dart, when there is no ambient_miss",
+    ambientSingle: "A single without a sound of its own",
+    ambientDouble: "A double without a sound of its own",
+    ambientTriple: "A triple without a sound of its own",
     ambientNextPlayer: "The next player is up and has no sound of their own",
     ambientBot: "A bot is up",
+    ambientBulloff: "Once, when the bull-off begins",
     botThrow: "A bot throws a dart",
     opponentThrow: "An opponent on another board throws a dart",
     ambientLobbyIn: "A player joins the lobby",

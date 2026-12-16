@@ -336,19 +336,23 @@ body {
 }
 
 /* v2 shows a thin, low-contrast scrollbar rather than the platform default. */
+.adt-suggestions::-webkit-scrollbar,
 .adt-modal-body::-webkit-scrollbar {
   width: 8px;
 }
 
+.adt-suggestions::-webkit-scrollbar-track,
 .adt-modal-body::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.adt-suggestions::-webkit-scrollbar-thumb,
 .adt-modal-body::-webkit-scrollbar-thumb {
   background: var(--adt-border);
   border-radius: 4px;
 }
 
+.adt-suggestions::-webkit-scrollbar-thumb:hover,
 .adt-modal-body::-webkit-scrollbar-thumb:hover {
   background: var(--adt-overlay-strong);
 }
@@ -1342,17 +1346,25 @@ body {
   background: rgb(255 255 255 / 12%);
 }
 
-/* Suggestions under a trigger field, in the flow so a dialog never clips them. */
+/*
+ * Suggestions under a trigger field, in the flow so a dialog never clips them.
+ * Six rows and a half, so that it shows that it goes on.
+ */
 .adt-suggestions {
+  max-height: 242px;
   margin-top: 6px;
   padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgb(255 255 255 / 4%);
   border-radius: var(--ad-radius-lg);
 }
 
+/* A line that has no room beside its trigger goes below it. */
 .adt-suggestion {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 0 12px;
   align-items: baseline;
   width: 100%;
   padding: 8px 10px;
@@ -1371,12 +1383,15 @@ body {
 
 .adt-suggestion-trigger {
   flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-size: var(--ad-text-sm);
   font-weight: var(--ad-weight-bold);
   color: var(--ad-text-primary);
 }
 
 .adt-suggestion-text {
+  flex: 1 1 200px;
   min-width: 0;
   font-size: var(--ad-text-xs);
   color: var(--ad-text-muted);

@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Trigger suggestions** for nearly everything a trigger can be, in the Caller, Sound FX, WLED and Animations. The field knew the named triggers only, such as `gameshot`. Now it also suggests what came with 3.6.0 and the triggers that follow a pattern, each with when it goes off, in English, German and Dutch. See [Triggers](README.md#-triggers)
+  - **After a `+`** it suggests what can be joined: a seat, a name, a game, the winning dart or the winning visit. `gameshot+` goes on with `gameshot+player1`, `gameshot+<your name>`, `gameshot+d20`, `gameshot+x01`, `gameshot+t20_t20_bull` and about 160 more, and `gameshot+alice+` goes on from there
+  - **A seat, a game or a name** leads to the triggers it can be joined to: `player1` to `next_player+player1`, `gameon+player1`, `gameshot+player1` and so on. The words of the lines find them too, such as "seat 1"
+  - **The names** are your own, the last match's, your recent local players' and your saved teams' with their players, then the bots' (`gameshot+bot_level_3`). Any other name is suggested once it is typed
+  - **Darts, totals, ranges, combinations, the Caller's checkout calls and WLED's targets** come as they are typed: `t20_t19_` with every third dart, `100-` with every end, `yr_` with every checkout
+  - Only what can go off in that feature is suggested, and nothing the field already has. The list scrolls, and the arrow keys and Enter pick from it
+  - Checked in Chrome with real key presses, in the dialogs of all four and in all three languages between them, and in German at a phone's size. Checked headless: each of the more than 14,000 triggers the field was brought to suggest for every feature went off in the real trigger code, in a moment made for it. Not yet tried in Firefox or Safari
+
 ### Fixed
 
 - **Animations** keep `cricket_hit`, `cricket_miss`, `partner_rule`, `killer_became_killer`, `killer_killed` and `range_100_180`, on their own and in a `+` trigger such as `cricket_hit+alice`. 3.6.0 brought most of them to Animations, but the field called them unknown, and saving dropped them. A GIF uploaded under such a name gets its trigger now as well

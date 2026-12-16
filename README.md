@@ -279,6 +279,9 @@ The texts are in [`locales/`](locales): English in `locales/en`, German in `loca
 The Caller, Sound FX, WLED and Animations share one set of triggers: a sound, an effect or a GIF goes off for the triggers you give it. They are worked out once for all four, from autodarts' own game events together with the match state they come with, so a trigger means the same thing everywhere. The columns say which feature takes it: **C** Caller, **S** Sound FX, **W** WLED, **A** Animations.
 
 - Triggers are not case-sensitive. A name may be typed with its spaces (`john doe`) or with underscores (`john_doe`)
+- **The trigger field suggests triggers as you type**, each with when it goes off, and only those that can go off in that feature: the named ones, every dart, total, range, combination and checkout call the text can still become, and after a `+` what can be joined to it. The words of those lines find them too
+  - A seat, a game or a name leads to the triggers it can be joined to: `player1` to `next_player+player1`, `gameon+player1`, `gameshot+player1` and so on
+  - The names are your own, the last match's, your recent local players' and your saved teams' with their players, then the bots'. Any other name can be typed
 - **Sound FX** looks every trigger up with `ambient_` in front first (`ambient_t20`), then without it (`t20`), so its sounds can stay apart from the Caller's. A `+` trigger may have it too: `ambient_gameshot+alice`
 - When a moment fits several triggers, the feature's [Trigger Priority](#️-trigger-priority) decides which counts most
 - Several items on the same trigger take turns at random
@@ -339,6 +342,7 @@ A win goes off once: autodarts goes on reporting a won leg after the dart that w
 
 - A part of a `+` trigger may be one the feature doesn't take on its own, as long as another part is one it does: a Caller without **Call Every Dart** still calls `gameshot+d20`, but never `t20+alice`
 - Ranges, the stand-ins and `you_require` don't join: `100-140+alice`, `outside+alice` and `triple+alice` never go off, and `25+alice` goes off for a visit of 25 but not for the single bull. `miss` joins in a combination (`s20_miss_d20+alice`), and on its own only for a dart entered with the keypad's Miss button
+- A bot counts in a `+` trigger by its name too, as in `gameshot+bot_level_3`. Its turn on its own is `bot` (WLED: `bot_throw`), not its name
 
 #### Examples of `+` triggers
 A feature takes a `+` trigger when it takes the trigger of the moment in it, such as `180` in `180+alice`, so the columns above say which.
@@ -509,7 +513,7 @@ The Caller feature provides voice announcements during your darts gameplay, simi
 - **Text-to-Speech (TTS) Generation**: Generate caller sounds directly from text under **Add › Generate a sound**, with no external files needed. Select from any voice installed on your device, adjust speed and pitch, and preview before saving. Your last-used voice, speed, and pitch settings are remembered across sessions.
 - **Volume per Sound**: Each sound's editor has a volume from 0 to 200%. 100% plays the file as it is, so a quiet recording can be turned up and a loud one down, and the list shows any sound that is set to something else. Text-to-speech sounds go up to 100%, since a voice can't be made louder than it speaks. A sound on a link can only be turned up when its site lets the extension read the file; the editor says when it can't, and uploading the file works instead
 - **Bulk Upload with Trigger Assignment**: When uploading multiple files, each file shows the trigger its name gives before anything is saved, or choose **The same for all** to give every file the same triggers. That makes it easy to set up larger sound sets without assigning triggers to each file individually
-- **Triggers as chips**: Type a trigger and press Enter; the named ones are suggested as you type, with what each does. A pasted list becomes one trigger per line
+- **Triggers as chips**: Type a trigger and press Enter, or pick one of those suggested as you type, by clicking it or with the arrow keys and Enter: see [Triggers](#-triggers). A pasted list becomes one trigger per line
 
 #### Sound sets (Caller)
 The Caller's sounds come in sets, and one set plays at a time. Your sounds are the set *Default*, and **New set**, under *Sound sets*, starts another as a copy of the set you're looking at, or with no sounds. **Add › Import a caller set** fills the set you're looking at, so a new empty set and an import make a second voice to switch to. The pills, **Use this set**, renaming and deleting work as WLED's do: see [Effect sets](#effect-sets).
@@ -902,7 +906,7 @@ Animations come in sets, and one set shows at a time. Your animations are the se
 - A match page that is already open keeps the animations it started with until it loads again
 
 #### Triggers
-Animations take the triggers in [Triggers](#-triggers) marked **A**: the darts, the visits and their combinations, the wins and busts, and the games' own moments such as `luckynumber`. A GIF for one player's win is `gameshot+<name>` or `matchshot+<name>`, and any of them can be kept to a player, a seat or a game with `+`: see [Examples of `+` triggers](#examples-of--triggers). One animation shows for each moment, the one on its highest trigger in Animations' [Trigger Priority](#️-trigger-priority). An animation's triggers are chips: type one and press Enter.
+Animations take the triggers in [Triggers](#-triggers) marked **A**: the darts, the visits and their combinations, the wins and busts, and the games' own moments such as `luckynumber`. A GIF for one player's win is `gameshot+<name>` or `matchshot+<name>`, and any of them can be kept to a player, a seat or a game with `+`: see [Examples of `+` triggers](#examples-of--triggers). One animation shows for each moment, the one on its highest trigger in Animations' [Trigger Priority](#️-trigger-priority). An animation's triggers are chips: type one and press Enter, or pick one that is suggested as you type.
 
 > [!NOTE]  
 > If you assign the same trigger to multiple animations, the system will randomly select one of the matching animations to play each time the trigger occurs. This allows for variety in your gameplay experience.

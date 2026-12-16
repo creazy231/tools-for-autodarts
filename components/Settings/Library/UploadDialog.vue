@@ -55,7 +55,7 @@
           <AppTokenInput
             v-model="shared"
             :placeholder="t('library.triggers.placeholder')"
-            :suggestions="suggestions"
+            :suggest="suggest"
             :validate="validate"
           />
           <p class="adt-field-hint">
@@ -126,7 +126,7 @@ const MODES = computed(() => [
   { label: t("library.upload.modes.names"), value: "names" },
   { label: t("library.upload.modes.shared"), value: "shared" },
 ]);
-const suggestions = useTriggerSuggestions(() => props.feature);
+const suggest = useTriggerSuggestions(() => props.feature);
 
 const files = ref<File[]>([]);
 const mode = ref<string>("names");

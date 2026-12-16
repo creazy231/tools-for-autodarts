@@ -15,7 +15,7 @@
       :id="id"
       v-model="triggers"
       :placeholder="t('library.triggers.placeholder')"
-      :suggestions="suggestions"
+      :suggest="suggest"
       :validate="validate"
     />
     <p v-if="error" class="adt-field-hint !text-[var(--ad-rose-500)]" role="alert">
@@ -51,6 +51,6 @@ const triggers = defineModel<string[]>({ required: true });
 
 const { t } = useI18n();
 
-const suggestions = useTriggerSuggestions(() => props.feature);
+const suggest = useTriggerSuggestions(() => props.feature);
 const patternLine = computed(() => t(TRIGGER_PATTERN_KEYS[props.feature]));
 </script>

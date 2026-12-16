@@ -35,9 +35,10 @@
     <!--
       In the flow rather than floating: the trigger field is the last thing in
       every dialog, and a list laid over the dialog's edge would be cut off by
-      its scroller.
+      its scroller. It scrolls by itself, and a press on its scrollbar leaves
+      the focus in the field, which would add what is typed as it lost it.
     -->
-    <div v-if="suggested.length" class="adt-suggestions" role="listbox">
+    <div @mousedown.prevent v-if="suggested.length" ref="list" class="adt-suggestions" role="listbox">
       <button
         @mousedown.prevent="pick(hint.trigger)"
         v-for="(hint, index) in suggested"
@@ -73,8 +74,8 @@ const props = withDefaults(defineProps<{
   id?: string;
   /** Left out, the field says "Type and press Enter" in the current language. */
   placeholder?: string;
-  /** Offered as the field is typed into. */
-  suggestions?: { trigger: string; description: string }[];
+  /** What to offer for what is typed, best first, without the chips the field has: utils/trigger-suggestions.ts. */
+  suggest?: (typed: string, taken: readonly string[]) => { trigger: string; description: string }[];
   /** A message for a chip that will not work, or "" for one that will. */
   validate?: (token: string) => string;
   /** Triggers are stored lower case; board IDs are kept as typed. */
@@ -82,7 +83,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   id: undefined,
   placeholder: undefined,
-  suggestions: () => [],
+  suggest: undefined,
   validate: undefined,
   lowercase: true,
 });
@@ -94,23 +95,21 @@ const { t } = useI18n();
 const draft = ref("");
 const active = ref(-1);
 const input = ref<HTMLInputElement>();
+const list = ref<HTMLElement>();
 
 const placeholderText = computed(() => props.placeholder ?? t("common.typeAndPressEnter"));
 const errors = computed(() => new Map(props.modelValue.map(token => [ token, props.validate?.(token) ?? "" ])));
 const firstError = computed(() => [ ...errors.value.values() ].find(Boolean) ?? "");
-const suggested = computed(() => {
-  const typed = normalize(draft.value);
-  if (!typed) return [];
-  const free = props.suggestions.filter(hint => !props.modelValue.includes(hint.trigger));
-  const starting = free.filter(hint => hint.trigger.startsWith(typed));
-  const containing = free.filter(hint => !hint.trigger.startsWith(typed)
-    && (hint.trigger.includes(typed) || hint.description.toLowerCase().includes(typed)));
-  return [ ...starting, ...containing ].slice(0, 6);
-});
+const suggested = computed(() => props.suggest?.(draft.value, props.modelValue) ?? []);
 
+// Every letter is a new list, read from its top.
 watch(draft, () => {
   active.value = -1;
+  if (list.value) list.value.scrollTop = 0;
 });
+// It opens below the field, where a dialog often ends: the dialog scrolls to show it.
+watch(suggested, () => list.value?.scrollIntoView({ block: "nearest" }), { flush: "post" });
+watch(active, index => list.value?.children[index]?.scrollIntoView({ block: "nearest" }), { flush: "post" });
 
 function normalize(text: string): string {
   const trimmed = text.trim();
@@ -143,17 +142,17 @@ function remove(index: number) {
 
 function onKeydown(event: KeyboardEvent) {
   if (event.isComposing) return;
-  const list = suggested.value;
+  const hints = suggested.value;
 
-  if ((event.key === "ArrowDown" || event.key === "ArrowUp") && list.length) {
+  if ((event.key === "ArrowDown" || event.key === "ArrowUp") && hints.length) {
     event.preventDefault();
     const step = event.key === "ArrowDown" ? 1 : -1;
     active.value = active.value < 0
-      ? (step > 0 ? 0 : list.length - 1)
-      : (active.value + step + list.length) % list.length;
+      ? (step > 0 ? 0 : hints.length - 1)
+      : (active.value + step + hints.length) % hints.length;
   } else if (event.key === "Enter") {
     event.preventDefault();
-    if (list[active.value]) pick(list[active.value].trigger);
+    if (hints[active.value]) pick(hints[active.value].trigger);
     else commit();
   } else if (event.key === "Backspace" && !draft.value && props.modelValue.length) {
     remove(props.modelValue.length - 1);
