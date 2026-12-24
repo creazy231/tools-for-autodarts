@@ -150,21 +150,45 @@
         "nl": "Oud en nieuw"
       },
       "description": {
-        "en": "Fireworks, champagne and a countdown for 31 December. Every animation fills the whole matrix and loops until the next moment. Three rockets for a 180, clinking glasses for 100 to 139, midnight on the clock for the bull. Moments without a New Year's Eve animation of their own play standard ones, so nothing goes dark.",
-        "de": "Feuerwerk, Sekt und ein Countdown für den 31. Dezember. Jede Animation füllt die ganze Matrix und läuft in Schleife bis zum nächsten Moment. Drei Raketen für eine 180, klingende Sektgläser für 100 bis 139, Mitternacht auf der Uhr fürs Bull. Momente ohne eigene Silvesteranimation zeigen Standard-Animationen, damit nichts dunkel bleibt.",
-        "nl": "Vuurwerk, champagne en een aftelling voor 31 december. Elke animatie vult de hele matrix en herhaalt zich tot het volgende moment. Drie vuurpijlen voor een 180, klinkende glazen voor 100 tot en met 139, middernacht op de klok voor de bull. Momenten zonder eigen oudejaarsanimatie tonen standaardanimaties, zodat er niets donker blijft."
+        "en": "Fireworks, champagne and a countdown for 31 December. Every animation fills the whole matrix and loops until the next moment. Midnight on the clock for the bull, a lucky pig for a miss, the calendar's last page for a 31. Moments without a New Year's Eve animation of their own play standard ones, so nothing goes dark.",
+        "de": "Feuerwerk, Sekt und ein Countdown für den 31. Dezember. Jede Animation füllt die ganze Matrix und läuft in Schleife bis zum nächsten Moment. Mitternacht auf der Uhr fürs Bull, ein Glücksschwein für einen Fehlwurf, das letzte Kalenderblatt für eine 31. Momente ohne eigene Silvesteranimation zeigen Standard-Animationen, damit nichts dunkel bleibt.",
+        "nl": "Vuurwerk, champagne en een aftelling voor 31 december. Elke animatie vult de hele matrix en herhaalt zich tot het volgende moment. Middernacht op de klok voor de bull, een geluksvarkentje voor een misser, het laatste kalenderblaadje voor een 31. Momenten zonder eigen oudejaarsanimatie tonen standaardanimaties, zodat er niets donker blijft."
       },
       "sizes": [
+        {
+          "size": "32x8",
+          "width": 32,
+          "height": 8,
+          "file": "newyear-32x8.json",
+          "version": "99788cd56c98",
+          "effects": 45,
+          "presets": 47,
+          "gifs": 46,
+          "bytes": 117684,
+          "cover": 33
+        },
         {
           "size": "64x8",
           "width": 64,
           "height": 8,
           "file": "newyear-64x8.json",
-          "version": "c242464acc0b",
-          "effects": 44,
-          "presets": 47,
-          "gifs": 46,
-          "bytes": 157794,
+          "version": "f55a99b44e76",
+          "effects": 43,
+          "presets": 46,
+          "gifs": 45,
+          "bytes": 168556,
+          "cover": 33
+        },
+        {
+          "size": "48x16",
+          "width": 48,
+          "height": 16,
+          "file": "newyear-48x16.json",
+          "version": "39be985fcf93",
+          "effects": 43,
+          "presets": 46,
+          "gifs": 45,
+          "bytes": 241864,
           "cover": 33
         }
       ]
