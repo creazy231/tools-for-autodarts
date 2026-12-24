@@ -1,0 +1,1578 @@
+{
+  "format": 1,
+  "pack": "newyear",
+  "size": "32x8",
+  "width": 32,
+  "height": 8,
+  "version": "99788cd56c98",
+  "fx": {
+    "53": "Image"
+  },
+  "presets": {
+    "32": {
+      "n": "AD NYE Game on",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_gameon.gif"
+        }
+      ]
+    },
+    "33": {
+      "n": "AD NYE Idle",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_idle.gif"
+        }
+      ]
+    },
+    "34": {
+      "n": "AD NYE Match won",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_matchwon.gif"
+        }
+      ]
+    },
+    "35": {
+      "n": "AD NYE 180",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_180.gif"
+        }
+      ]
+    },
+    "36": {
+      "n": "AD NYE Ton",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_ton.gif"
+        }
+      ]
+    },
+    "37": {
+      "n": "AD NYE Bull",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_bull.gif"
+        }
+      ]
+    },
+    "38": {
+      "n": "AD NYE Bust",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_bust.gif"
+        }
+      ]
+    },
+    "39": {
+      "n": "AD NYE Leg won",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_legwon.gif"
+        }
+      ],
+      "playlist": {
+        "ps": [
+          200
+        ],
+        "dur": [
+          34
+        ],
+        "transition": [
+          0
+        ],
+        "repeat": 1,
+        "end": 40
+      }
+    },
+    "40": {
+      "n": "AD NYE Leg won afterglow",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_legwon_after.gif"
+        }
+      ]
+    },
+    "103": {
+      "n": "AD Takeout (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_takeout.gif"
+        }
+      ]
+    },
+    "118": {
+      "n": "AD Board off (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_boardoff.gif"
+        }
+      ],
+      "playlist": {
+        "ps": [
+          200
+        ],
+        "dur": [
+          16
+        ],
+        "transition": [
+          0
+        ],
+        "repeat": 1,
+        "end": 33
+      }
+    },
+    "120": {
+      "n": "AD Tournament ready (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_tournament.gif"
+        }
+      ]
+    },
+    "127": {
+      "n": "AD Three in a bed (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_threebed.gif"
+        }
+      ]
+    },
+    "128": {
+      "n": "AD Triple bull (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_triplebull.gif"
+        }
+      ]
+    },
+    "131": {
+      "n": "AD Board starting (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_starting.gif"
+        }
+      ]
+    },
+    "132": {
+      "n": "AD Board stopping (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_stopping.gif"
+        }
+      ]
+    },
+    "133": {
+      "n": "AD Calibrating (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_calibrating.gif"
+        }
+      ]
+    },
+    "134": {
+      "n": "AD Calibrated (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_calibrated.gif"
+        }
+      ]
+    },
+    "135": {
+      "n": "AD Reset (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_reset.gif"
+        }
+      ]
+    },
+    "141": {
+      "n": "AD NYE Butler",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_butler.gif"
+        }
+      ]
+    },
+    "142": {
+      "n": "AD NYE Bot",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_bot.gif"
+        }
+      ]
+    },
+    "143": {
+      "n": "AD NYE 140+",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_140.gif"
+        }
+      ]
+    },
+    "144": {
+      "n": "AD NYE No score",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_noscore.gif"
+        }
+      ]
+    },
+    "145": {
+      "n": "AD NYE Miss",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_miss.gif"
+        }
+      ]
+    },
+    "146": {
+      "n": "AD NYE Triple",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_triple.gif"
+        }
+      ]
+    },
+    "147": {
+      "n": "AD NYE Double",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_double.gif"
+        }
+      ]
+    },
+    "148": {
+      "n": "AD NYE 26",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_26.gif"
+        }
+      ]
+    },
+    "149": {
+      "n": "AD NYE Player joined",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_joined.gif"
+        }
+      ]
+    },
+    "150": {
+      "n": "AD NYE T20 Oh yes",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_t20.gif"
+        }
+      ]
+    },
+    "151": {
+      "n": "AD NYE 25",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_25.gif"
+        }
+      ]
+    },
+    "152": {
+      "n": "AD NYE Bull-off",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_bulloff.gif"
+        }
+      ]
+    },
+    "153": {
+      "n": "AD NYE Board on",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_boardon.gif"
+        }
+      ]
+    },
+    "154": {
+      "n": "AD NYE Player left",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_left.gif"
+        }
+      ]
+    },
+    "155": {
+      "n": "AD NYE 31",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_31.gif"
+        }
+      ]
+    },
+    "156": {
+      "n": "AD NYE Bag of nuts",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_nuts.gif"
+        }
+      ]
+    },
+    "157": {
+      "n": "AD NYE Fish",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_fish.gif"
+        }
+      ]
+    },
+    "158": {
+      "n": "AD NYE T19",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_ny_t19.gif"
+        }
+      ]
+    },
+    "200": {
+      "n": "AD hold"
+    },
+    "221": {
+      "n": "AD Three in a bed Sleep (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_threebed_sleep.gif"
+        }
+      ]
+    },
+    "222": {
+      "n": "AD Bag of nails (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_nails.gif"
+        }
+      ]
+    },
+    "223": {
+      "n": "AD 1-1-1 Minimum (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_minimum.gif"
+        }
+      ]
+    },
+    "226": {
+      "n": "AD Route 66 (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_route66.gif"
+        }
+      ]
+    },
+    "227": {
+      "n": "AD Baby ton (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_babyton.gif"
+        }
+      ]
+    },
+    "228": {
+      "n": "AD So close (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_soclose.gif"
+        }
+      ]
+    },
+    "229": {
+      "n": "AD Nelson (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_nelson.gif"
+        }
+      ]
+    },
+    "230": {
+      "n": "AD Shanghai (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_shanghai.gif"
+        }
+      ]
+    },
+    "231": {
+      "n": "AD Champagne breakfast (NYE)",
+      "on": true,
+      "transition": 0,
+      "seg": [
+        {
+          "id": 0,
+          "on": true,
+          "frz": false,
+          "fx": 53,
+          "sx": 128,
+          "ix": 0,
+          "n": "ad_champagne.gif"
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "name": "AD NYE Game on",
+      "preset": 32,
+      "triggers": [
+        "gameon"
+      ]
+    },
+    {
+      "name": "AD NYE Idle",
+      "preset": 33,
+      "triggers": [
+        "idle"
+      ]
+    },
+    {
+      "name": "AD NYE Match won",
+      "preset": 34,
+      "triggers": [
+        "matchshot"
+      ],
+      "length": 4.4
+    },
+    {
+      "name": "AD NYE 180",
+      "preset": 35,
+      "triggers": [
+        "180",
+        "t20_t20_t20"
+      ],
+      "length": 3.3
+    },
+    {
+      "name": "AD NYE Ton",
+      "preset": 36,
+      "triggers": [
+        "100-139"
+      ],
+      "length": 2.5
+    },
+    {
+      "name": "AD NYE Bull",
+      "preset": 37,
+      "triggers": [
+        "bull"
+      ],
+      "length": 2.5
+    },
+    {
+      "name": "AD NYE Bust",
+      "preset": 38,
+      "triggers": [
+        "busted"
+      ],
+      "length": 2.9
+    },
+    {
+      "name": "AD NYE Leg won",
+      "preset": 39,
+      "triggers": [
+        "gameshot"
+      ],
+      "length": 3.6
+    },
+    {
+      "name": "AD NYE Butler",
+      "preset": 141,
+      "triggers": [
+        "idle"
+      ]
+    },
+    {
+      "name": "AD NYE Bot",
+      "preset": 142,
+      "triggers": [
+        "bot_throw"
+      ]
+    },
+    {
+      "name": "AD NYE 140+",
+      "preset": 143,
+      "triggers": [
+        "140-179"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD NYE No score",
+      "preset": 144,
+      "triggers": [
+        "0"
+      ],
+      "length": 3
+    },
+    {
+      "name": "AD NYE Miss",
+      "preset": 145,
+      "triggers": [
+        "outside",
+        "miss"
+      ],
+      "length": 2.1
+    },
+    {
+      "name": "AD NYE Triple",
+      "preset": 146,
+      "triggers": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8",
+        "t9",
+        "t10",
+        "t11",
+        "t12",
+        "t13",
+        "t14",
+        "t15",
+        "t16",
+        "t17",
+        "t18"
+      ],
+      "length": 1.9
+    },
+    {
+      "name": "AD NYE Double",
+      "preset": 147,
+      "triggers": [
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "d6",
+        "d7",
+        "d8",
+        "d9",
+        "d10",
+        "d11",
+        "d12",
+        "d13",
+        "d14",
+        "d15",
+        "d16",
+        "d17",
+        "d18",
+        "d19",
+        "d20"
+      ],
+      "length": 2
+    },
+    {
+      "name": "AD NYE 26",
+      "preset": 148,
+      "triggers": [
+        "26"
+      ],
+      "length": 2.6
+    },
+    {
+      "name": "AD NYE Player joined",
+      "preset": 149,
+      "triggers": [
+        "lobby_in"
+      ],
+      "length": 2.7
+    },
+    {
+      "name": "AD NYE T20 Oh yes",
+      "preset": 150,
+      "triggers": [
+        "t20"
+      ],
+      "length": 3.4
+    },
+    {
+      "name": "AD NYE 25",
+      "preset": 151,
+      "triggers": [
+        "s25"
+      ],
+      "length": 2.3
+    },
+    {
+      "name": "AD NYE Bull-off",
+      "preset": 152,
+      "triggers": [
+        "bulloff"
+      ],
+      "length": 2.7
+    },
+    {
+      "name": "AD NYE Board on",
+      "preset": 153,
+      "triggers": [
+        "board_started"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD NYE Player left",
+      "preset": 154,
+      "triggers": [
+        "lobby_out"
+      ],
+      "length": 3
+    },
+    {
+      "name": "AD NYE 31",
+      "preset": 155,
+      "triggers": [
+        "31"
+      ],
+      "length": 3.5
+    },
+    {
+      "name": "AD NYE Bag of nuts",
+      "preset": 156,
+      "triggers": [
+        "45"
+      ],
+      "length": 2.7
+    },
+    {
+      "name": "AD NYE Fish",
+      "preset": 157,
+      "triggers": [
+        "1-9"
+      ],
+      "length": 3
+    },
+    {
+      "name": "AD NYE T19",
+      "preset": 158,
+      "triggers": [
+        "t19"
+      ],
+      "length": 2.3
+    },
+    {
+      "name": "AD Takeout (NYE)",
+      "preset": 103,
+      "triggers": [],
+      "length": 2.1
+    },
+    {
+      "name": "AD Board off (NYE)",
+      "preset": 118,
+      "triggers": [
+        "board_stopped"
+      ],
+      "length": 1.9
+    },
+    {
+      "name": "AD Tournament ready (NYE)",
+      "preset": 120,
+      "triggers": [
+        "tournament_ready"
+      ],
+      "length": 1.8
+    },
+    {
+      "name": "AD Three in a bed (NYE)",
+      "preset": 127,
+      "triggers": [
+        "t1_t1_t1",
+        "t2_t2_t2",
+        "t3_t3_t3",
+        "t4_t4_t4",
+        "t5_t5_t5",
+        "t6_t6_t6",
+        "t7_t7_t7",
+        "t8_t8_t8",
+        "t9_t9_t9",
+        "t10_t10_t10",
+        "t11_t11_t11",
+        "t12_t12_t12",
+        "t13_t13_t13",
+        "t14_t14_t14",
+        "t15_t15_t15",
+        "t16_t16_t16",
+        "t17_t17_t17",
+        "t18_t18_t18",
+        "t19_t19_t19",
+        "d1_d1_d1",
+        "d2_d2_d2",
+        "d3_d3_d3",
+        "d4_d4_d4",
+        "d5_d5_d5",
+        "d6_d6_d6",
+        "d7_d7_d7",
+        "d8_d8_d8",
+        "d9_d9_d9",
+        "d10_d10_d10",
+        "d11_d11_d11",
+        "d12_d12_d12",
+        "d13_d13_d13",
+        "d14_d14_d14",
+        "d15_d15_d15",
+        "d16_d16_d16",
+        "d17_d17_d17",
+        "d18_d18_d18",
+        "d19_d19_d19",
+        "d20_d20_d20"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD Triple bull (NYE)",
+      "preset": 128,
+      "triggers": [
+        "bull_bull_bull"
+      ],
+      "length": 2.9
+    },
+    {
+      "name": "AD Board starting (NYE)",
+      "preset": 131,
+      "triggers": [
+        "board_starting"
+      ]
+    },
+    {
+      "name": "AD Board stopping (NYE)",
+      "preset": 132,
+      "triggers": [
+        "board_stopping"
+      ]
+    },
+    {
+      "name": "AD Calibrating (NYE)",
+      "preset": 133,
+      "triggers": [
+        "calibration_started"
+      ]
+    },
+    {
+      "name": "AD Calibrated (NYE)",
+      "preset": 134,
+      "triggers": [
+        "calibration_finished"
+      ],
+      "length": 1.5
+    },
+    {
+      "name": "AD Reset (NYE)",
+      "preset": 135,
+      "triggers": [],
+      "length": 1.6
+    },
+    {
+      "name": "AD Three in a bed Sleep (NYE)",
+      "preset": 221,
+      "triggers": [
+        "t1_t1_t1",
+        "t2_t2_t2",
+        "t3_t3_t3",
+        "t4_t4_t4",
+        "t5_t5_t5",
+        "t6_t6_t6",
+        "t7_t7_t7",
+        "t8_t8_t8",
+        "t9_t9_t9",
+        "t10_t10_t10",
+        "t11_t11_t11",
+        "t12_t12_t12",
+        "t13_t13_t13",
+        "t14_t14_t14",
+        "t15_t15_t15",
+        "t16_t16_t16",
+        "t17_t17_t17",
+        "t18_t18_t18",
+        "t19_t19_t19",
+        "d1_d1_d1",
+        "d2_d2_d2",
+        "d3_d3_d3",
+        "d4_d4_d4",
+        "d5_d5_d5",
+        "d6_d6_d6",
+        "d7_d7_d7",
+        "d8_d8_d8",
+        "d9_d9_d9",
+        "d10_d10_d10",
+        "d11_d11_d11",
+        "d12_d12_d12",
+        "d13_d13_d13",
+        "d14_d14_d14",
+        "d15_d15_d15",
+        "d16_d16_d16",
+        "d17_d17_d17",
+        "d18_d18_d18",
+        "d19_d19_d19",
+        "d20_d20_d20"
+      ],
+      "length": 3.4
+    },
+    {
+      "name": "AD Bag of nails (NYE)",
+      "preset": 222,
+      "triggers": [
+        "s1_s1_s1",
+        "s1_s1_d1",
+        "s1_s1_t1",
+        "s1_d1_s1",
+        "s1_d1_d1",
+        "s1_d1_t1",
+        "s1_t1_s1",
+        "s1_t1_d1",
+        "s1_t1_t1",
+        "d1_s1_s1",
+        "d1_s1_d1",
+        "d1_s1_t1",
+        "d1_d1_s1",
+        "d1_d1_t1",
+        "d1_t1_s1",
+        "d1_t1_d1",
+        "d1_t1_t1",
+        "t1_s1_s1",
+        "t1_s1_d1",
+        "t1_s1_t1",
+        "t1_d1_s1",
+        "t1_d1_d1",
+        "t1_d1_t1",
+        "t1_t1_s1",
+        "t1_t1_d1"
+      ],
+      "length": 3.4
+    },
+    {
+      "name": "AD 1-1-1 Minimum (NYE)",
+      "preset": 223,
+      "triggers": [
+        "s1_s1_s1"
+      ],
+      "length": 3.5
+    },
+    {
+      "name": "AD Route 66 (NYE)",
+      "preset": 226,
+      "triggers": [
+        "66"
+      ],
+      "length": 2.5
+    },
+    {
+      "name": "AD Baby ton (NYE)",
+      "preset": 227,
+      "triggers": [
+        "95"
+      ],
+      "length": 3.1
+    },
+    {
+      "name": "AD So close (NYE)",
+      "preset": 228,
+      "triggers": [
+        "99",
+        "177"
+      ],
+      "length": 2.8
+    },
+    {
+      "name": "AD Nelson (NYE)",
+      "preset": 229,
+      "triggers": [
+        "111"
+      ],
+      "length": 2.9
+    },
+    {
+      "name": "AD Shanghai (NYE)",
+      "preset": 230,
+      "triggers": [
+        "s1_d1_t1",
+        "s1_t1_d1",
+        "d1_s1_t1",
+        "d1_t1_s1",
+        "t1_s1_d1",
+        "t1_d1_s1",
+        "s2_d2_t2",
+        "s2_t2_d2",
+        "d2_s2_t2",
+        "d2_t2_s2",
+        "t2_s2_d2",
+        "t2_d2_s2",
+        "s3_d3_t3",
+        "s3_t3_d3",
+        "d3_s3_t3",
+        "d3_t3_s3",
+        "t3_s3_d3",
+        "t3_d3_s3",
+        "s4_d4_t4",
+        "s4_t4_d4",
+        "d4_s4_t4",
+        "d4_t4_s4",
+        "t4_s4_d4",
+        "t4_d4_s4",
+        "s5_d5_t5",
+        "s5_t5_d5",
+        "d5_s5_t5",
+        "d5_t5_s5",
+        "t5_s5_d5",
+        "t5_d5_s5",
+        "s6_d6_t6",
+        "s6_t6_d6",
+        "d6_s6_t6",
+        "d6_t6_s6",
+        "t6_s6_d6",
+        "t6_d6_s6",
+        "s7_d7_t7",
+        "s7_t7_d7",
+        "d7_s7_t7",
+        "d7_t7_s7",
+        "t7_s7_d7",
+        "t7_d7_s7",
+        "s8_d8_t8",
+        "s8_t8_d8",
+        "d8_s8_t8",
+        "d8_t8_s8",
+        "t8_s8_d8",
+        "t8_d8_s8",
+        "s9_d9_t9",
+        "s9_t9_d9",
+        "d9_s9_t9",
+        "d9_t9_s9",
+        "t9_s9_d9",
+        "t9_d9_s9",
+        "s10_d10_t10",
+        "s10_t10_d10",
+        "d10_s10_t10",
+        "d10_t10_s10",
+        "t10_s10_d10",
+        "t10_d10_s10",
+        "s11_d11_t11",
+        "s11_t11_d11",
+        "d11_s11_t11",
+        "d11_t11_s11",
+        "t11_s11_d11",
+        "t11_d11_s11",
+        "s12_d12_t12",
+        "s12_t12_d12",
+        "d12_s12_t12",
+        "d12_t12_s12",
+        "t12_s12_d12",
+        "t12_d12_s12",
+        "s13_d13_t13",
+        "s13_t13_d13",
+        "d13_s13_t13",
+        "d13_t13_s13",
+        "t13_s13_d13",
+        "t13_d13_s13",
+        "s14_d14_t14",
+        "s14_t14_d14",
+        "d14_s14_t14",
+        "d14_t14_s14",
+        "t14_s14_d14",
+        "t14_d14_s14",
+        "s15_d15_t15",
+        "s15_t15_d15",
+        "d15_s15_t15",
+        "d15_t15_s15",
+        "t15_s15_d15",
+        "t15_d15_s15",
+        "s16_d16_t16",
+        "s16_t16_d16",
+        "d16_s16_t16",
+        "d16_t16_s16",
+        "t16_s16_d16",
+        "t16_d16_s16",
+        "s17_d17_t17",
+        "s17_t17_d17",
+        "d17_s17_t17",
+        "d17_t17_s17",
+        "t17_s17_d17",
+        "t17_d17_s17",
+        "s18_d18_t18",
+        "s18_t18_d18",
+        "d18_s18_t18",
+        "d18_t18_s18",
+        "t18_s18_d18",
+        "t18_d18_s18",
+        "s19_d19_t19",
+        "s19_t19_d19",
+        "d19_s19_t19",
+        "d19_t19_s19",
+        "t19_s19_d19",
+        "t19_d19_s19",
+        "s20_d20_t20",
+        "s20_t20_d20",
+        "d20_s20_t20",
+        "d20_t20_s20",
+        "t20_s20_d20",
+        "t20_d20_s20"
+      ],
+      "length": 3.1
+    },
+    {
+      "name": "AD Champagne breakfast (NYE)",
+      "preset": 231,
+      "triggers": [
+        "t20_t5_t1",
+        "t20_t1_t5",
+        "t5_t20_t1",
+        "t5_t1_t20",
+        "t1_t20_t5",
+        "t1_t5_t20"
+      ],
+      "length": 3.6
+    }
+  ],
+  "gifs": [
+    {
+      "name": "ad_babyton.gif",
+      "bytes": 2348
+    },
+    {
+      "name": "ad_boardoff.gif",
+      "bytes": 699
+    },
+    {
+      "name": "ad_calibrated.gif",
+      "bytes": 909
+    },
+    {
+      "name": "ad_calibrating.gif",
+      "bytes": 2243
+    },
+    {
+      "name": "ad_champagne.gif",
+      "bytes": 3557
+    },
+    {
+      "name": "ad_minimum.gif",
+      "bytes": 3687
+    },
+    {
+      "name": "ad_nails.gif",
+      "bytes": 2804
+    },
+    {
+      "name": "ad_nelson.gif",
+      "bytes": 1689
+    },
+    {
+      "name": "ad_ny_140.gif",
+      "bytes": 3315
+    },
+    {
+      "name": "ad_ny_180.gif",
+      "bytes": 4749
+    },
+    {
+      "name": "ad_ny_25.gif",
+      "bytes": 1957
+    },
+    {
+      "name": "ad_ny_26.gif",
+      "bytes": 2401
+    },
+    {
+      "name": "ad_ny_31.gif",
+      "bytes": 3721
+    },
+    {
+      "name": "ad_ny_boardon.gif",
+      "bytes": 3444
+    },
+    {
+      "name": "ad_ny_bot.gif",
+      "bytes": 2023
+    },
+    {
+      "name": "ad_ny_bull.gif",
+      "bytes": 2313
+    },
+    {
+      "name": "ad_ny_bulloff.gif",
+      "bytes": 3401
+    },
+    {
+      "name": "ad_ny_bust.gif",
+      "bytes": 2170
+    },
+    {
+      "name": "ad_ny_butler.gif",
+      "bytes": 2310
+    },
+    {
+      "name": "ad_ny_double.gif",
+      "bytes": 1938
+    },
+    {
+      "name": "ad_ny_fish.gif",
+      "bytes": 2691
+    },
+    {
+      "name": "ad_ny_gameon.gif",
+      "bytes": 2702
+    },
+    {
+      "name": "ad_ny_idle.gif",
+      "bytes": 6134
+    },
+    {
+      "name": "ad_ny_joined.gif",
+      "bytes": 2302
+    },
+    {
+      "name": "ad_ny_left.gif",
+      "bytes": 2648
+    },
+    {
+      "name": "ad_ny_legwon.gif",
+      "bytes": 3827
+    },
+    {
+      "name": "ad_ny_legwon_after.gif",
+      "bytes": 4509
+    },
+    {
+      "name": "ad_ny_matchwon.gif",
+      "bytes": 4268
+    },
+    {
+      "name": "ad_ny_miss.gif",
+      "bytes": 1754
+    },
+    {
+      "name": "ad_ny_noscore.gif",
+      "bytes": 2122
+    },
+    {
+      "name": "ad_ny_nuts.gif",
+      "bytes": 2477
+    },
+    {
+      "name": "ad_ny_t19.gif",
+      "bytes": 1851
+    },
+    {
+      "name": "ad_ny_t20.gif",
+      "bytes": 4645
+    },
+    {
+      "name": "ad_ny_ton.gif",
+      "bytes": 2675
+    },
+    {
+      "name": "ad_ny_triple.gif",
+      "bytes": 1914
+    },
+    {
+      "name": "ad_reset.gif",
+      "bytes": 782
+    },
+    {
+      "name": "ad_route66.gif",
+      "bytes": 1867
+    },
+    {
+      "name": "ad_shanghai.gif",
+      "bytes": 3902
+    },
+    {
+      "name": "ad_soclose.gif",
+      "bytes": 2020
+    },
+    {
+      "name": "ad_starting.gif",
+      "bytes": 1051
+    },
+    {
+      "name": "ad_stopping.gif",
+      "bytes": 1106
+    },
+    {
+      "name": "ad_takeout.gif",
+      "bytes": 1713
+    },
+    {
+      "name": "ad_threebed.gif",
+      "bytes": 1983
+    },
+    {
+      "name": "ad_threebed_sleep.gif",
+      "bytes": 2166
+    },
+    {
+      "name": "ad_tournament.gif",
+      "bytes": 759
+    },
+    {
+      "name": "ad_triplebull.gif",
+      "bytes": 2138
+    }
+  ]
+}
