@@ -21,6 +21,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "3.7.0",
+          "date": "2026-12-24T11:22:02.160Z",
+          "localizedDescription": null,
+          "downloadURL": "https://github.com/creazy231/tools-for-autodarts/releases/latest/download/autodarts-tools-ios.ipa",
+          "size": 14274782,
+          "buildVersion": "2026122401",
+          "minOSVersion": "15.6"
+        },
+        {
           "version": "3.6.0",
           "date": "2026-12-15T09:48:50.444Z",
           "localizedDescription": null,
@@ -55,15 +64,6 @@
           "size": 14119463,
           "buildVersion": "2026100501",
           "minOSVersion": "15.6"
-        },
-        {
-          "version": "3.2.0",
-          "date": "2026-10-03T16:47:30.431Z",
-          "localizedDescription": null,
-          "downloadURL": "https://github.com/creazy231/tools-for-autodarts/releases/latest/download/autodarts-tools-ios.ipa",
-          "size": 14069358,
-          "buildVersion": "2026100301",
-          "minOSVersion": "15.6"
         }
       ],
       "appPermissions": {
@@ -73,6 +73,16 @@
     }
   ],
   "news": [
+    {
+      "title": "Tools for Autodarts 3.7.0 Available!",
+      "identifier": "news_3_7_0_1798111322160",
+      "caption": "Version 3.7.0 is now available with new features and improvements.",
+      "date": "2026-12-24T11:22:02.160Z",
+      "tintColor": "#6156e2",
+      "notify": true,
+      "url": "https://github.com/creazy231/tools-for-autodarts",
+      "appID": "com.boltapi.autodarts-tools"
+    },
     {
       "title": "Tools for Autodarts 3.6.0 Available!",
       "identifier": "news_3_6_0_1797328130445",
@@ -158,16 +168,6 @@
       "identifier": "news_3_0_7_1788525568738",
       "caption": "Version 3.0.7 is now available with new features and improvements.",
       "date": "2026-09-04T12:39:28.738Z",
-      "tintColor": "#6156e2",
-      "notify": true,
-      "url": "https://github.com/creazy231/tools-for-autodarts",
-      "appID": "com.boltapi.autodarts-tools"
-    },
-    {
-      "title": "Tools for Autodarts 3.0.6 Available!",
-      "identifier": "news_3_0_6_1788445356197",
-      "caption": "Version 3.0.6 is now available with new features and improvements.",
-      "date": "2026-09-03T14:22:36.196Z",
       "tintColor": "#6156e2",
       "notify": true,
       "url": "https://github.com/creazy231/tools-for-autodarts",
