@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@600;700;800&display=block">
+<style>
+  /* Canvas: 1920 × 1080, Discord's landscape picture, laid out as the ones before it are.
+     The copy sits on the left. On the right, one visit: three darts in the treble 20,
+     the settings' trigger field with what it suggests for `t20_`, and what the visit
+     lights on a 48 × 16 matrix, the New Year's Eve pack's 180. The first, second and
+     third dart are pink, cyan and gold throughout, the colours of that 180's rockets. */
+  :root { --d1: #ff5fae; --d2: #3fd0ea; --d3: #ffc23d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    position: relative;
+    color: #fff;
+    font-family: "Manrope", system-ui, sans-serif;
+    background:
+      radial-gradient(90% 110% at 0% 0%, #3d86ff 0%, rgba(61,134,255,0) 55%),
+      linear-gradient(135deg, #0b55df 0%, #0c3f9e 46%, #05163f 100%);
+  }
+  #fireworks { position: absolute; left: 0; top: 0; }
+  /* Light behind the parts: the first dart's pink, the matrix's gold. */
+  .glow { position: absolute; border-radius: 50%; filter: blur(110px); }
+  .glow.pink { left: 820px; top: 150px; width: 520px; height: 420px; background: #ff3f9c; opacity: .22; }
+  .glow.gold { left: 960px; top: 660px; width: 860px; height: 340px; background: #ffb547; opacity: .22; }
+
+  .brand { position: absolute; left: 100px; top: 76px; display: flex; align-items: center; gap: 22px; }
+  .logo { width: 92px; height: 92px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 28px rgba(1, 8, 32, .35); }
+  .logo img { width: 66px; height: 66px; display: block; }
+  .brand span { font-family: "Bebas Neue", sans-serif; font-size: 46px; line-height: 1; letter-spacing: .02em; text-transform: uppercase; }
+
+  .copy { position: absolute; left: 100px; top: 232px; width: 660px; display: flex; flex-direction: column; align-items: flex-start; }
+  .kicker {
+    display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border-radius: 999px;
+    background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3);
+    font-size: 21px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .headline {
+    margin-top: 22px; width: 100%;
+    font-family: "Bebas Neue", sans-serif; font-weight: 400; text-transform: uppercase;
+    font-size: 158px; line-height: .9; letter-spacing: .01em; white-space: nowrap;
+    text-shadow: 0 6px 24px rgba(0,0,0,.3);
+  }
+  .sub { margin-top: 24px; font-size: 31px; line-height: 1.32; font-weight: 600; color: rgba(255,255,255,.9); text-wrap: balance; }
+  .points { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; list-style: none; }
+  .points li { display: flex; align-items: center; gap: 14px; font-size: 25px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .nowrap { white-space: nowrap; }
+  .points code { font-family: inherit; font-weight: 800; color: #ffd36e; }
+  /* Each point's bullet is a small burst in one of the pack's colours. */
+  .points i { flex: none; width: 24px; height: 24px; }
+  .points i svg { display: block; overflow: visible; }
+  .platforms { position: absolute; left: 100px; bottom: 70px; font-size: 22px; font-weight: 600; letter-spacing: .02em; color: rgba(255,255,255,.72); }
+
+  /* The right side spans 900 to 1820 px, 100 px from the edge as on the left. */
+  .label { display: block; font-family: "Bebas Neue", sans-serif; font-size: 26px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.66); white-space: nowrap; }
+  .part { position: absolute; display: flex; flex-direction: column; gap: 14px; }
+
+  /* The visit: a close-up of the board, three darts in the treble 20. */
+  .visit { left: 900px; top: 92px; }
+  .visit .frame { width: 360px; height: 420px; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.14), 0 26px 64px rgba(1,8,32,.58), 0 8px 20px rgba(1,8,32,.4); }
+  .visit svg { display: block; }
+
+  /* The trigger field and its suggestions, as the settings draw them (AppTokenInput.vue), larger. */
+  .field { left: 1290px; top: 92px; }
+  .card { width: 530px; height: 420px; padding: 18px; border-radius: 22px; background: #16181c; overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.12), 0 26px 64px rgba(1,8,32,.58), 0 8px 20px rgba(1,8,32,.4); }
+  .input { display: flex; align-items: center; height: 72px; padding: 0 20px; border-radius: 16px; background: #292c33; box-shadow: 0 0 0 4px rgb(11 85 223 / .75); font-size: 31px; font-weight: 600; }
+  .caret { width: 3px; height: 36px; margin-left: 3px; border-radius: 2px; background: #fff; }
+  .list { height: 320px; margin-top: 14px; padding: 6px; border-radius: 14px; background: rgb(255 255 255 / .04); list-style: none; -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 99%); mask-image: linear-gradient(180deg, #000 82%, transparent 99%); }
+  .list li { display: flex; align-items: baseline; gap: 14px; padding: 11px 14px; border-radius: 10px; }
+  .list li:first-child { background: rgb(255 255 255 / .08); }
+  .trigger { flex: none; font-size: 25px; font-weight: 700; line-height: 1.3; color: #f7f8fa; }
+  .trigger b { font-weight: 800; }
+  .trigger .d1 { color: var(--d1); }
+  .trigger .d2 { color: var(--d2); }
+  .trigger .d3 { color: var(--d3); }
+  .when { min-width: 0; font-size: 20px; font-weight: 600; line-height: 1.32; color: #a9adb6; }
+
+  /* WLED: the pack's 180 on a 48 × 16 matrix, drawn as the settings draw a preview, as wide as the row above. */
+  .wled { left: 900px; top: 588px; width: 920px; gap: 12px; }
+  .row-head { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 2px; }
+  /* A trigger, as the settings show it under an effect: a pill, the text face. */
+  .chip {
+    display: inline-flex; align-items: center; height: 34px; padding: 0 15px; border-radius: 999px;
+    background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22);
+    font-size: 19px; font-weight: 700; letter-spacing: .01em; color: #fff;
+  }
+  .plate { position: relative; }
+  .plate canvas { display: block; }
+  .plate .lit { position: absolute; left: 0; top: 0; }
+  .plate .bloom { position: absolute; left: -40px; top: -40px; filter: blur(10px); opacity: .85; mix-blend-mode: screen; pointer-events: none; }
+  .plate .panel { border-radius: 12px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.1), 0 26px 64px rgba(1, 8, 32, .58), 0 8px 20px rgba(1, 8, 32, .4); }
+</style>
+</head>
+<body>
+  <canvas id="fireworks" width="1920" height="1080"></canvas>
+  <div class="glow pink"></div>
+  <div class="glow gold"></div>
+
+  <div class="brand">
+    <div class="logo"><img src="img/icon-128.png" alt=""></div>
+    <span>Tools for Autodarts</span>
+  </div>
+
+  <div class="copy">
+    <div class="kicker">{{KICKER}}</div>
+    <div class="headline" id="headline">{{HEADLINE}}</div>
+    <div class="sub">{{SUB}}</div>
+    <ul class="points">{{POINTS}}</ul>
+  </div>
+  <div class="platforms">{{PLATFORMS}}</div>
+
+  <div class="part visit">
+    <span class="label">{{L_VISIT}}</span>
+    <div class="frame">
+      <svg id="board" width="360" height="420" viewBox="0 0 360 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="steel" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#59606d"/><stop offset=".32" stop-color="#f3f6fb"/><stop offset=".6" stop-color="#9aa2b0"/><stop offset="1" stop-color="#3b414c"/>
+          </linearGradient>
+          <linearGradient id="barrel" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#2d323b"/><stop offset=".28" stop-color="#d4dae5"/><stop offset=".52" stop-color="#858d9b"/><stop offset="1" stop-color="#1d2128"/>
+          </linearGradient>
+          <linearGradient id="shaft" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#10131a"/><stop offset=".35" stop-color="#6b7383"/><stop offset="1" stop-color="#0a0c11"/>
+          </linearGradient>
+          <radialGradient id="light" cx="50%" cy="50%" r="72%">
+            <stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/>
+          </radialGradient>
+          <filter id="shadow" x="-60%" y="-30%" width="240%" height="170%">
+            <feDropShadow dx="9" dy="12" stdDeviation="7" flood-color="#000" flood-opacity=".6"/>
+          </filter>
+          <filter id="hot" x="-60%" y="-160%" width="220%" height="420%"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <g id="wood"></g>
+        <rect width="360" height="420" fill="url(#light)"/>
+        <g id="darts"></g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="part field">
+    <span class="label">{{L_FIELD}}</span>
+    <div class="card">
+      <div class="input">{{TYPED}}<span class="caret"></span></div>
+      <ul class="list">{{SUGGESTIONS}}</ul>
+    </div>
+  </div>
+
+  <div class="part wled">
+    <div class="row-head"><span class="chip">{{PLATE_TRIGGER}}</span><span class="label">{{L_PLATE}}</span></div>
+    <div class="plate" id="plate"></div>
+  </div>
+
+<script>
+  // The headline's longest line fills the column, never more.
+  const h = document.getElementById("headline");
+  let size = parseFloat(getComputedStyle(h).fontSize);
+  while (h.scrollWidth > h.clientWidth && size > 90) { size -= 2; h.style.fontSize = size + "px"; }
+
+  // Everything random comes from one fixed seed, so every render is the same.
+  let seed = 37;
+  const random = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const PINK = [ 255, 95, 174 ], CYAN = [ 63, 208, 234 ], GOLD = [ 255, 194, 61 ], VIOLET = [ 176, 124, 255 ], GREEN = [ 74, 222, 128 ];
+  const rgba = ([ r, g, b ], a) => `rgba(${r} ${g} ${b} / ${a.toFixed(3)})`;
+  const mix = (colour, white) => colour.map(v => Math.round(v + (255 - v) * white));
+
+  // Fireworks behind everything: sparks thrown out from a centre, sinking a little
+  // on the way, each leaving a trail that is brightest at its head.
+  const sky = document.getElementById("fireworks").getContext("2d");
+  sky.globalCompositeOperation = "lighter";
+  function burst(cx, cy, radius, colour, strength) {
+    const halo = sky.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.15);
+    halo.addColorStop(0, rgba(colour, .30 * strength));
+    halo.addColorStop(.5, rgba(colour, .10 * strength));
+    halo.addColorStop(1, rgba(colour, 0));
+    sky.fillStyle = halo;
+    sky.beginPath(); sky.arc(cx, cy, radius * 1.15, 0, 2 * Math.PI); sky.fill();
+    for (const [ rays, reach ] of [ [ 40, 1 ], [ 26, .66 ], [ 14, .36 ] ]) {
+      const turn = random() * Math.PI;
+      for (let i = 0; i < rays; i++) {
+        const angle = turn + (i + (random() - .5) * .5) * 2 * Math.PI / rays;
+        const length = radius * reach * (.84 + random() * .22);
+        const at = way => [ cx + Math.cos(angle) * length * way, cy + Math.sin(angle) * length * way + radius * .13 * way * way ];
+        const STEPS = 16, FROM = .42;
+        for (let step = 0; step <= STEPS; step++) {
+          const way = FROM + (1 - FROM) * step / STEPS;
+          const [ x, y ] = at(way);
+          const glow = (step / STEPS) ** 1.7;
+          sky.fillStyle = rgba(mix(colour, .15 + glow * .35), strength * (.06 + .62 * glow));
+          sky.beginPath(); sky.arc(x, y, .7 + glow * radius * .0105, 0, 2 * Math.PI); sky.fill();
+        }
+        const [ x, y ] = at(1);
+        sky.fillStyle = rgba(mix(colour, .75), .8 * strength);
+        sky.beginPath(); sky.arc(x, y, .8 + radius * .008, 0, 2 * Math.PI); sky.fill();
+      }
+    }
+  }
+  burst(1842, 70, 236, GOLD, .8);
+  burst(900, 392, 172, CYAN, .6);
+  burst(1226, 12, 70, PINK, .6);
+  burst(1912, 436, 150, PINK, .66);
+  burst(712, 128, 112, VIOLET, .42);
+  burst(806, 1000, 124, GREEN, .36);
+  burst(1390, 1066, 150, VIOLET, .5);
+  for (let i = 0; i < 90; i++) {
+    const x = 640 + random() * 1280, y = random() * 1080;
+    sky.fillStyle = rgba([ 255, 255, 255 ], .08 + random() * .3);
+    sky.beginPath(); sky.arc(x, y, .6 + random() * 1.2, 0, 2 * Math.PI); sky.fill();
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  const make = (name, attributes, parent) => {
+    const element = document.createElementNS(NS, name);
+    for (const [ key, value ] of Object.entries(attributes)) element.setAttribute(key, value);
+    parent?.append(element);
+    return element;
+  };
+
+  // The points' bullets: eight rays, as the pack draws a burst.
+  [ PINK, CYAN, GOLD, VIOLET, GREEN ].forEach((colour, index) => {
+    const spot = document.querySelectorAll(".points i")[index];
+    const svg = make("svg", { width: 24, height: 24, viewBox: "-12 -12 24 24" }, spot);
+    for (let ray = 0; ray < 8; ray++) {
+      const long = ray % 2 === 0;
+      make("line", { x1: 0, y1: -4.4, x2: 0, y2: long ? -10.6 : -8, transform: `rotate(${ray * 45})`, stroke: rgba(long ? mix(colour, .25) : colour, 1), "stroke-width": long ? 2.8 : 2.4, "stroke-linecap": "round" }, svg);
+    }
+    make("circle", { r: 2.1, fill: "#fff" }, svg);
+  });
+
+  // The board, from a real one's measures in millimetres, its bull just under the frame.
+  const SCALE = 2.25, CX = 180, CY = 454;
+  const ORDER = [ 20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5 ];
+  const wood = document.getElementById("wood");
+  const point = (radius, degrees) => {
+    const a = (degrees - 90) * Math.PI / 180;
+    return [ CX + radius * SCALE * Math.cos(a), CY + radius * SCALE * Math.sin(a) ].map(v => v.toFixed(2)).join(" ");
+  };
+  const bed = (inner, outer, middle) => `M${point(inner, middle - 9)} L${point(outer, middle - 9)} A${outer * SCALE} ${outer * SCALE} 0 0 1 ${point(outer, middle + 9)} L${point(inner, middle + 9)} A${inner * SCALE} ${inner * SCALE} 0 0 0 ${point(inner, middle - 9)} Z`;
+  make("circle", { cx: CX, cy: CY, r: 226 * SCALE, fill: "#111215" }, wood);
+  ORDER.forEach((number, index) => {
+    const middle = index * 18, dark = index % 2 === 0;
+    const single = dark ? "#17181b" : "#eadcc3", ring = dark ? "#d8344a" : "#2f9a5c";
+    for (const [ inner, outer, fill ] of [ [ 15.9, 99, single ], [ 99, 107, ring ], [ 107, 162, single ], [ 162, 170, ring ] ]) {
+      make("path", { d: bed(inner, outer, middle), fill, stroke: "#aab0ba", "stroke-width": 1.1, "stroke-opacity": .75 }, wood);
+    }
+    const [ x, y ] = point(186, middle).split(" ");
+    const text = make("text", { x, y, transform: `rotate(${middle} ${x} ${y})`, "text-anchor": "middle", dy: 18, "font-family": "Bebas Neue", "font-size": 52, fill: "#eef1f6" }, wood);
+    text.textContent = number;
+  });
+  make("circle", { cx: CX, cy: CY, r: 15.9 * SCALE, fill: "#2f9a5c", stroke: "#aab0ba", "stroke-width": 1.1 }, wood);
+  // The treble 20 glows where it was hit.
+  make("path", { d: bed(97, 109, 0), fill: "#ffb547", opacity: .75, filter: "url(#hot)" }, wood);
+  make("path", { d: bed(99, 107, 0), fill: "#ff7a45", stroke: "#ffe2b8", "stroke-width": 1.6 }, wood);
+
+  // A dart: its tip on the treble 20, pointing away from the viewer, so it grows towards the flight.
+  const darts = document.getElementById("darts");
+  function dart(x, y, angle, colour, number) {
+    const g = make("g", { transform: `translate(${x} ${y}) rotate(${angle})`, filter: "url(#shadow)" }, darts);
+    make("path", { d: "M0 0 L2.4 34 H-2.4 Z", fill: "url(#steel)" }, g);
+    make("path", { d: "M-3.6 31 Q-7.4 36 -7.8 46 L-8.6 84 Q-8.4 92 -5.4 96 H5.4 Q8.4 92 8.6 84 L7.8 46 Q7.4 36 3.6 31 Z", fill: "url(#barrel)" }, g);
+    for (let ring = 0; ring < 9; ring++) make("line", { x1: -8.2, x2: 8.2, y1: 45 + ring * 5, y2: 45 + ring * 5, stroke: "#0b0d11", "stroke-opacity": .5, "stroke-width": 1.7 }, g);
+    make("rect", { x: -3.9, y: 95, width: 7.8, height: 42, rx: 2, fill: "url(#shaft)" }, g);
+    make("path", { d: "M0 112 L-31 134 L-35 172 L-24 192 L0 186 Z", fill: rgba(mix(colour, .22), 1) }, g);
+    make("path", { d: "M0 112 L31 134 L35 172 L24 192 L0 186 Z", fill: rgba(colour.map(v => Math.round(v * .82)), 1) }, g);
+    make("path", { d: "M0 108 L2.2 112 V188 L0 191 L-2.2 188 V112 Z", fill: rgba(colour.map(v => Math.round(v * .5)), 1) }, g);
+    const text = make("text", { x: 0, y: 172, "text-anchor": "middle", "font-family": "Bebas Neue", "font-size": 50, fill: "#fff", stroke: "rgba(8 12 28 / .78)", "stroke-width": 7, "stroke-linejoin": "round", "paint-order": "stroke" }, g);
+    text.textContent = number;
+  }
+  dart(160, 223, 23, PINK, 1);
+  dart(200, 224, -23, GOLD, 3);
+  dart(180, 219, 0, CYAN, 2);
+
+  // The matrix. The settings' preview draws an LED as a circle of 0.42 pitches on
+  // rgb(10 10 12), an LED that is off in rgb(30 30 34) (utils/led-canvas.ts); a lit
+  // one gets a lighter centre here, and the plate a blurred copy of its lit LEDs.
+  const LEDS = {{LEDS}};
+  const PITCH = 18.75, MARGIN = 10, RADIUS = 0.42 * PITCH, BLOOM = 40;
+  const rows = LEDS.length, cols = LEDS[0].length;
+  const width = cols * PITCH + 2 * MARGIN, height = rows * PITCH + 2 * MARGIN;
+  const box = document.getElementById("plate");
+  const panel = document.createElement("canvas");
+  panel.className = "panel";
+  panel.width = width; panel.height = height;
+  const lit = document.createElement("canvas");
+  lit.className = "lit";
+  lit.width = width; lit.height = height;
+  const bloom = document.createElement("canvas");
+  bloom.className = "bloom";
+  bloom.width = width + 2 * BLOOM; bloom.height = height + 2 * BLOOM;
+  const p = panel.getContext("2d"), l = lit.getContext("2d"), b = bloom.getContext("2d");
+  p.fillStyle = "rgb(10 10 12)";
+  p.beginPath(); p.roundRect(0, 0, width, height, 12); p.fill();
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const [ r, g, bl ] = LEDS[y][x];
+      const cx = MARGIN + (x + .5) * PITCH, cy = MARGIN + (y + .5) * PITCH;
+      if (Math.max(r, g, bl) <= 8) {
+        p.fillStyle = "rgb(30 30 34)";
+        p.beginPath(); p.arc(cx, cy, RADIUS, 0, 2 * Math.PI); p.fill();
+        continue;
+      }
+      const colour = `rgb(${r} ${g} ${bl})`;
+      const centre = `rgb(${Math.round(r + (255 - r) * .45)} ${Math.round(g + (255 - g) * .45)} ${Math.round(bl + (255 - bl) * .45)})`;
+      const fill = l.createRadialGradient(cx, cy - RADIUS * .15, 0, cx, cy, RADIUS);
+      fill.addColorStop(0, centre); fill.addColorStop(.6, colour); fill.addColorStop(1, colour);
+      l.fillStyle = fill;
+      l.beginPath(); l.arc(cx, cy, RADIUS, 0, 2 * Math.PI); l.fill();
+      b.fillStyle = colour;
+      b.beginPath(); b.arc(cx + BLOOM, cy + BLOOM, RADIUS * 1.25, 0, 2 * Math.PI); b.fill();
+    }
+  }
+  box.append(panel, lit, bloom);
+</script>
+</body>
+</html>

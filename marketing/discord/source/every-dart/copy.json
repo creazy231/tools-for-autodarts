@@ -1,0 +1,64 @@
+{
+  "platforms": "Chrome · Firefox · Safari",
+  "typed": "t20_",
+  "plate": {
+    "gif": "ad_xl_ny_180.gif",
+    "frame": 54,
+    "trigger": "180",
+    "pack": "newyear"
+  },
+  "variants": [
+    {
+      "name": "every-dart-en",
+      "lang": "en",
+      "kicker": "New in 3.7",
+      "headline": [ "Every dart", "counts" ],
+      "sub": "A trigger for every dart of the visit, suggested as you type",
+      "points": [
+        "First, second or third dart: `miss_3`",
+        "Two darts together: `s20_s20`",
+        "% stands for any dart: `%_%_d1`",
+        "The right call after a correction",
+        "New Year’s Eve pack for WLED"
+      ],
+      "labels": {
+        "visit": "First, second, third",
+        "field": "Suggestions as you type",
+        "plate": "WLED"
+      },
+      "suggestions": [
+        [ "t20_1", "Triple 20 as the first dart" ],
+        [ "t20_2", "Triple 20 as the second dart" ],
+        [ "t20_3", "Triple 20 as the third dart" ],
+        [ "t20_t20_t20", "A visit of T20, T20, T20, in that order" ],
+        [ "t20_t20_s20", "A visit of T20, T20, S20, in that order" ]
+      ]
+    },
+    {
+      "name": "every-dart-de",
+      "lang": "de",
+      "kicker": "Neu in 3.7",
+      "headline": [ "Jeder Dart", "zählt" ],
+      "sub": "Ein Trigger für jeden Dart der Aufnahme, vorgeschlagen beim Tippen",
+      "points": [
+        "Erster, zweiter oder dritter Dart: `miss_3`",
+        "Zwei Darts zusammen: `s20_s20`",
+        "% für einen beliebigen Dart: `%_%_d1`",
+        "Richtige Ansage nach einer Korrektur",
+        "Silvester-Paket für WLED"
+      ],
+      "labels": {
+        "visit": "Erster, zweiter, dritter",
+        "field": "Vorschläge beim Tippen",
+        "plate": "WLED"
+      },
+      "suggestions": [
+        [ "t20_1", "Triple 20 als erster Dart" ],
+        [ "t20_2", "Triple 20 als zweiter Dart" ],
+        [ "t20_3", "Triple 20 als dritter Dart" ],
+        [ "t20_t20_t20", "Eine Aufnahme mit T20, T20, T20 in dieser Reihenfolge" ],
+        [ "t20_t20_s20", "Eine Aufnahme mit T20, T20, S20 in dieser Reihenfolge" ]
+      ]
+    }
+  ]
+}

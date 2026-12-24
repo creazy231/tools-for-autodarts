@@ -8,9 +8,10 @@ They show the features people use every day rather than the newest ones: the mat
 on autodarts' own board and in its own colours.
 
 The screenshots for the App Store (the iPhone and Mac Safari apps) are in `app-store/`; see
-[App Store](#app-store-iphone-and-mac) below. Pictures announcing Teams, 3.4's WLED changes, 3.5
-and 3.6 on Discord are in `discord/`; see [Discord: Teams](#discord-teams), [Discord: WLED](#discord-wled),
-[Discord: WLED made simple](#discord-wled-made-simple) and [Discord: Make it personal](#discord-make-it-personal).
+[App Store](#app-store-iphone-and-mac) below. Pictures announcing Teams, 3.4's WLED changes, 3.5,
+3.6 and 3.7 on Discord are in `discord/`; see [Discord: Teams](#discord-teams), [Discord: WLED](#discord-wled),
+[Discord: WLED made simple](#discord-wled-made-simple), [Discord: Make it personal](#discord-make-it-personal)
+and [Discord: Every dart counts](#discord-every-dart-counts).
 
 ## What goes where
 
@@ -356,3 +357,44 @@ python3 marketing/discord/source/triggers/make.py finish marketing/discord
 The text is in `discord/source/triggers/copy.json`, the layout in
 `discord/source/triggers/template.html`. It needs a work-dir of its own and a network connection for
 the fonts, as the other three do.
+
+## Discord: Every dart counts
+
+`discord/` also holds one picture announcing 3.7, in English and German. Like the others, each is a
+1920×1080 PNG with no transparency and an sRGB profile, about 1.4 MB.
+
+| File | Kicker | Headline |
+|---|---|---|
+| `discord/every-dart-en.png` | New in 3.7 | Every dart counts |
+| `discord/every-dart-de.png` | Neu in 3.7 | Jeder Dart zählt |
+
+Under the headline: "A trigger for every dart of the visit, suggested as you type" ("Ein Trigger für
+jeden Dart der Aufnahme, vorgeschlagen beim Tippen"), then five points: a dart's place in the visit,
+two darts together, `%` for any dart, the right call after a correction, and the New Year's Eve pack.
+
+### How they were made
+
+There is no screenshot in this one either. The right side is one visit of three treble 20s, in three
+parts. The first, second and third dart are pink, cyan and gold throughout, the colours of the rockets
+in the pack's 180:
+
+- The board: a close-up drawn in SVG from a real board's measures, with no maker's name on it, and three
+  numbered darts in the treble 20.
+- The trigger field, drawn as the settings draw it: `t20_` typed, and under it what the field suggests
+  for that, word for word and in its order, the same in all four features. The lines are in `copy.json`
+  and come from `utils/trigger-suggestions.ts` and `locales/*/triggers.ts`.
+- The matrix: frame 54 of the New Year's Eve pack's `ad_xl_ny_180.gif` (48 × 16), which plays on `180` and
+  on `t20_t20_t20`, the fourth suggestion. Its label has the pack's name in the picture's language (from
+  `public/wled-packs/index.json`) and its size.
+
+The fireworks behind them come from a fixed seed, so every render is the same.
+
+```bash
+python3 marketing/discord/source/every-dart/make.py prepare <work-dir>
+node marketing/discord/source/render.mjs <work-dir> marketing/discord
+python3 marketing/discord/source/every-dart/make.py finish marketing/discord
+```
+
+The text is in `discord/source/every-dart/copy.json`, the layout in
+`discord/source/every-dart/template.html`. It needs a work-dir of its own and a network connection for
+the fonts, as the other four do.
