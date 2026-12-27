@@ -49,3 +49,26 @@ export function largestFitting(wanted: number, fits: (size: number) => boolean):
   }
   return SIZE_DEFAULT + fitting * SIZE_STEP;
 }
+
+/**
+ * The checkout suggestion: the site's own route for the darts still to come,
+ * drawn in the slots after the ones thrown. Its size is a percentage of the
+ * site's own, its colour a hex colour, or empty for the site's green.
+ */
+export const SUGGESTION_SIZE_DEFAULT = 100;
+/** The largest suggestion size the settings offer: twice the site's, which the bar's 72 px cells still hold. */
+export const SUGGESTION_SIZE_MAX = 200;
+export const SUGGESTION_SIZE_STEP = 10;
+/** What the colour field shows while the site's own colour is kept: the site's green, near enough. */
+export const SUGGESTION_COLOR_SHOWN = "#3fdc94";
+
+/** A saved suggestion size as one that can be drawn: a number from 100 to {@link SUGGESTION_SIZE_MAX}. Anything that isn't a number is 100. */
+export function suggestionSizeOf(raw: unknown): number {
+  if (typeof raw !== "number" || !Number.isFinite(raw)) return SUGGESTION_SIZE_DEFAULT;
+  return Math.min(SUGGESTION_SIZE_MAX, Math.max(SUGGESTION_SIZE_DEFAULT, raw));
+}
+
+/** A saved suggestion colour as one that can be drawn: `#rrggbb`, or empty for the site's own. */
+export function suggestionColorOf(raw: unknown): string {
+  return typeof raw === "string" && /^#[0-9a-f]{6}$/i.test(raw) ? raw : "";
+}

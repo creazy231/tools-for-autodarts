@@ -22,6 +22,43 @@
             />
           </OptionRow>
         </section>
+
+        <section class="mt-6">
+          <h3 class="adt-section-title">
+            {{ t("enhancedScoringDisplay.sections.suggestion") }}
+          </h3>
+          <OptionRow :description="t('enhancedScoringDisplay.suggestionSize.description')" :title="t('enhancedScoringDisplay.suggestionSize.title')">
+            <AppNumberInput
+              v-model="suggestionSize"
+              :max="SUGGESTION_SIZE_MAX"
+              :min="SUGGESTION_SIZE_DEFAULT"
+              :step="SUGGESTION_SIZE_STEP"
+              :label="t('enhancedScoringDisplay.suggestionSize.title')"
+              unit="%"
+            />
+          </OptionRow>
+          <OptionRow :description="t('enhancedScoringDisplay.suggestionColor.description')" :title="t('enhancedScoringDisplay.suggestionColor.title')">
+            <div class="flex items-center gap-3">
+              <button
+                @click="suggestionColor = ''"
+                v-if="suggestionColor"
+                :aria-label="t('enhancedScoringDisplay.suggestionColor.reset')"
+                :title="t('enhancedScoringDisplay.suggestionColor.reset')"
+                class="adt-icon-btn"
+                type="button"
+              >
+                <span class="icon-[material-symbols--restart-alt-rounded]" />
+              </button>
+              <input
+                @input="suggestionColor = ($event.target as HTMLInputElement).value"
+                :value="suggestionColor || SUGGESTION_COLOR_SHOWN"
+                :aria-label="t('enhancedScoringDisplay.suggestionColor.title')"
+                class="adt-color-input size-9 shrink-0"
+                type="color"
+              >
+            </div>
+          </OptionRow>
+        </section>
       </div>
     </div>
   </template>
@@ -70,7 +107,18 @@ import AppTrans from "../AppTrans.vue";
 
 import OptionRow from "./Library/OptionRow.vue";
 
-import { SIZE_DEFAULT, SIZE_MAX, SIZE_STEP, sizeOf } from "@/utils/enhanced-scoring-display";
+import {
+  SIZE_DEFAULT,
+  SIZE_MAX,
+  SIZE_STEP,
+  SUGGESTION_COLOR_SHOWN,
+  SUGGESTION_SIZE_DEFAULT,
+  SUGGESTION_SIZE_MAX,
+  SUGGESTION_SIZE_STEP,
+  sizeOf,
+  suggestionColorOf,
+  suggestionSizeOf,
+} from "@/utils/enhanced-scoring-display";
 
 const emit = defineEmits([ "toggle" ]);
 const { t } = useI18n();
@@ -86,6 +134,22 @@ const size = computed({
   get: () => sizeOf(config.value?.enhancedScoringDisplay.size),
   set: (value: number) => {
     if (config.value) config.value.enhancedScoringDisplay.size = value;
+  },
+});
+
+/** The suggestion's size, as {@link size}: a config from before there was one shows the site's own. */
+const suggestionSize = computed({
+  get: () => suggestionSizeOf(config.value?.enhancedScoringDisplay.suggestionSize),
+  set: (value: number) => {
+    if (config.value) config.value.enhancedScoringDisplay.suggestionSize = value;
+  },
+});
+
+/** The suggestion's colour, or empty while it keeps the site's own green. */
+const suggestionColor = computed({
+  get: () => suggestionColorOf(config.value?.enhancedScoringDisplay.suggestionColor),
+  set: (value: string) => {
+    if (config.value) config.value.enhancedScoringDisplay.suggestionColor = value;
   },
 });
 
