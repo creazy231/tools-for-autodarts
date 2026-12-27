@@ -6,7 +6,7 @@ import type { GameMode } from "@/utils/game-modes";
 
 import { defaultColors, normalizeColors } from "@/utils/colors";
 import { renameSettings } from "@/utils/config-renames";
-import { SIZE_DEFAULT as ENHANCED_SCORING_DISPLAY_SIZE } from "@/utils/enhanced-scoring-display";
+import { SIZE_DEFAULT as ENHANCED_SCORING_DISPLAY_SIZE, SUGGESTION_SIZE_DEFAULT as ENHANCED_SCORING_DISPLAY_SUGGESTION_SIZE } from "@/utils/enhanced-scoring-display";
 import { defaultInstantReplay, normalizeInstantReplay } from "@/utils/instant-replay";
 import { type LineupStore, type SavedTeam, type ShiftStore, normalizeTeams, withOnlineTeams } from "@/utils/teams";
 
@@ -304,6 +304,10 @@ export interface IConfig {
     enabled: boolean;
     /** How large the score bar draws the darts' points and the total, in percent: 100 is the standard size (utils/enhanced-scoring-display.ts). */
     size: number;
+    /** How large the checkout suggestion is drawn, in percent of the site's own size. */
+    suggestionSize: number;
+    /** The checkout suggestion's colour, `#rrggbb`, or empty for the site's own green. */
+    suggestionColor: string;
   };
   instantReplay: {
     enabled: boolean;
@@ -734,6 +738,8 @@ export const defaultConfig: IConfig = {
   enhancedScoringDisplay: {
     enabled: false,
     size: ENHANCED_SCORING_DISPLAY_SIZE,
+    suggestionSize: ENHANCED_SCORING_DISPLAY_SUGGESTION_SIZE,
+    suggestionColor: "",
   },
   instantReplay: defaultInstantReplay(),
   animations: {
@@ -963,7 +969,7 @@ export const defaultConfig: IConfig = {
  * Migrations run once, as soon as this item is defined, and `getValue` waits
  * for them, so no caller has to know about them.
  */
-const CONFIG_VERSION = 21;
+const CONFIG_VERSION = 22;
 
 export const AutodartsToolsConfig: WxtStorageItem<IConfig, any> = storage.defineItem(
   "local:config-2-0-0",
@@ -977,6 +983,20 @@ export const AutodartsToolsConfig: WxtStorageItem<IConfig, any> = storage.define
      * current type at all — so these are typed loosely on purpose.
      */
     migrations: {
+      /**
+       * Enhanced Scoring Display can restyle the checkout suggestion now.
+       * Saved configs keep the site's own look: its size and its green.
+       */
+      22: (config: any) => ({
+        ...config,
+        enhancedScoringDisplay: {
+          ...defaultConfig.enhancedScoringDisplay,
+          ...config.enhancedScoringDisplay,
+          suggestionSize: config.enhancedScoringDisplay?.suggestionSize ?? defaultConfig.enhancedScoringDisplay.suggestionSize,
+          suggestionColor: config.enhancedScoringDisplay?.suggestionColor ?? defaultConfig.enhancedScoringDisplay.suggestionColor,
+        },
+      }),
+
       /**
        * A combination names the single bull `s25` now, not `25`
        * (renameTrigger in utils/config-renames.ts). Migration 20 carries that

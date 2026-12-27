@@ -817,6 +817,21 @@ export const SELECTORS = {
      * from the total, which is a sibling of the group rather than of them.
      */
     dartSlots: [ "main div.justify-evenly > div.max-w-25" ],
+    /**
+     * The checkout route's text, wherever the site draws it: the chips on the
+     * thrower's card and, in some layouts, the score bar's open slots. The
+     * site colours it with this class, as gradient text (seen 19 December 2026).
+     */
+    checkoutSuggestion: [ "main .text-checkout-suggestion" ],
+    /** A chip of the route on the thrower's card: `h-8 rounded-lg bg-black-70 … text-xl`, in the card's `left-3` column. */
+    checkoutChip: [ "main div[class*='bg-raspberry'] div.left-3 > div:has(> .text-checkout-suggestion)" ],
+    /**
+     * The card's padded box that holds the chips' column, while it shows a
+     * route, which may be the card that carries the gradient itself. Both of
+     * these are the thrower's card only: the others show the
+     * route too, at a size their smaller cards have room for.
+     */
+    checkoutChipsCard: [ "main div.relative:has(> div.left-3 .text-checkout-suggestion):is([class*='bg-raspberry'], [class*='bg-raspberry'] *)" ],
     /** The turn total, the slot after the three darts. */
     turnTotal: [ "main div.rounded-2xl > div.max-w-25" ],
 
