@@ -28,6 +28,13 @@ export default {
    * `address`, `from` and `to` are addresses as people type them, such as 192.168.0.69.
    */
   device: {
+    // Which of the strip's segments the effects play on: WLED's own word for a part of the LEDs.
+    segments: {
+      label: "Segments",
+      unnamed: "Segment {n}",
+      hintPicked: "Effects play on the segments checked here only. The others stay as they are. Effects on a WLED preset, and ones whose link or JSON names its own segments, are not held to it.",
+      hintNone: "None checked: effects play on the segments checked in your WLED.",
+    },
     intro: "Type its address once: new effects, the starter set and the animation packs use it.",
     label: "Address",
     /** The button beside the field: the lights flash for a moment, then show what they showed. */
@@ -58,6 +65,10 @@ export default {
   onlyOnce: {
     title: "Don't restart a running effect",
     description: "An effect that is already showing isn't sent again, so the lights don't start over.",
+  },
+  brightness: {
+    title: "Brightness in the game",
+    description: "The brightness of every effect that has none of its own, so the light on the board stays the same from effect to effect: a change of light can read to the board's cameras as a takeout. An effect's dialog can set another one, for a win say; a URL effect stays as typed.",
   },
   keepTurnEffect: {
     title: "Keep the player's effect between darts",
@@ -156,6 +167,8 @@ export default {
      * next effect takes over (dialog.length). `n` is its seconds, written as in English (3.1).
      */
     length: "at least {n} s",
+    /** After those, for an effect with a brightness of its own (dialog.brightness): `n` is its percent. */
+    brightness: "Brightness {n} %",
   },
   /** The Add menu and, for the same two labels, the empty list's buttons. */
   add: {
@@ -228,6 +241,7 @@ export default {
       duration: "Line \"{line}\": a duration is written d: and a number of seconds, such as d:5",
       /** A length is how long an effect plays at least, one run of its animation (dialog.length). */
       length: "Line \"{line}\": a length is written l: and a number of seconds, such as l:3.1",
+      brightness: "Line \"{line}\": a brightness is written b: and a whole percentage up to 100, such as b:40",
     },
     imported: { one: "{count} effect imported", other: "{count} effects imported" },
   },
@@ -253,6 +267,13 @@ export default {
      */
     length: "Plays at least",
     lengthHint: "0 lets the next effect start at once. Otherwise the next one waits until this one has played this long, such as one run of its animation.",
+    /**
+     * The field after the length, in percent: the effect's own brightness, in place of the Options' one
+     * (brightness.title). The second hint shows while that one is switched off.
+     */
+    brightness: "Brightness",
+    brightnessHint: "0 takes the brightness set under Options, now {n} %.",
+    brightnessHintOff: "0 sends none, so the light stays as bright as the effect before. For a fixed one, switch on Brightness in the game under Options.",
   },
   /** The four kinds of effect: the options of the type picker, and a line under it for the one picked. */
   type: {
@@ -283,7 +304,7 @@ export default {
   /**
    * A Colour & effect's fields (components/Settings/Wled/LookFields.vue). The effects and palettes are the WLED's own,
    * shown by the names it gives them, in English, as in WLED; these are Tools' words around them. There is no
-   * brightness: WLED's is one for every effect, so a darker colour dims a look.
+   * brightness among them: it is a field of the dialog (dialog.brightness), for presets too.
    */
   look: {
     effect: "Effect",

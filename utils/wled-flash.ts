@@ -2,7 +2,7 @@ import type { IWled } from "@/utils/storage";
 import type { SendOutcome } from "@/utils/wled-send";
 
 import { WledType } from "@/utils/storage";
-import { type WledRequest, wledRequest } from "@/utils/wled-request";
+import { type WledDefaults, type WledRequest, wledRequest } from "@/utils/wled-request";
 
 /**
  * The settings' Test: a short, plainly visible flash on the user's WLED, sent
@@ -80,11 +80,12 @@ export function restoreState(before: Record<string, unknown>): string | undefine
  * didn't arrive ends it there, with why; one that did is shown for FLASH_MS,
  * and then what `restoreState` makes of the state is sent, when it makes
  * something. A state that couldn't be read leaves the flash showing: nothing is
- * known to put back.
+ * known to put back. The flash shows on the segments the effects are kept to
+ * (`segments`), when there are any.
  */
-export async function flashDevice(origin: string, deps: FlashDeps): Promise<FlashResult> {
+export async function flashDevice(origin: string, deps: FlashDeps, segments?: WledDefaults["segments"]): Promise<FlashResult> {
   const before = await deps.readState(origin);
-  const flashed = await deps.send(stateRequest(origin, FLASH_STATE));
+  const flashed = await deps.send(stateRequest(origin, FLASH_STATE, segments));
   if (!flashed.ok) return { ok: false, error: flashed.error };
   await deps.wait(FLASH_MS);
   const back = before && restoreState(before);
@@ -94,9 +95,9 @@ export async function flashDevice(origin: string, deps: FlashDeps): Promise<Flas
 }
 
 /** `json` as a JSON API effect on the device's state would send it: the flash and what follows it travel as effects do. */
-function stateRequest(origin: string, json: string): WledRequest {
+function stateRequest(origin: string, json: string, segments?: WledDefaults["segments"]): WledRequest {
   const effect: IWled = { name: "", type: WledType.API, url: `${origin}${STATE_PATH}`, preset: "0", json_api: json, enabled: true, triggers: [] };
-  return wledRequest(effect, "");
+  return wledRequest(effect, "", { segments });
 }
 
 /** Whether `value` is the number of a preset or a playlist: a whole number above 0, as WLED reports -1 for none. */

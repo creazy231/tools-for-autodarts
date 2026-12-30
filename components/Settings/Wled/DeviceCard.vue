@@ -42,6 +42,30 @@
       {{ statusText }}
     </p>
 
+    <!-- A strip that is one segment has nothing to pick from. -->
+    <div v-if="segments.length > 1" class="mt-5">
+      <p id="wled-segments-label" class="adt-field-label">
+        {{ t("wled.device.segments.label") }}
+      </p>
+      <div aria-labelledby="wled-segments-label" class="flex flex-wrap gap-2" role="group">
+        <button
+          @click="toggleSegment(segment.id)"
+          v-for="segment in segments"
+          :key="segment.id"
+          :aria-pressed="pickedSegments.includes(segment.id)"
+          class="flex items-center gap-2 rounded-[var(--ad-radius-xl)] border px-4 py-2 text-sm font-semibold transition-colors"
+          :class="pickedSegments.includes(segment.id) ? 'border-[var(--ad-green-500)] text-[var(--ad-text-primary)]' : 'border-white/20 text-[var(--ad-text-muted)] hover:border-white/40'"
+          type="button"
+        >
+          <span aria-hidden="true" :class="pickedSegments.includes(segment.id) ? 'icon-[material-symbols--check-box-rounded] text-[var(--ad-green-500)]' : 'icon-[material-symbols--check-box-outline-blank]'" class="text-lg" />
+          {{ segment.name || t("wled.device.segments.unnamed", { n: segment.id }) }}
+        </button>
+      </div>
+      <p class="adt-field-hint">
+        {{ pickedSegments.length ? t("wled.device.segments.hintPicked") : t("wled.device.segments.hintNone") }}
+      </p>
+    </div>
+
     <AppAlert v-if="tested" class="mt-3" compact :variant="tested.ok ? 'success' : 'error'">
       {{ tested.ok ? t("wled.device.sent") : t("wled.device.notSent") }}
     </AppAlert>
@@ -73,7 +97,7 @@ import type { DeviceDot } from "@/utils/wled-panel";
 import { sendWledRequest } from "@/entrypoints/match.content/wled";
 import { isLocalAddress, localNetworkPermission } from "@/utils/local-network";
 import { effectsAt, hostOf, moveEffects, usualAddress } from "@/utils/wled-address";
-import { wledDevices } from "@/utils/wled-device";
+import { type WledSegment, segmentsIn, wledDevices } from "@/utils/wled-device";
 import { nextDevice } from "@/utils/wled-device-card";
 import { flashDevice } from "@/utils/wled-flash";
 import { probeDevice } from "@/utils/wled-pack-catalog";
@@ -107,6 +131,8 @@ const { notification, showNotification, hideNotification } = useNotification();
 const draft = ref<string>();
 const probe = ref<{ state: "idle" } | { state: "reading" } | { state: "found"; device: DeviceSummary } | { state: "failed"; reason: "unreachable" | "not-wled" }>({ state: "idle" });
 const testing = ref(false);
+/** The segments of the WLED at the address shown, once it has answered. */
+const segments = ref<WledSegment[]>([]);
 /** How the last Test at the address shown went. */
 const tested = ref<FlashResult>();
 const permission = ref<LocalNetworkState>("unknown");
@@ -146,6 +172,12 @@ const permissionText = computed(() => {
   if (permission.value === "prompt") return t("wled.device.permissionPrompt");
   return "";
 });
+/** The segments the effects are kept to on the WLED shown, of those it has. */
+const pickedSegments = computed(() => {
+  const stored = config.value?.wledFx.segments;
+  if (!stored || stored.device !== origin.value) return [];
+  return segments.value.map(segment => segment.id).filter(id => stored.ids.includes(id));
+});
 /** The effects a move would take from the address before to the one stored, while those are two devices. */
 const offer = computed(() => {
   const from = moveFrom.value;
@@ -167,6 +199,7 @@ watch(origin, (now) => {
   probing++;
   probe.value = now ? { state: "reading" } : { state: "idle" };
   tested.value = undefined;
+  segments.value = [];
 });
 
 watchDebounced(origin, () => tryAddress(), { debounce: PROBE_DEBOUNCE_MS });
@@ -224,6 +257,18 @@ async function tryAddress() {
   const read = await probeDevice(target);
   if (mine !== probing) return;
   probe.value = read.ok ? { state: "found", device: read.device } : { state: "failed", reason: read.reason };
+  if (!read.ok) return;
+  const state = await wledDevices.readState(target);
+  if (mine === probing) segments.value = segmentsIn(state);
+}
+
+/** Keeps the effects to a segment, or no longer. With none left, WLED's own selection counts again. */
+function toggleSegment(id: number) {
+  const fx = config.value?.wledFx;
+  if (!fx || !origin.value) return;
+  const ids = pickedSegments.value.includes(id) ? pickedSegments.value.filter(other => other !== id) : [ ...pickedSegments.value, id ];
+  if (ids.length) fx.segments = { device: origin.value, ids };
+  else delete fx.segments;
 }
 
 /** Flashes the WLED at the address shown, then puts back what it showed (flashDevice), and says how it went. */
@@ -233,7 +278,7 @@ async function test() {
   testing.value = true;
   tested.value = undefined;
   try {
-    const result = await flashDevice(target, FLASH_DEPS);
+    const result = await flashDevice(target, FLASH_DEPS, toRaw(config.value?.wledFx.segments));
     // Said only for the address it was sent to.
     if (origin.value === target) tested.value = result;
   } finally {

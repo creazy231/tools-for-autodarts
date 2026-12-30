@@ -387,8 +387,8 @@ export function packEffects(variant: Pick<PackVariant, "effects">, slots: Readon
 }
 
 /**
- * A pack set's effects after an update: the pack's, each keeping the on/off of
- * the effect of its name, then every other effect the set held, such as the
+ * A pack set's effects after an update: the pack's, each keeping the on/off
+ * and the brightness of the effect of its name, then every other effect the set held, such as the
  * user's own, in their order.
  */
 export function mergePackEffects(current: readonly IWled[], fresh: readonly IWled[]): IWled[] {
@@ -396,7 +396,10 @@ export function mergePackEffects(current: readonly IWled[], fresh: readonly IWle
   for (const effect of current) if (!before.has(effect.name)) before.set(effect.name, effect);
   const names = new Set(fresh.map(effect => effect.name));
   return [
-    ...fresh.map(effect => ({ ...effect, enabled: before.get(effect.name)?.enabled ?? effect.enabled })),
+    ...fresh.map((effect) => {
+      const { enabled = effect.enabled, brightness } = before.get(effect.name) ?? {};
+      return { ...effect, enabled, ...(brightness !== undefined && { brightness }) };
+    }),
     ...current.filter(effect => !names.has(effect.name)),
   ];
 }

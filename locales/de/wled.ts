@@ -15,6 +15,13 @@ export default {
     deviceWarn: "bitte prüfen",
   },
   device: {
+    // Which of the strip's segments the effects play on: WLED's own word for a part of the LEDs.
+    segments: {
+      label: "Segmente",
+      unnamed: "Segment {n}",
+      hintPicked: "Effekte laufen nur auf den hier angehakten Segmenten, die anderen bleiben, wie sie sind. Das gilt nicht für WLED-Presets und für Effekte, deren Link oder JSON selbst Segmente nennt.",
+      hintNone: "Keins angehakt: Effekte laufen auf den Segmenten, die in deinem WLED angehakt sind.",
+    },
     intro: "Gib seine Adresse einmal ein: Neue Effekte, das Starter-Set und die Animationspakete nutzen sie.",
     label: "Adresse",
     // The same word as the English and a word of the language, as the effect dialog's Test.
@@ -37,6 +44,10 @@ export default {
   onlyOnce: {
     title: "Laufenden Effekt nicht neu starten",
     description: "Ein Effekt, der schon läuft, wird nicht noch einmal gesendet, damit die Lichter nicht von vorn beginnen.",
+  },
+  brightness: {
+    title: "Helligkeit im Spiel",
+    description: "Die Helligkeit für jeden Effekt, der keine eigene hat, damit das Licht am Board von Effekt zu Effekt gleich bleibt: Ein Lichtwechsel kann für die Kameras des Boards wie ein Takeout aussehen. Im Dialog eines Effekts kannst du eine andere einstellen, etwa für einen Sieg; ein URL-Effekt bleibt, wie du ihn eingetippt hast.",
   },
   keepTurnEffect: {
     title: "Effekt des Spielers zwischen den Darts halten",
@@ -111,6 +122,7 @@ export default {
     duration: "{n} s",
     // As the dialog's field says it (dialog.length: Läuft mindestens).
     length: "mindestens {n} s",
+    brightness: "Helligkeit {n} %",
   },
   add: {
     packs: {
@@ -171,6 +183,7 @@ export default {
       url: "Zeile „{line}“: Die URL muss mit http:// oder https:// beginnen",
       duration: "Zeile „{line}“: Eine Dauer schreibst du als d: gefolgt von den Sekunden, zum Beispiel d:5",
       length: "Zeile „{line}“: Eine Länge schreibst du als l: gefolgt von den Sekunden, zum Beispiel l:3.1",
+      brightness: "Zeile „{line}“: Eine Helligkeit schreibst du als b: gefolgt von ganzen Prozent bis 100, zum Beispiel b:40",
     },
     imported: { one: "{count} Effekt importiert", other: "{count} Effekte importiert" },
   },
@@ -190,6 +203,9 @@ export default {
     // An animation runs (läuft), as the Dauer's hint says the effect does; a run of it is a Durchlauf.
     length: "Läuft mindestens",
     lengthHint: "Bei 0 startet der nächste Effekt sofort. Sonst wartet er, bis dieser so lange gelaufen ist, etwa einen Durchlauf seiner Animation.",
+    brightness: "Helligkeit",
+    brightnessHint: "Bei 0 gilt die Helligkeit aus den Optionen, zurzeit {n} %.",
+    brightnessHintOff: "Bei 0 wird keine gesendet, das Licht bleibt also so hell wie beim Effekt davor. Für eine feste schalte unter Optionen „Helligkeit im Spiel“ ein.",
   },
   type: {
     options: {

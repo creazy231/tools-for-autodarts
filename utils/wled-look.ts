@@ -78,7 +78,7 @@ export function lookState(look: IWledLook): string {
  * `length` are kept when positive, as none means until the next effect and no
  * hold. An address that names no device leaves `url` empty.
  */
-export function lookEffect(look: IWledLook, address: string, base: { name: string; triggers: string[]; enabled?: boolean; duration?: number; length?: number }): IWled {
+export function lookEffect(look: IWledLook, address: string, base: { name: string; triggers: string[]; enabled?: boolean; duration?: number; length?: number; brightness?: number }): IWled {
   const own = copyLook(look);
   const origin = deviceOrigin(address);
   return {
@@ -91,6 +91,7 @@ export function lookEffect(look: IWledLook, address: string, base: { name: strin
     triggers: [ ...base.triggers ],
     ...((base.duration ?? 0) > 0 && { duration: base.duration }),
     ...((base.length ?? 0) > 0 && { length: base.length }),
+    ...((base.brightness ?? 0) > 0 && { brightness: base.brightness }),
     look: own,
   };
 }
