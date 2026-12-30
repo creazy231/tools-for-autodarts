@@ -1,8 +1,8 @@
 <template>
   <!--
     A Colour & effect's fields (utils/wled-look.ts): one of the WLED's own effects and its colour, and for any effect
-    but Solid its palette, speed and intensity. No brightness: WLED's is one for every effect, so a look's would stay
-    for every effect after it, and a darker colour dims a look instead; one a look was stored with stays as it is. The
+    but Solid its palette, speed and intensity. No brightness: the effect's own is a field of the dialog, for
+    presets too; one a look was stored with stays as it is. The
     lists are the device's, read through the background as its previews are; a device that can't be read offers the
     effects every WLED has.
   -->

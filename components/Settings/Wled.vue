@@ -221,6 +221,27 @@
           >
             <AppToggle @update:model-value="config.wledFx.keepTurnEffect = $event" :model-value="config.wledFx.keepTurnEffect ?? false" size="sm" />
           </OptionRow>
+          <OptionRow
+            :description="t('wled.brightness.description')"
+            :title="t('wled.brightness.title')"
+          >
+            <div class="flex items-center gap-3">
+              <AppNumberInput
+                v-if="config.wledFx.brightness !== undefined"
+                v-model="config.wledFx.brightness"
+                :label="t('wled.brightness.title')"
+                :max="100"
+                :min="1"
+                :step="5"
+                unit="%"
+              />
+              <AppToggle
+                @update:model-value="config.wledFx.brightness = $event ? BRIGHTNESS_START : undefined"
+                :model-value="config.wledFx.brightness !== undefined"
+                size="sm"
+              />
+            </div>
+          </OptionRow>
           <OptionRow :description="t('wled.gameModes.description')" :title="t('gameModes.title')">
             <GameModesField v-model="config.wledFx.disabledGameModes" :intro="t('wled.gameModes.intro')" feature="wledFx" />
           </OptionRow>
@@ -375,6 +396,16 @@
               {{ t("wled.dialog.lengthHint") }}
             </p>
           </div>
+          <!-- A link is sent as typed, so it has no brightness of its own. -->
+          <div v-if="newEffect.kind !== WledType.URL">
+            <p class="adt-field-label">
+              {{ t("wled.dialog.brightness") }}
+            </p>
+            <AppNumberInput v-model="newEffect.brightness" :label="t('wled.dialog.brightness')" :max="100" :min="0" :step="5" unit="%" />
+            <p class="adt-field-hint">
+              {{ config?.wledFx.brightness === undefined ? t("wled.dialog.brightnessHintOff") : t("wled.dialog.brightnessHint", { n: config.wledFx.brightness }) }}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -504,6 +535,7 @@ import { wledDevices } from "@/utils/wled-device";
 import { effectDraftOf, newEffectDraft, rgbToHex, savedEffect, switchedEffectDraft } from "@/utils/wled-dialog";
 import { MAX_DURATION_S, durationMs } from "@/utils/wled-duration";
 import { MAX_LENGTH_S, lengthMs } from "@/utils/wled-hold";
+import { wledBrightness } from "@/utils/wled-request";
 import { lookOf } from "@/utils/wled-look";
 import { RESTING_TRIGGER, hasRestingLight, triggerList } from "@/utils/wled-moments";
 import { loadPackIndex } from "@/utils/wled-pack-catalog";
@@ -544,6 +576,9 @@ const TYPE_ICONS: Record<WledType, string> = {
   [WledType.URL]: "icon-[material-symbols--link-rounded]",
   [WledType.API]: "icon-[material-symbols--data-object-rounded]",
 };
+
+/** Where *Brightness in the game* starts when it is switched on: dim enough for most boards' cameras to take no notice. */
+const BRIGHTNESS_START = 40;
 
 /** The prefix of the ids AppTabs gives its tabs (`<prefix>-tab-<index>`) and points them at (`<prefix>-panel-<index>`). */
 const TAB_ID_PREFIX = "wled";
@@ -594,9 +629,9 @@ const csvData = ref("");
 const csvError = ref<{ key: MessageKey; params: Params } | null>(null);
 // The form of a line as it is typed: its type names are what a line is read by, so it is the same in every language.
 const csvImportPlaceholder = ref(
-  "[name];URL;[url];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]\n"
-  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]\n"
-  + "[name];API;[api_url];[json];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]]",
+  "[name];URL;[url];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]][;b:[percent]]\n"
+  + "[name];PRESET;[url];[preset_id];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]][;b:[percent]]\n"
+  + "[name];API;[api_url];[json];[trigger][;[trigger]...][;d:[seconds]][;l:[seconds]][;b:[percent]]",
 );
 
 // Delete all modal
@@ -774,11 +809,12 @@ watchDebounced(() => [ newEffect.value.kind, newEffect.value.url, newEffect.valu
   draftTarget.value = draftPreview(newEffect.value);
 }, { debounce: 400 });
 
-/** A row's line: what the effect plays, then how long for when it has a duration, and how long at least when it has a length. */
+/** A row's line: what the effect plays, then how long for when it has a duration, how long at least when it has a length, and its own brightness. */
 function describe(effect: IWled, look: IWledLook | undefined): string {
   const parts = [ played(effect, look) ];
   if (durationMs(effect) > 0) parts.push(t("wled.list.duration", { n: effect.duration ?? 0 }));
   if (lengthMs(effect) > 0) parts.push(t("wled.list.length", { n: effect.length ?? 0 }));
+  if (effect.type !== WledType.URL && wledBrightness(effect.brightness)) parts.push(t("wled.list.brightness", { n: effect.brightness ?? 0 }));
   return parts.join(" · ");
 }
 
@@ -1050,7 +1086,7 @@ async function testDraft() {
  * permission. Its `{player}` is the account signed in, as on their own turn, or "Player" signed out.
  */
 async function tryAndTell(effect: IWled) {
-  const outcome = await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"));
+  const outcome = await tryEffect(effect, tokenAccount(await getAuthToken())?.name ?? t("wled.samplePlayer"), config.value?.wledFx);
   if (outcome.ok) return;
   if (await localNetworkPermission() === "denied") showNotification(t("wled.notifications.notSentBlocked"), "error");
   else showNotification(t("wled.notifications.notSent"), "error");
@@ -1096,7 +1132,7 @@ async function saveEffect() {
     }
   }
 
-  // An edited effect keeps its switch; its duration, length and look are the dialog's fields.
+  // An edited effect keeps its switch; its duration, length, brightness and look are the dialog's fields.
   const editing = isEditMode.value && editingIndex.value !== null ? effects.value[editingIndex.value] : undefined;
   const effect = savedEffect(draft, { triggers: effectTriggers.value, enabled: editing?.enabled ?? true });
 

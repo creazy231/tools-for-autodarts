@@ -18,7 +18,7 @@ import { loadTeamCalls, turnNames } from "@/utils/team-calls";
 import { isTournamentPage, watchTournamentReady } from "@/utils/tournament-ready";
 import { durationMs, restTarget } from "@/utils/wled-duration";
 import { createLightsHold, lengthMs } from "@/utils/wled-hold";
-import { type WledRequest, wledRequest } from "@/utils/wled-request";
+import { type WledDefaults, type WledRequest, wledRequest } from "@/utils/wled-request";
 import { type SendOutcome, fetchWithin, sendMessageFor, viaBackground } from "@/utils/wled-send";
 
 let unregisterTriggers: (() => void) | null = null;
@@ -460,7 +460,7 @@ export async function setEffect(effect: IWled, options: SetOptions = {}): Promis
     console.info("Autodarts Tools: WLED: effect", effect.name, "doesn't have an url");
     return;
   }
-  const pending: Pending = { effect, request: wledRequest(effect, turnPlayer) };
+  const pending: Pending = { effect, request: wledRequest(effect, turnPlayer, config?.wledFx) };
   if (running) hold.set(pending, options.fallback ?? false);
   else goOut(pending);
 }
@@ -524,10 +524,10 @@ function returnToRest(): void {
     playerUpHere,
     otherPresent: isTriggerPresent("other"),
     keepTurnEffect: Boolean(config.wledFx.keepTurnEffect),
-    turnEffectSettled: !!kept && wledRequest(kept, turnPlayer).key !== lastRequest,
+    turnEffectSettled: !!kept && wledRequest(kept, turnPlayer, config.wledFx).key !== lastRequest,
   });
   const rest = target === "turn" ? kept : pickEffect(target);
-  if (!rest || wledRequest(rest, turnPlayer).key === lastRequest) return;
+  if (!rest || wledRequest(rest, turnPlayer, config.wledFx).key === lastRequest) return;
 
   console.log(`Autodarts Tools: WLED: Duration over, back to ${target}`);
   setEffect(rest, { fallback: true });
@@ -541,9 +541,9 @@ function returnToRest(): void {
  * effect* is about the effects a game sets off. No duration starts from here,
  * and it neither waits for the lights nor holds them (play-through).
  */
-export async function tryEffect(effect: IWled, player: string): Promise<SendOutcome> {
+export async function tryEffect(effect: IWled, player: string, defaults?: WledDefaults): Promise<SendOutcome> {
   if (!effect.url) return { ok: false, error: "network" };
-  return sendWledRequest(wledRequest(effect, player));
+  return sendWledRequest(wledRequest(effect, player, defaults));
 }
 
 /**

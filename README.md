@@ -672,6 +672,8 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
   - A dot after the tab's name says how it is going: green while your WLED answers, amber when nothing answers, when something that isn't a WLED does, or when Chrome keeps the page away from it. There is none while there is no address
   - The line under the field says what answered there: the WLED's name, its WLED version and its LEDs (a matrix as width × height), that nothing answered, or that something did, but not as a WLED
   - **Test** flashes your lights white for about a second and a half, sent the way effects are, then puts back what was showing: a playlist that was running, else the preset, else the lights as they were (on or off, brightness and segments). It never changes the WLED's own transition time
+  - **Segments**: When your WLED has more than one segment, they are listed here by name, read from the WLED as the tab opens. Check the ones the effects may play on, such as the wall but not the white ring around the board: Colour & effect and JSON API effects then change only those, colour, effect and brightness alike, whichever are checked in WLED itself (loading a preset can change that). With none checked, WLED's own selection counts, as before. **Test** flashes only the checked ones too
+    - Not held to it: a preset effect, which brings its own segments, a URL effect, JSON that names segments itself, and an effect sent to another WLED or to the same one under another address
   - **Chrome's permission**: For a device on your local network, the tab says when Chrome keeps the page away from it, and where to allow that: the icon at the left of the address bar › **Site settings** › **Local network** › **Allow**, then reload the page. While Chrome has yet to ask, the tab says that it will, and what its prompt reads: "Access other devices on your local network"
   - **Move to**: When you change the address and effects still go to the old one, the tab offers **Move to** the new address. It changes only the address part of each effect, in every set: a link's path and query stay, and an effect moved to an `https://` address gets `https://`. It is offered, never done on its own
 - **Key moments**: A tile each for the moments most lights are set up for, at the top of the **Effects** tab, above the effect sets and the list, for the set you're looking at: *Resting light* (`gameon`), *180* (`180`), *Bust* (`busted`), *Leg won* (`gameshot`), *Match won* (`matchshot`), *Takeout* (`takeout`) and *After the match* (`idle`)
@@ -693,7 +695,12 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
 - **Colour & effect**: A kind of effect that needs no preset on your WLED. It is first in the type picker and what a new effect starts as. Pick one of the effects your WLED lists (Solid first), a colour (ten swatches, or any other), and a palette, speed and intensity, which Solid doesn't offer. A WLED that can't be read offers Solid, Blink and Breathe
   - Its row shows a dot in its colour and the effect's name, in place of a preview
   - It is stored as an ordinary JSON API effect, sent to `<address>/json/state`, so an older version of Tools sends the same request. Switch it to **JSON API** to see the JSON. It applies to the segments your WLED has selected, as WLED's own colour picker does, and it ends a playlist that is running
-  - It leaves WLED's brightness as it is. That brightness is one for every effect, so one effect's would stay for all that come after it: a darker colour dims an effect instead, as the starter set dims *After the match*
+  - It sends no brightness unless you give the effect one, or switch on *Brightness in the game*: see **Brightness**
+- **Brightness in the game**: The brightness of every effect that has none of its own, in percent, switched on under **Options** beside *Keep the player's effect between darts*. It goes with every JSON API, Colour & effect and preset effect (as `A=` on a preset's link), and with the play button and **Test**; a URL effect is sent as typed. A change of light on the board can read to its cameras as a takeout, so a constant brightness keeps the board from seeing one
+  - A JSON API or Colour & effect sets the brightness of the segments it plays on, the ones selected in your WLED unless its JSON names others. The master brightness stays as it is, so a segment you keep out of the effects, such as a white ring of light around the board, keeps its own. A preset effect's `A=` is the master brightness and dims everything
+- **Brightness**: An effect's own brightness, in percent, in its dialog, in place of *Brightness in the game*: 100 for a win, say, while the light during the game stays at 40. 0, the default, takes *Brightness in the game*. A URL effect has none
+  - WLED keeps a brightness until another one is sent. With *Brightness in the game* off, an effect with none of its own shows as bright as the one before it, so switch it on when you give some effects their own
+  - A row in the list ends with it, as in `· Brightness 100 %`. An update of an animation pack keeps it
 - **Duration**: How long an effect shows, in seconds, set in the field under its triggers in the effect's dialog. 0 plays until the next effect, as before, and 600 seconds is the most. Afterwards the resting effect comes back:
   - outside a match, as in a lobby or on a tournament page, and once the match is won: `idle`
   - otherwise, while somebody outside your room is up and an effect is on `other`: `other`
@@ -721,7 +728,7 @@ WLED is a popular open-source firmware for controlling addressable LED strips (W
 - **Effect sets**: Keep more than one list of effects, such as one for Halloween or a birthday, and choose which one plays. See [Effect sets](#effect-sets)
 - **Animation packs**: Ready-made animations for LED matrices, put on your WLED as presets: a whole pack as an effect set of its own, or single animations into the set you're editing. They have a tab of their own, **Animation packs**. See [Animation packs](#animation-packs)
 - **Previews**: Each effect that plays a preset shows it the way your lights do, drawn from your own WLED. See [Previews](#previews)
-- **CSV Import**: Bulk import effects using CSV format: `[name];[type];[url];[trigger1];[trigger2]...`, with `d:[seconds]` among the triggers for a duration and `l:[seconds]` for how long it plays at least, see [CSV Import Format](#csv-import-format)
+- **CSV Import**: Bulk import effects using CSV format: `[name];[type];[url];[trigger1];[trigger2]...`, with `d:[seconds]` among the triggers for a duration, `l:[seconds]` for how long it plays at least and `b:[percent]` for its brightness, see [CSV Import Format](#csv-import-format)
 - **Drag & Drop**: Reorder effects by dragging them by their handle, while no search or filter narrows the list
 - **URL Validation**: A URL must start with `http://` or `https://`. Plain `http://` is what a WLED device on your own network speaks, and it is accepted — the settings page only warns that a browser may treat it as mixed content
 
@@ -862,7 +869,9 @@ A field `l:<seconds>` sets how long the effect **Plays at least**, one run of it
 AD W XMAS 180;PRESET;http://192.168.0.69;6;180;t20_t20_t20;l:3.1
 ```
 
-Triggers are stored in lower case, as the effect dialog stores them, so a line typed with `Gameon` plays. A `PRESET` or `API` line that ends before its preset or JSON, and a duration or a length that isn't a number of seconds, or comes twice, are refused.
+A field `b:<percent>` sets the effect's own **Brightness**, a whole number up to 100: `b:40`, and `b:0` sets none, so *Brightness in the game* counts. A `URL` effect is sent as typed and ignores it.
+
+Triggers are stored in lower case, as the effect dialog stores them, so a line typed with `Gameon` plays. A `PRESET` or `API` line that ends before its preset or JSON, and a duration, a length or a brightness that isn't such a number, or comes twice, are refused.
 
 #### Your board and the others
 In an online match both screens show every throw, so your lights would celebrate your opponent's 180 as well. Give an effect the trigger `other`, and it plays instead while anybody outside your room is up; your own throws keep their effects. There is nothing to enter: WLED works out who throws in your room the way **Quiet Own Darts** and Sound FX's `opponent_throw` do.

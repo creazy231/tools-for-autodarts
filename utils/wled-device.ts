@@ -177,6 +177,22 @@ export function createDeviceReader(read: ReadUrl, now: () => number = Date.now) 
   return { loadDevice, loadGif, loadPreview, readState };
 }
 
+/** A segment of a strip as the settings offer it: WLED's id for it, and its name, or "" for one without. */
+export interface WledSegment {
+  id: number;
+  name: string;
+}
+
+/** The segments in use in `state`, a device's `/json/state`: those with LEDs. */
+export function segmentsIn(state: Record<string, unknown> | undefined): WledSegment[] {
+  if (!Array.isArray(state?.seg)) return [];
+  return state.seg.flatMap((entry, index) => {
+    const segment = objectOf(entry);
+    if (!segment || !(Number(segment.stop) > Number(segment.start ?? 0))) return [];
+    return [ { id: typeof segment.id === "number" ? segment.id : index, name: typeof segment.n === "string" ? segment.n.trim() : "" } ];
+  });
+}
+
 /** A list of names by id, as `/json/eff` and `/json/pal` answer: `[]` when it isn't one, and a name that isn't text an empty one, so the ids still line up. */
 function namesOf(list: unknown): string[] {
   return Array.isArray(list) ? list.map(name => (typeof name === "string" ? name : "")) : [];

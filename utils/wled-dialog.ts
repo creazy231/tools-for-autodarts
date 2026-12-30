@@ -7,6 +7,7 @@ import { durationMs } from "@/utils/wled-duration";
 import { lengthMs } from "@/utils/wled-hold";
 import { BASIC_EFFECTS, DEFAULT_LOOK, lookEffect, lookOf, lookState } from "@/utils/wled-look";
 import { deviceOrigin } from "@/utils/wled-preview";
+import { wledBrightness } from "@/utils/wled-request";
 
 /**
  * The WLED effect dialog's own logic (components/Settings/Wled.vue and its
@@ -16,7 +17,7 @@ import { deviceOrigin } from "@/utils/wled-preview";
  *
  * Saving rebuilds an effect from the fields the dialog knows, as it always
  * did, so an effect of 3.4.0 opened and saved comes out as it went in, and an
- * effect's duration, length and look are fields the dialog knows. Nothing here
+ * effect's duration, length, brightness and look are fields the dialog knows. Nothing here
  * reads, sends or stores, so tsx runs it.
  */
 
@@ -44,6 +45,8 @@ export interface WledEffectDraft {
   duration: number;
   /** Seconds the next effect waits for, one run of its animation (utils/wled-hold.ts); 0 lets it take over at once. */
   length: number;
+  /** Percent; 0 takes the settings' *Brightness in the game*. A URL effect saves none. */
+  brightness: number;
   /** It opened on a Colour & effect, a new effect's or a stored one's, so its JSON is always what its look sends. */
   openedAsLook: boolean;
   /**
@@ -75,7 +78,7 @@ const UNUSED_EFFECT = "RSVD";
  * edits DEFAULT_LOOK.
  */
 export function newEffectDraft(address: string): WledEffectDraft {
-  return { kind: "look", name: "", url: address, preset: "0", json_api: "", look: freshLook(), duration: 0, length: 0, openedAsLook: true };
+  return { kind: "look", name: "", url: address, preset: "0", json_api: "", look: freshLook(), duration: 0, length: 0, brightness: 0, openedAsLook: true };
 }
 
 /**
@@ -90,7 +93,8 @@ export function effectDraftOf(effect: IWled): WledEffectDraft {
   const look = lookOf(effect);
   const duration = durationMs(effect) > 0 ? effect.duration as number : 0;
   const length = lengthMs(effect) > 0 ? effect.length as number : 0;
-  if (look) return { kind: "look", name: effect.name || "", url: typedAddress(effect.url ?? ""), preset: "0", json_api: effect.json_api || "", look, duration, length, openedAsLook: true };
+  const brightness = wledBrightness(effect.brightness) ? effect.brightness as number : 0;
+  if (look) return { kind: "look", name: effect.name || "", url: typedAddress(effect.url ?? ""), preset: "0", json_api: effect.json_api || "", look, duration, length, brightness, openedAsLook: true };
   return {
     kind: effect.type,
     name: effect.name || "",
@@ -100,6 +104,7 @@ export function effectDraftOf(effect: IWled): WledEffectDraft {
     look: freshLook(),
     duration,
     length,
+    brightness,
     openedAsLook: false,
   };
 }
@@ -108,15 +113,17 @@ export function effectDraftOf(effect: IWled): WledEffectDraft {
  * The effect `draft` saves as, or sends from Test: a Colour & effect as the
  * JSON API effect lookEffect makes, whose `url` is "" when its address names
  * no device, which the dialog refuses; any other type from its fields, as
- * before looks, with no look. Either has a duration and a length only when
- * they are above 0.
+ * before looks, with no look. Either has a duration, a length and a
+ * brightness only when they are above 0, and a link never has a brightness, as
+ * it is sent as typed.
  */
 export function savedEffect(draft: WledEffectDraft, base: { triggers: readonly string[]; enabled: boolean }): IWled {
   const name = draft.name.trim();
   const triggers = [ ...base.triggers ];
   const duration = draft.duration > 0 ? draft.duration : 0;
   const length = draft.length > 0 ? draft.length : 0;
-  if (draft.kind === "look") return lookEffect(draft.look, draft.url, { name, triggers, enabled: base.enabled, duration, length });
+  const brightness = draft.brightness > 0 && draft.kind !== WledType.URL ? draft.brightness : 0;
+  if (draft.kind === "look") return lookEffect(draft.look, draft.url, { name, triggers, enabled: base.enabled, duration, length, brightness });
   return {
     name,
     type: draft.kind,
@@ -127,6 +134,7 @@ export function savedEffect(draft: WledEffectDraft, base: { triggers: readonly s
     triggers,
     ...(duration > 0 && { duration }),
     ...(length > 0 && { length }),
+    ...(brightness > 0 && { brightness }),
   };
 }
 

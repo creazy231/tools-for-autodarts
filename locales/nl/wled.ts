@@ -15,6 +15,13 @@ export default {
     deviceWarn: "even controleren",
   },
   device: {
+    // Which of the strip's segments the effects play on: WLED's own word for a part of the LEDs.
+    segments: {
+      label: "Segmenten",
+      unnamed: "Segment {n}",
+      hintPicked: "Effecten spelen alleen op de segmenten die hier zijn aangevinkt, de andere blijven zoals ze zijn. Dat geldt niet voor WLED-presets en voor effecten waarvan de link of JSON zelf segmenten noemt.",
+      hintNone: "Geen aangevinkt: effecten spelen op de segmenten die in je WLED zijn aangevinkt.",
+    },
     intro: "Typ het adres één keer: nieuwe effecten, de starterset en de animatiepakketten gebruiken het.",
     label: "Adres",
     // The same word as the English and a word of the language, as the effect dialog's Test.
@@ -37,6 +44,10 @@ export default {
   onlyOnce: {
     title: "Een lopend effect niet opnieuw starten",
     description: "Een effect dat al actief is, wordt niet nog eens verzonden, zodat de verlichting niet opnieuw begint.",
+  },
+  brightness: {
+    title: "Helderheid tijdens het spel",
+    description: "De helderheid voor elk effect dat er zelf geen heeft, zodat het licht op het board van effect tot effect gelijk blijft: een lichtwissel kan er voor de camera's van het board uitzien als het uittrekken van de darts. In het venster van een effect kun je een andere instellen, bijvoorbeeld voor een overwinning; een URL-effect blijft zoals je het hebt ingetypt.",
   },
   keepTurnEffect: {
     title: "Het effect van de speler tussen de darts vasthouden",
@@ -110,6 +121,7 @@ export default {
     duration: "{n} s",
     // As the dialog's field says it (dialog.length: Speelt minstens).
     length: "minstens {n} s",
+    brightness: "Helderheid {n} %",
   },
   add: {
     packs: {
@@ -170,6 +182,7 @@ export default {
       url: "Regel '{line}': de URL moet met http:// of https:// beginnen",
       duration: "Regel '{line}': een duur schrijf je als d: gevolgd door het aantal seconden, bijvoorbeeld d:5",
       length: "Regel '{line}': een lengte schrijf je als l: gevolgd door het aantal seconden, bijvoorbeeld l:3.1",
+      brightness: "Regel '{line}': een helderheid schrijf je als b: gevolgd door hele procenten tot 100, bijvoorbeeld b:40",
     },
     imported: { one: "{count} effect geïmporteerd", other: "{count} effecten geïmporteerd" },
   },
@@ -189,6 +202,9 @@ export default {
     // An effect plays (speelt), as the site plays animations (afspelen); a run of an animation is a doorloop.
     length: "Speelt minstens",
     lengthHint: "Bij 0 start het volgende effect meteen. Anders wacht het tot dit effect zo lang heeft gespeeld, bijvoorbeeld één doorloop van zijn animatie.",
+    brightness: "Helderheid",
+    brightnessHint: "Bij 0 geldt de helderheid uit de opties, nu {n} %.",
+    brightnessHintOff: "Bij 0 wordt er geen verzonden, dus het licht blijft zo helder als bij het effect ervoor. Zet voor een vaste helderheid 'Helderheid tijdens het spel' aan bij de opties.",
   },
   type: {
     options: {
